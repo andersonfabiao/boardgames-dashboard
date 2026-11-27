@@ -1,9 +1,13 @@
-const STORE_KEY = 'boardgames-dashboard.matches.v1';
+const DATA_URL = './data/partidas.json';
+const STORE_KEY = 'boardgames-dashboard.local-matches.v2';
+const LEGACY_STORE_KEY = 'boardgames-dashboard.matches.v1';
 const COLORS = ['#25869a','#d19650','#578c79','#a77891','#8397ac','#c26c52','#a5a953'];
 const CATEGORY_META = [
   ['military','Militar','#bb6050'],['coins','Moedas','#d0a347'],['base','Base','#9a754a'],
   ['civilian','Civil','#5383a0'],['trade','Comércio','#d5b84d'],['guilds','Guildas','#83729f'],['science','Ciência','#5f9b73']
 ];
+let seedMatches = [];
+let localMatches = [];
 let allMatches = [];
 let activeGame = 'Azul';
 const chartInstances = {};
@@ -16,10 +20,20 @@ const uniquePlayers = (matches) => [...new Set(matches.flatMap((m) => m.players.
 
 async function start() {
   try {
+    const response = await fetch(DATA_URL,{cache:'no-cache'});
+    if (!response.ok) throw new Error('Não consegui abrir o histórico integrado. Atualize a página e tente novamente.');
+    seedMatches = normalizeMatches(await response.json());
     const stored = localStorage.getItem(STORE_KEY);
-    if (stored) allMatches = JSON.parse(stored);
-    else allMatches = [];
-    allMatches = normalizeMatches(allMatches);
+    if (stored) localMatches = normalizeMatches(JSON.parse(stored));
+    else {
+      const legacy = localStorage.getItem(LEGACY_STORE_KEY);
+      if (legacy) {
+        const baseKeys = new Set(seedMatches.map((m)=>`${m.game}:${m.id}`));
+        localMatches = normalizeMatches(JSON.parse(legacy)).filter((m)=>!baseKeys.has(`${m.game}:${m.id}`));
+        if (localMatches.length) localStorage.setItem(STORE_KEY,JSON.stringify(localMatches));
+      }
+    }
+    allMatches = normalizeMatches([...seedMatches,...localMatches]);
     buildPlayerFilter();
     render();
   } catch (error) {
@@ -41,53 +55,7 @@ function normalizeMatches(list) {
 
 function finiteCoordinate(value) { return value !== null && value !== '' && Number.isFinite(Number(value)) ? Number(value) : null; }
 
-function spreadsheetToMatches(workbook) {
-  if (!window.XLSX) throw new Error('Não consegui carregar o leitor local de planilhas. Tente usar JSON ou atualizar a página.');
-  const sheetName = (hint) => workbook.SheetNames.find((name) => name.toLowerCase() === hint.toLowerCase());
-  const rowsFor = (name) => {
-    const sheet = workbook.Sheets[name];
-    return sheet ? XLSX.utils.sheet_to_json(sheet, {header:1, defval:null, raw:true}) : [];
-  };
-  const azulSheet = sheetName('Dashboard_Azul');
-  const wonderSheet = sheetName('Dashboard_7_Wonders');
-  if (!azulSheet && !wonderSheet) throw new Error('Não encontrei as abas Dashboard_Azul ou Dashboard_7_Wonders na planilha.');
-  const locations = new Map();
-  const locationSheet = workbook.SheetNames.find((name)=>name.toLocaleLowerCase('pt-BR').includes('localiza'));
-  if (locationSheet) for (const row of rowsFor(locationSheet).slice(1)) {
-    if (!row[0] || !row[1]) continue;
-    const [latitude,longitude] = String(row[1]).split(',').map((v)=>Number(v.trim()));
-    if (Number.isFinite(latitude)&&Number.isFinite(longitude)) locations.set(String(row[0]),{latitude,longitude});
-  }
-  const matches = new Map();
-  const dateIso = (value) => {
-    if (value instanceof Date && Number.isFinite(value.getTime())) return `${value.getFullYear()}-${String(value.getMonth()+1).padStart(2,'0')}-${String(value.getDate()).padStart(2,'0')}`;
-    if (typeof value==='number' && XLSX.SSF) { const parts=XLSX.SSF.parse_date_code(value); if(parts) return `${parts.y}-${String(parts.m).padStart(2,'0')}-${String(parts.d).padStart(2,'0')}`; }
-    if (typeof value==='string' && /^\d{4}-\d{2}-\d{2}/.test(value)) return value.slice(0,10);
-    return '';
-  };
-  const matchFor = (game,id,row,dateIndex,venueIndex,cityIndex,variantIndex) => {
-    const key=String(id); let match=matches.get(`${game}:${key}`);
-    if (!match) {
-      const venue=String(row[venueIndex]||''); const coords=locations.get(venue)||{};
-      match={id:key,game,date:dateIso(row[dateIndex]),variant:String(row[variantIndex]||''),venue,city:String(row[cityIndex]||''),latitude:coords.latitude??null,longitude:coords.longitude??null,players:[]};
-      matches.set(`${game}:${key}`,match);
-    }
-    return match;
-  };
-  if (azulSheet) for (const row of rowsFor(azulSheet).slice(1)) {
-    if (!row[7] || !row[10]) continue;
-    const match=matchFor('Azul',row[7],row,0,4,9,3);
-    match.players.push({name:String(row[10]),rank:number(row[11]),score:number(row[12]),won:Boolean(row[13]),relativeScore:number(row[18]),categories:{}});
-  }
-  if (wonderSheet) for (const row of rowsFor(wonderSheet).slice(1)) {
-    if (!row[4] || !row[12]) continue;
-    const match=matchFor('7 Wonders',row[4],row,0,6,8,3);
-    match.players.push({name:String(row[12]),rank:number(row[13]),score:number(row[14]),wonder:String(row[15]||''),won:Boolean(row[23]),categories:{military:number(row[16]),coins:number(row[17]),base:number(row[18]),civilian:number(row[19]),trade:number(row[20]),guilds:number(row[21]),science:number(row[22])}});
-  }
-  return [...matches.values()].sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
-}
-
-function persist() { localStorage.setItem(STORE_KEY, JSON.stringify(allMatches)); buildPlayerFilter(); render(); }
+function persist() { localStorage.setItem(STORE_KEY, JSON.stringify(localMatches)); allMatches=normalizeMatches([...seedMatches,...localMatches]); buildPlayerFilter(); render(); }
 function buildPlayerFilter() {
   const select = $('#player-filter'); const current = select.value;
   select.innerHTML = '<option value="all">Todos os jogadores</option>' + uniquePlayers(gameMatches()).map((p)=>`<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
@@ -107,7 +75,7 @@ function render() {
   $('#hero').classList.toggle('seven-theme',!isAzul);
   $('#hero-title').textContent=activeGame;
   $('#hero-subtitle').textContent=isAzul?'Cada partida deixa sua marca.':'Uma era de cada vez, uma lenda de cada vez.';
-  $('#hero-meta-text').textContent=base.length?`${base.length} ${base.length===1?'partida registrada':'partidas registradas'}`:'Carregue seu JSON privado para ver o histórico';
+  $('#hero-meta-text').textContent=base.length?`${base.length} ${base.length===1?'partida registrada':'partidas registradas'}`:'Histórico integrado indisponível';
   $('#hero-players').textContent=base.length?`${players.length} ${players.length===1?'jogador':'jogadores'}`:'os dados ficam neste navegador';
   $('#hero-seal').textContent=isAzul?'AZ':'7W';
   $('#hero-caption').textContent=isAzul?'AZULEJOS · EDIÇÃO DA CASA':'CIVILIZAÇÕES · EDIÇÃO DA CASA';
@@ -270,9 +238,8 @@ $('#match-form').addEventListener('submit',(event)=>{event.preventDefault();cons
   const players=rows.map((row)=>{const categories={};row.querySelectorAll('[data-category]').forEach((input)=>{if(input.value!=='')categories[input.dataset.category]=number(input.value);});return{name:row.querySelector('.player-name').value.trim(),score:number(row.querySelector('.player-score').value),wonder:row.querySelector('.player-wonder').value,rank:0,won:false,categories};});
   if(players.some((p)=>!p.name)){ $('#form-message').textContent='Preencha o nome de todos os jogadores.';return; }
   const sorted=players.slice().sort((a,b)=>b.score-a.score);let previous=null,rank=0;sorted.forEach((p,i)=>{if(p.score!==previous)rank=i+1;p.rank=rank;p.won=p.score===sorted[0].score;previous=p.score;});
-  const game=$('#form-game').value;const match={id:`${Date.now()}`,game,date:$('#form-date').value,variant:game==='Azul'?$('#form-variant').value:$('#form-side').value,venue:$('#form-venue').value.trim(),city:'',players};allMatches.push(match);persist();$('#match-dialog').close();showToast('Partida registrada neste navegador.');
+  const game=$('#form-game').value;const match={id:`${Date.now()}`,game,date:$('#form-date').value,variant:game==='Azul'?$('#form-variant').value:$('#form-side').value,venue:$('#form-venue').value.trim(),city:'',latitude:null,longitude:null,players};localMatches.push(match);persist();$('#match-dialog').close();showToast('Partida adicionada neste navegador. Exporte o histórico para compartilhar.');
 });
 $('#export-button').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(allMatches,null,2)],{type:'application/json'});const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='mesa-de-jogos-partidas.json';link.click();URL.revokeObjectURL(link.href);showToast('Arquivo de dados exportado.');});
-$('#import-file').addEventListener('change',async(event)=>{const file=event.target.files[0];if(!file)return;try{let normalized;if(/\.json$/i.test(file.name)){normalized=normalizeMatches(JSON.parse(await file.text()));}else{if(!window.XLSX)throw new Error('O leitor de planilhas não carregou. Atualize a página e tente de novo.');const workbook=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});normalized=normalizeMatches(spreadsheetToMatches(workbook));}if(!normalized.length)throw new Error('Não encontrei partidas válidas no arquivo.');if(allMatches.length&&!confirm('Substituir os dados salvos neste navegador pelo arquivo importado?'))return;allMatches=normalized;persist();const mapped=normalized.filter((m)=>Number.isFinite(m.latitude)&&Number.isFinite(m.longitude)).length;showToast(`${normalized.length} partidas carregadas localmente${mapped?` · ${mapped} com coordenadas`:''}.`);}catch(error){showToast(error.message||'Não foi possível importar o arquivo.');}finally{event.target.value='';}});
-$('#reset-button').addEventListener('click',async()=>{if(!confirm('Apagar o histórico importado e as partidas salvas neste navegador?'))return;localStorage.removeItem(STORE_KEY);location.reload();});
+$('#reset-button').addEventListener('click',async()=>{if(!confirm('Apagar as partidas adicionais salvas neste navegador? O histórico integrado continuará disponível.'))return;localStorage.removeItem(STORE_KEY);localStorage.removeItem(LEGACY_STORE_KEY);location.reload();});
 start();

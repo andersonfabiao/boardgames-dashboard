@@ -10,7 +10,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
   <script src="app.js" defer></script>
 </head>
@@ -26,8 +25,6 @@
       </nav>
       <div class="top-actions">
         <button class="quiet-button" id="export-button" title="Baixar uma cópia atualizada dos dados">Exportar dados</button>
-        <label class="quiet-button import-label" for="import-file" title="Ler uma planilha ou JSON privado no navegador">Carregar dados</label>
-        <input id="import-file" type="file" accept=".xlsx,.xls,.json,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden>
         <button class="add-button" id="open-form">＋ <span>Nova partida</span></button>
       </div>
     </header>
@@ -38,14 +35,14 @@
           <p class="eyebrow" id="hero-eyebrow">CRÔNICAS DA MESA <span>•</span> DESDE 2020</p>
           <h1 id="hero-title">Azul</h1>
           <p class="hero-subtitle" id="hero-subtitle">Cada partida deixa sua marca.</p>
-          <div class="hero-meta"><span class="live-dot"></span><span id="hero-meta-text">Carregue o JSON ou XLSX privado</span><span class="meta-divider">/</span><span id="hero-players">os dados ficam neste navegador</span></div>
+          <div class="hero-meta"><span class="live-dot"></span><span id="hero-meta-text">Carregando o histórico integrado…</span><span class="meta-divider">/</span><span id="hero-players">Azul e 7 Wonders</span></div>
         </div>
         <div class="hero-art" aria-hidden="true"><div class="tile tile-a"></div><div class="tile tile-b"></div><div class="tile tile-c"></div><div class="tile tile-d"></div><div class="tile tile-e"></div><div class="hero-ring"></div><span class="hero-seal" id="hero-seal">AZ</span></div>
         <div class="hero-caption" id="hero-caption">AZULEJOS · EDIÇÃO DA CASA</div>
       </section>
 
       <section class="filters-row">
-        <div><p class="eyebrow section-kicker">VISÃO GERAL</p><h2>O placar da temporada</h2><p class="private-note">Carregue seu JSON ou XLSX privado; os dados permanecem neste navegador.</p></div>
+        <div><p class="eyebrow section-kicker">VISÃO GERAL</p><h2>O placar da temporada</h2><p class="private-note">Histórico integrado para todos os visitantes.</p></div>
         <div class="filters"><label>Jogador<select id="player-filter"><option value="all">Todos os jogadores</option></select></label><label>Período<select id="period-filter"><option value="all">Todo o histórico</option><option value="year">Este ano</option><option value="recent">Últimas 10 partidas</option></select></label></div>
       </section>
 

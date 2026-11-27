@@ -1,6 +1,4 @@
-# Partidas e planilhas privadas: carregar localmente no navegador.
-/data/
+# Planilhas-fonte não devem ser publicadas; o JSON processado e autorizado vive em /data.
 *.xlsx
 *.xls
 *.xlsm
-*partidas*.json

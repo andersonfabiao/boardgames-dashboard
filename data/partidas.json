@@ -1,0 +1,8622 @@
+[
+  {
+    "id": "202006211",
+    "game": "7 Wonders",
+    "date": "2020-06-21",
+    "variant": "A",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 53.0,
+        "won": true,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 5.0,
+          "coins": 3.0,
+          "base": 15.0,
+          "civilian": 6.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 24.0
+        }
+      },
+      {
+        "name": "Ítalo",
+        "rank": 2,
+        "score": 45.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 4.0,
+          "coins": 1.0,
+          "base": 10.0,
+          "civilian": 28.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 2.0
+        }
+      },
+      {
+        "name": "Jogador A",
+        "rank": 3,
+        "score": 29.0,
+        "won": false,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": 0.0,
+          "coins": 2.0,
+          "base": 0.0,
+          "civilian": 4.0,
+          "trade": 7.0,
+          "guilds": 14.0,
+          "science": 2.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202006212",
+    "game": "7 Wonders",
+    "date": "2020-06-21",
+    "variant": "A",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Ítalo",
+        "rank": 1,
+        "score": 53.0,
+        "won": true,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 18.0,
+          "coins": 6.0,
+          "base": 7.0,
+          "civilian": 13.0,
+          "trade": 4.0,
+          "guilds": 4.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 2,
+        "score": 52.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 6.0,
+          "coins": 1.0,
+          "base": 3.0,
+          "civilian": 36.0,
+          "trade": 0.0,
+          "guilds": 5.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Jogador A",
+        "rank": 3,
+        "score": 39.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": -4.0,
+          "coins": 1.0,
+          "base": 0.0,
+          "civilian": 0.0,
+          "trade": 3.0,
+          "guilds": 11.0,
+          "science": 28.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202006213",
+    "game": "7 Wonders",
+    "date": "2020-06-21",
+    "variant": "A",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Ítalo",
+        "rank": 1,
+        "score": 47.0,
+        "won": true,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": 12.0,
+          "coins": 3.0,
+          "base": 7.0,
+          "civilian": 0.0,
+          "trade": 7.0,
+          "guilds": 9.0,
+          "science": 9.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 2,
+        "score": 46.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 0.0,
+          "coins": 0.0,
+          "base": 5.0,
+          "civilian": 2.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 39.0
+        }
+      },
+      {
+        "name": "Jogador A",
+        "rank": 3,
+        "score": 42.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": 6.0,
+          "coins": 3.0,
+          "base": 0.0,
+          "civilian": 29.0,
+          "trade": 0.0,
+          "guilds": 4.0,
+          "science": 0.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202006211",
+    "game": "Azul",
+    "date": "2020-06-21",
+    "variant": "Padrão",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 73.0,
+        "won": true,
+        "relativeScore": 0.584,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 2,
+        "score": 56.0,
+        "won": false,
+        "relativeScore": 0.448,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 3,
+        "score": 44.0,
+        "won": false,
+        "relativeScore": 0.352,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador B",
+        "rank": 4,
+        "score": 37.0,
+        "won": false,
+        "relativeScore": 0.296,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202006212",
+    "game": "Azul",
+    "date": "2020-06-21",
+    "variant": "Padrão",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 68.0,
+        "won": true,
+        "relativeScore": 0.544,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 2,
+        "score": 60.0,
+        "won": false,
+        "relativeScore": 0.48,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 60.0,
+        "won": false,
+        "relativeScore": 0.48,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador B",
+        "rank": 4,
+        "score": 50.0,
+        "won": false,
+        "relativeScore": 0.4,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202006213",
+    "game": "Azul",
+    "date": "2020-06-21",
+    "variant": "Padrão",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 64.0,
+        "won": true,
+        "relativeScore": 0.512,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 2,
+        "score": 59.0,
+        "won": false,
+        "relativeScore": 0.472,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador B",
+        "rank": 3,
+        "score": 45.0,
+        "won": false,
+        "relativeScore": 0.36,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 4,
+        "score": 42.0,
+        "won": false,
+        "relativeScore": 0.336,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202006241",
+    "game": "7 Wonders",
+    "date": "2020-06-24",
+    "variant": "A",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Jogador A",
+        "rank": 1,
+        "score": 49.0,
+        "won": true,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": 9.0,
+          "coins": 9.0,
+          "base": 2.0,
+          "civilian": 14.0,
+          "trade": 8.0,
+          "guilds": 6.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 2,
+        "score": 45.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 10.0,
+          "coins": 1.0,
+          "base": 20.0,
+          "civilian": 14.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Juliana",
+        "rank": 3,
+        "score": 41.0,
+        "won": false,
+        "wonder": "Olímpia",
+        "categories": {
+          "military": 8.0,
+          "coins": 2.0,
+          "base": 7.0,
+          "civilian": 19.0,
+          "trade": 4.0,
+          "guilds": 0.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Ítalo",
+        "rank": 4,
+        "score": 41.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": -3.0,
+          "coins": 1.0,
+          "base": 5.0,
+          "civilian": 5.0,
+          "trade": 3.0,
+          "guilds": 5.0,
+          "science": 25.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202006242",
+    "game": "7 Wonders",
+    "date": "2020-06-24",
+    "variant": "A",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Juliana",
+        "rank": 1,
+        "score": 55.0,
+        "won": true,
+        "wonder": "Olímpia",
+        "categories": {
+          "military": 14.0,
+          "coins": 5.0,
+          "base": 7.0,
+          "civilian": 22.0,
+          "trade": 0.0,
+          "guilds": 7.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Jogador A",
+        "rank": 2,
+        "score": 45.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 14.0,
+          "coins": 4.0,
+          "base": 3.0,
+          "civilian": 11.0,
+          "trade": 5.0,
+          "guilds": 7.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Ítalo",
+        "rank": 3,
+        "score": 45.0,
+        "won": false,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": -6.0,
+          "coins": 2.0,
+          "base": 5.0,
+          "civilian": 0.0,
+          "trade": 0.0,
+          "guilds": 6.0,
+          "science": 38.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 4,
+        "score": 37.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 2.0,
+          "coins": 5.0,
+          "base": 10.0,
+          "civilian": 3.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 17.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202006241",
+    "game": "Azul",
+    "date": "2020-06-24",
+    "variant": "Padrão",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Jogador A",
+        "rank": 1,
+        "score": 64.0,
+        "won": true,
+        "relativeScore": 0.512,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 2,
+        "score": 46.0,
+        "won": false,
+        "relativeScore": 0.368,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Ítalo",
+        "rank": 3,
+        "score": 37.0,
+        "won": false,
+        "relativeScore": 0.296,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202006242",
+    "game": "Azul",
+    "date": "2020-06-24",
+    "variant": "Padrão",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 73.0,
+        "won": true,
+        "relativeScore": 0.584,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Ítalo",
+        "rank": 2,
+        "score": 63.0,
+        "won": false,
+        "relativeScore": 0.504,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador A",
+        "rank": 3,
+        "score": 44.0,
+        "won": false,
+        "relativeScore": 0.352,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202007051",
+    "game": "7 Wonders",
+    "date": "2020-07-05",
+    "variant": "A",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 52.0,
+        "won": true,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 8.0,
+          "coins": 4.0,
+          "base": 10.0,
+          "civilian": 14.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 16.0
+        }
+      },
+      {
+        "name": "Juliana",
+        "rank": 2,
+        "score": 49.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 4.0,
+          "coins": 3.0,
+          "base": 15.0,
+          "civilian": 24.0,
+          "trade": 2.0,
+          "guilds": 0.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 3,
+        "score": 46.0,
+        "won": false,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": 13.0,
+          "coins": 3.0,
+          "base": 10.0,
+          "civilian": 15.0,
+          "trade": 4.0,
+          "guilds": 0.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Robson",
+        "rank": 4,
+        "score": 42.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": 18.0,
+          "coins": 7.0,
+          "base": 3.0,
+          "civilian": 0.0,
+          "trade": 0.0,
+          "guilds": 14.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 5,
+        "score": 36.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": -6.0,
+          "coins": 1.0,
+          "base": 3.0,
+          "civilian": 16.0,
+          "trade": 0.0,
+          "guilds": 6.0,
+          "science": 16.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 6,
+        "score": 32.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": -3.0,
+          "coins": 4.0,
+          "base": 10.0,
+          "civilian": 0.0,
+          "trade": 0.0,
+          "guilds": 8.0,
+          "science": 13.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202007052",
+    "game": "7 Wonders",
+    "date": "2020-07-05",
+    "variant": "A",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 60.0,
+        "won": true,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": 14.0,
+          "coins": 2.0,
+          "base": 15.0,
+          "civilian": 8.0,
+          "trade": 0.0,
+          "guilds": 21.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 2,
+        "score": 45.0,
+        "won": false,
+        "wonder": "Olímpia",
+        "categories": {
+          "military": 1.0,
+          "coins": 1.0,
+          "base": 10.0,
+          "civilian": 16.0,
+          "trade": 3.0,
+          "guilds": 0.0,
+          "science": 14.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 3,
+        "score": 41.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 16.0,
+          "coins": 4.0,
+          "base": 10.0,
+          "civilian": 10.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 4,
+        "score": 40.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 0.0,
+          "coins": 1.0,
+          "base": 10.0,
+          "civilian": 19.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 10.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 5,
+        "score": 32.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": -1.0,
+          "coins": 1.0,
+          "base": 10.0,
+          "civilian": 9.0,
+          "trade": 0.0,
+          "guilds": 9.0,
+          "science": 4.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202007051",
+    "game": "Azul",
+    "date": "2020-07-05",
+    "variant": "Padrão",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Gilson",
+        "rank": 1,
+        "score": 77.0,
+        "won": true,
+        "relativeScore": 0.616,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Juliana",
+        "rank": 2,
+        "score": 69.0,
+        "won": false,
+        "relativeScore": 0.552,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 3,
+        "score": 66.0,
+        "won": false,
+        "relativeScore": 0.528,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador B",
+        "rank": 4,
+        "score": 50.0,
+        "won": false,
+        "relativeScore": 0.4,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202007052",
+    "game": "Azul",
+    "date": "2020-07-05",
+    "variant": "Padrão",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Gilson",
+        "rank": 1,
+        "score": 73.0,
+        "won": true,
+        "relativeScore": 0.584,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 2,
+        "score": 63.0,
+        "won": false,
+        "relativeScore": 0.504,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador B",
+        "rank": 3,
+        "score": 53.0,
+        "won": false,
+        "relativeScore": 0.424,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 4,
+        "score": 52.0,
+        "won": false,
+        "relativeScore": 0.416,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202007121",
+    "game": "7 Wonders",
+    "date": "2020-07-12",
+    "variant": "A",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 51.0,
+        "won": true,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 9.0,
+          "coins": 1.0,
+          "base": 15.0,
+          "civilian": 26.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Juliana",
+        "rank": 2,
+        "score": 47.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 2.0,
+          "coins": 5.0,
+          "base": 10.0,
+          "civilian": 8.0,
+          "trade": 4.0,
+          "guilds": 9.0,
+          "science": 9.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 3,
+        "score": 40.0,
+        "won": false,
+        "wonder": "Olímpia",
+        "categories": {
+          "military": 8.0,
+          "coins": 4.0,
+          "base": 10.0,
+          "civilian": 2.0,
+          "trade": 0.0,
+          "guilds": 5.0,
+          "science": 11.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 4,
+        "score": 40.0,
+        "won": false,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": 0.0,
+          "coins": 4.0,
+          "base": 10.0,
+          "civilian": 10.0,
+          "trade": 0.0,
+          "guilds": 6.0,
+          "science": 10.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 5,
+        "score": 39.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 8.0,
+          "coins": 1.0,
+          "base": 10.0,
+          "civilian": 7.0,
+          "trade": 4.0,
+          "guilds": 0.0,
+          "science": 9.0
+        }
+      },
+      {
+        "name": "Robson",
+        "rank": 6,
+        "score": 38.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": 2.0,
+          "coins": 4.0,
+          "base": 10.0,
+          "civilian": 5.0,
+          "trade": 3.0,
+          "guilds": 14.0,
+          "science": 0.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202007122",
+    "game": "7 Wonders",
+    "date": "2020-07-12",
+    "variant": "A",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Gilson",
+        "rank": 1,
+        "score": 54.0,
+        "won": true,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": 7.0,
+          "coins": 5.0,
+          "base": 10.0,
+          "civilian": 15.0,
+          "trade": 0.0,
+          "guilds": 16.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 2,
+        "score": 46.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": -5.0,
+          "coins": 3.0,
+          "base": 10.0,
+          "civilian": 11.0,
+          "trade": 6.0,
+          "guilds": 8.0,
+          "science": 13.0
+        }
+      },
+      {
+        "name": "Robson",
+        "rank": 3,
+        "score": 38.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": 8.0,
+          "coins": 4.0,
+          "base": 3.0,
+          "civilian": 16.0,
+          "trade": 2.0,
+          "guilds": 5.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 4,
+        "score": 32.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 5.0,
+          "coins": 10.0,
+          "base": 10.0,
+          "civilian": 2.0,
+          "trade": 5.0,
+          "guilds": 0.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 5,
+        "score": 27.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 7.0,
+          "coins": 3.0,
+          "base": 3.0,
+          "civilian": 0.0,
+          "trade": 4.0,
+          "guilds": 6.0,
+          "science": 4.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202007123",
+    "game": "7 Wonders",
+    "date": "2020-07-12",
+    "variant": "A",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 60.0,
+        "won": true,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": 13.0,
+          "coins": 0.0,
+          "base": 7.0,
+          "civilian": 16.0,
+          "trade": 2.0,
+          "guilds": 22.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Juliana",
+        "rank": 2,
+        "score": 51.0,
+        "won": false,
+        "wonder": "Olímpia",
+        "categories": {
+          "military": 6.0,
+          "coins": 4.0,
+          "base": 3.0,
+          "civilian": 0.0,
+          "trade": 6.0,
+          "guilds": 11.0,
+          "science": 21.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 3,
+        "score": 48.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": -6.0,
+          "coins": 6.0,
+          "base": 20.0,
+          "civilian": 17.0,
+          "trade": 2.0,
+          "guilds": 9.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 4,
+        "score": 44.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": -5.0,
+          "coins": 5.0,
+          "base": 5.0,
+          "civilian": 25.0,
+          "trade": 5.0,
+          "guilds": 0.0,
+          "science": 9.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 5,
+        "score": 42.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 17.0,
+          "coins": 9.0,
+          "base": 3.0,
+          "civilian": 6.0,
+          "trade": 7.0,
+          "guilds": 0.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 6,
+        "score": 36.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 7.0,
+          "coins": 2.0,
+          "base": 5.0,
+          "civilian": 16.0,
+          "trade": 2.0,
+          "guilds": 0.0,
+          "science": 4.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202007121",
+    "game": "Azul",
+    "date": "2020-07-12",
+    "variant": "Padrão",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 75.0,
+        "won": true,
+        "relativeScore": 0.6,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Ítalo",
+        "rank": 2,
+        "score": 65.0,
+        "won": false,
+        "relativeScore": 0.52,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador A",
+        "rank": 3,
+        "score": 45.0,
+        "won": false,
+        "relativeScore": 0.36,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202007122",
+    "game": "Azul",
+    "date": "2020-07-12",
+    "variant": "Padrão",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 74.0,
+        "won": true,
+        "relativeScore": 0.592,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Ítalo",
+        "rank": 2,
+        "score": 38.0,
+        "won": false,
+        "relativeScore": 0.304,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador A",
+        "rank": 3,
+        "score": 36.0,
+        "won": false,
+        "relativeScore": 0.288,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202007123",
+    "game": "Azul",
+    "date": "2020-07-12",
+    "variant": "Padrão",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 72.0,
+        "won": true,
+        "relativeScore": 0.576,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Ítalo",
+        "rank": 2,
+        "score": 54.0,
+        "won": false,
+        "relativeScore": 0.432,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador A",
+        "rank": 3,
+        "score": 53.0,
+        "won": false,
+        "relativeScore": 0.424,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Juliana",
+        "rank": 4,
+        "score": 45.0,
+        "won": false,
+        "relativeScore": 0.36,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202007261",
+    "game": "7 Wonders",
+    "date": "2020-07-26",
+    "variant": "A",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Jane",
+        "rank": 1,
+        "score": 53.0,
+        "won": true,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 13.0,
+          "coins": 0.0,
+          "base": 7.0,
+          "civilian": 7.0,
+          "trade": 0.0,
+          "guilds": 5.0,
+          "science": 21.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 2,
+        "score": 47.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 11.0,
+          "coins": 1.0,
+          "base": 20.0,
+          "civilian": 10.0,
+          "trade": 0.0,
+          "guilds": 4.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 46.0,
+        "won": false,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": -6.0,
+          "coins": 1.0,
+          "base": 3.0,
+          "civilian": 27.0,
+          "trade": 0.0,
+          "guilds": 8.0,
+          "science": 13.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 4,
+        "score": 44.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": -4.0,
+          "coins": 5.0,
+          "base": 5.0,
+          "civilian": 26.0,
+          "trade": 0.0,
+          "guilds": 10.0,
+          "science": 2.0
+        }
+      },
+      {
+        "name": "Jogador A",
+        "rank": 5,
+        "score": 41.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": 11.0,
+          "coins": 10.0,
+          "base": 7.0,
+          "civilian": 10.0,
+          "trade": 3.0,
+          "guilds": 0.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Ítalo",
+        "rank": 6,
+        "score": 39.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 3.0,
+          "coins": 1.0,
+          "base": 10.0,
+          "civilian": 9.0,
+          "trade": 3.0,
+          "guilds": 0.0,
+          "science": 13.0
+        }
+      },
+      {
+        "name": "Robson",
+        "rank": 7,
+        "score": 27.0,
+        "won": false,
+        "wonder": "Olímpia",
+        "categories": {
+          "military": 8.0,
+          "coins": 5.0,
+          "base": 3.0,
+          "civilian": 8.0,
+          "trade": 2.0,
+          "guilds": 0.0,
+          "science": 1.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202007262",
+    "game": "7 Wonders",
+    "date": "2020-07-26",
+    "variant": "A",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 59.0,
+        "won": true,
+        "wonder": "Olímpia",
+        "categories": {
+          "military": 8.0,
+          "coins": 2.0,
+          "base": 3.0,
+          "civilian": 12.0,
+          "trade": 0.0,
+          "guilds": 22.0,
+          "science": 12.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 2,
+        "score": 51.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": -5.0,
+          "coins": 3.0,
+          "base": 15.0,
+          "civilian": 23.0,
+          "trade": 6.0,
+          "guilds": 8.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 48.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 13.0,
+          "coins": 2.0,
+          "base": 10.0,
+          "civilian": 14.0,
+          "trade": 0.0,
+          "guilds": 9.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Ítalo",
+        "rank": 4,
+        "score": 47.0,
+        "won": false,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": 10.0,
+          "coins": 3.0,
+          "base": 3.0,
+          "civilian": 5.0,
+          "trade": 3.0,
+          "guilds": 7.0,
+          "science": 16.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 5,
+        "score": 45.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": 11.0,
+          "coins": 1.0,
+          "base": 10.0,
+          "civilian": 18.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 5.0
+        }
+      },
+      {
+        "name": "Jogador A",
+        "rank": 6,
+        "score": 33.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": -3.0,
+          "coins": 7.0,
+          "base": 10.0,
+          "civilian": 15.0,
+          "trade": 3.0,
+          "guilds": 0.0,
+          "science": 1.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202007263",
+    "game": "7 Wonders",
+    "date": "2020-07-26",
+    "variant": "A",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 49.0,
+        "won": true,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": 2.0,
+          "coins": 3.0,
+          "base": 10.0,
+          "civilian": 30.0,
+          "trade": 4.0,
+          "guilds": 0.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 2,
+        "score": 40.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": 7.0,
+          "coins": 2.0,
+          "base": 10.0,
+          "civilian": 9.0,
+          "trade": 3.0,
+          "guilds": 0.0,
+          "science": 9.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 3,
+        "score": 39.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 4.0,
+          "coins": 5.0,
+          "base": 3.0,
+          "civilian": 11.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 16.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 4,
+        "score": 35.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 1.0,
+          "coins": 5.0,
+          "base": 10.0,
+          "civilian": 13.0,
+          "trade": 2.0,
+          "guilds": 0.0,
+          "science": 4.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 5,
+        "score": 35.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 6.0,
+          "coins": 2.0,
+          "base": 15.0,
+          "civilian": 5.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 7.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202007261",
+    "game": "Azul",
+    "date": "2020-07-26",
+    "variant": "Padrão",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 76.0,
+        "won": true,
+        "relativeScore": 0.608,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 2,
+        "score": 75.0,
+        "won": false,
+        "relativeScore": 0.6,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador B",
+        "rank": 3,
+        "score": 70.0,
+        "won": false,
+        "relativeScore": 0.56,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 4,
+        "score": 62.0,
+        "won": false,
+        "relativeScore": 0.496,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202007262",
+    "game": "Azul",
+    "date": "2020-07-26",
+    "variant": "Padrão",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 125.0,
+        "won": true,
+        "relativeScore": 1.0,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 2,
+        "score": 94.0,
+        "won": false,
+        "relativeScore": 0.752,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 90.0,
+        "won": false,
+        "relativeScore": 0.72,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador B",
+        "rank": 4,
+        "score": 84.0,
+        "won": false,
+        "relativeScore": 0.672,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202007263",
+    "game": "Azul",
+    "date": "2020-07-26",
+    "variant": "Padrão",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 79.0,
+        "won": true,
+        "relativeScore": 0.632,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 2,
+        "score": 60.0,
+        "won": false,
+        "relativeScore": 0.48,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador B",
+        "rank": 3,
+        "score": 58.0,
+        "won": false,
+        "relativeScore": 0.464,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 4,
+        "score": 53.0,
+        "won": false,
+        "relativeScore": 0.424,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202009131",
+    "game": "7 Wonders",
+    "date": "2020-09-13",
+    "variant": "A",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Gilson",
+        "rank": 1,
+        "score": 58.0,
+        "won": true,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 9.0,
+          "coins": 5.0,
+          "base": 10.0,
+          "civilian": 14.0,
+          "trade": 3.0,
+          "guilds": 0.0,
+          "science": 17.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 2,
+        "score": 48.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": 5.0,
+          "coins": 5.0,
+          "base": 10.0,
+          "civilian": 27.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Robson",
+        "rank": 3,
+        "score": 48.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": -5.0,
+          "coins": 3.0,
+          "base": 15.0,
+          "civilian": 10.0,
+          "trade": 3.0,
+          "guilds": 22.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 4,
+        "score": 39.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": 14.0,
+          "coins": 3.0,
+          "base": 10.0,
+          "civilian": 11.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 5,
+        "score": 38.0,
+        "won": false,
+        "wonder": "Olímpia",
+        "categories": {
+          "military": -1.0,
+          "coins": 3.0,
+          "base": 10.0,
+          "civilian": 0.0,
+          "trade": 3.0,
+          "guilds": 5.0,
+          "science": 18.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202009132",
+    "game": "7 Wonders",
+    "date": "2020-09-13",
+    "variant": "A",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Juliana",
+        "rank": 1,
+        "score": 52.0,
+        "won": true,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 1.0,
+          "coins": 4.0,
+          "base": 15.0,
+          "civilian": 11.0,
+          "trade": 0.0,
+          "guilds": 8.0,
+          "science": 13.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 2,
+        "score": 46.0,
+        "won": false,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": -6.0,
+          "coins": 6.0,
+          "base": 10.0,
+          "civilian": 11.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 25.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 3,
+        "score": 44.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 12.0,
+          "coins": 4.0,
+          "base": 10.0,
+          "civilian": 18.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Robson",
+        "rank": 4,
+        "score": 43.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": 12.0,
+          "coins": 2.0,
+          "base": 3.0,
+          "civilian": 8.0,
+          "trade": 7.0,
+          "guilds": 11.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 5,
+        "score": 41.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": 18.0,
+          "coins": 3.0,
+          "base": 3.0,
+          "civilian": 15.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 2.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 6,
+        "score": 41.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": -1.0,
+          "coins": 1.0,
+          "base": 10.0,
+          "civilian": 13.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 18.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202009131",
+    "game": "Azul",
+    "date": "2020-09-13",
+    "variant": "Aleatório",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 67.0,
+        "won": true,
+        "relativeScore": 0.536,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 2,
+        "score": 63.0,
+        "won": false,
+        "relativeScore": 0.504,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 56.0,
+        "won": false,
+        "relativeScore": 0.448,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador B",
+        "rank": 4,
+        "score": 51.0,
+        "won": false,
+        "relativeScore": 0.408,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202009132",
+    "game": "Azul",
+    "date": "2020-09-13",
+    "variant": "Aleatório",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Jogador B",
+        "rank": 1,
+        "score": 84.0,
+        "won": true,
+        "relativeScore": 0.672,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 2,
+        "score": 83.0,
+        "won": false,
+        "relativeScore": 0.664,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 3,
+        "score": 73.0,
+        "won": false,
+        "relativeScore": 0.584,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 4,
+        "score": 66.0,
+        "won": false,
+        "relativeScore": 0.528,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202009261",
+    "game": "7 Wonders",
+    "date": "2020-09-26",
+    "variant": "A",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 57.0,
+        "won": true,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": 12.0,
+          "coins": 2.0,
+          "base": 10.0,
+          "civilian": 5.0,
+          "trade": 4.0,
+          "guilds": 24.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 2,
+        "score": 43.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 12.0,
+          "coins": 4.0,
+          "base": 10.0,
+          "civilian": 7.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 10.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 41.0,
+        "won": false,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": 2.0,
+          "coins": 5.0,
+          "base": 10.0,
+          "civilian": 13.0,
+          "trade": 7.0,
+          "guilds": 0.0,
+          "science": 4.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 4,
+        "score": 41.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": -2.0,
+          "coins": 1.0,
+          "base": 15.0,
+          "civilian": 27.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 5,
+        "score": 43.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 12.0,
+          "coins": 4.0,
+          "base": 10.0,
+          "civilian": 7.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 10.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 6,
+        "score": 37.0,
+        "won": false,
+        "wonder": "",
+        "categories": {
+          "military": 6.0,
+          "coins": 1.0,
+          "base": 10.0,
+          "civilian": 7.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 13.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202009261",
+    "game": "Azul",
+    "date": "2020-09-26",
+    "variant": "Aleatório",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 66.0,
+        "won": true,
+        "relativeScore": 0.528,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Juliana",
+        "rank": 2,
+        "score": 58.0,
+        "won": false,
+        "relativeScore": 0.464,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 3,
+        "score": 58.0,
+        "won": false,
+        "relativeScore": 0.464,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 4,
+        "score": 51.0,
+        "won": false,
+        "relativeScore": 0.408,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202010171",
+    "game": "7 Wonders",
+    "date": "2020-10-17",
+    "variant": "A",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 52.0,
+        "won": true,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 12.0,
+          "coins": 4.0,
+          "base": 10.0,
+          "civilian": 8.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 18.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 2,
+        "score": 44.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 6.0,
+          "coins": 1.0,
+          "base": 10.0,
+          "civilian": 10.0,
+          "trade": 4.0,
+          "guilds": 0.0,
+          "science": 13.0
+        }
+      },
+      {
+        "name": "Robson",
+        "rank": 3,
+        "score": 41.0,
+        "won": false,
+        "wonder": "Olímpia",
+        "categories": {
+          "military": -1.0,
+          "coins": 2.0,
+          "base": 15.0,
+          "civilian": 2.0,
+          "trade": 3.0,
+          "guilds": 20.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 4,
+        "score": 38.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 6.0,
+          "coins": 4.0,
+          "base": 10.0,
+          "civilian": 5.0,
+          "trade": 3.0,
+          "guilds": 0.0,
+          "science": 10.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 5,
+        "score": 35.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": -2.0,
+          "coins": 1.0,
+          "base": 10.0,
+          "civilian": 5.0,
+          "trade": 0.0,
+          "guilds": 20.0,
+          "science": 1.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202010172",
+    "game": "7 Wonders",
+    "date": "2020-10-17",
+    "variant": "A",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 50.0,
+        "won": true,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": 14.0,
+          "coins": 1.0,
+          "base": 10.0,
+          "civilian": 2.0,
+          "trade": 0.0,
+          "guilds": 22.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Robson",
+        "rank": 2,
+        "score": 48.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": 9.0,
+          "coins": 2.0,
+          "base": 10.0,
+          "civilian": 12.0,
+          "trade": 0.0,
+          "guilds": 11.0,
+          "science": 4.0
+        }
+      },
+      {
+        "name": "Juliana",
+        "rank": 3,
+        "score": 40.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 2.0,
+          "coins": 4.0,
+          "base": 10.0,
+          "civilian": 7.0,
+          "trade": 3.0,
+          "guilds": 5.0,
+          "science": 9.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 4,
+        "score": 36.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": -2.0,
+          "coins": 2.0,
+          "base": 10.0,
+          "civilian": 8.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 18.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 5,
+        "score": 33.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": -5.0,
+          "coins": 4.0,
+          "base": 15.0,
+          "civilian": 10.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 9.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 6,
+        "score": 27.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 2.0,
+          "coins": 5.0,
+          "base": 10.0,
+          "civilian": 5.0,
+          "trade": 3.0,
+          "guilds": 0.0,
+          "science": 2.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202010171",
+    "game": "Azul",
+    "date": "2020-10-17",
+    "variant": "Aleatório",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 102.0,
+        "won": true,
+        "relativeScore": 0.816,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Ítalo",
+        "rank": 2,
+        "score": 95.0,
+        "won": false,
+        "relativeScore": 0.76,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador A",
+        "rank": 3,
+        "score": 60.0,
+        "won": false,
+        "relativeScore": 0.48,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202010172",
+    "game": "Azul",
+    "date": "2020-10-17",
+    "variant": "Aleatório",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 96.0,
+        "won": true,
+        "relativeScore": 0.768,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador A",
+        "rank": 2,
+        "score": 66.0,
+        "won": false,
+        "relativeScore": 0.528,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Ítalo",
+        "rank": 3,
+        "score": 59.0,
+        "won": false,
+        "relativeScore": 0.472,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202101081",
+    "game": "7 Wonders",
+    "date": "2021-01-08",
+    "variant": "A",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 66.0,
+        "won": true,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": 12.0,
+          "coins": 1.0,
+          "base": 8.0,
+          "civilian": 11.0,
+          "trade": 0.0,
+          "guilds": 9.0,
+          "science": 25.0
+        }
+      },
+      {
+        "name": "Jogador A",
+        "rank": 2,
+        "score": 38.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": -2.0,
+          "coins": 5.0,
+          "base": 0.0,
+          "civilian": 26.0,
+          "trade": 4.0,
+          "guilds": 4.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Ítalo",
+        "rank": 3,
+        "score": 31.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 10.0,
+          "coins": 0.0,
+          "base": 0.0,
+          "civilian": 11.0,
+          "trade": 1.0,
+          "guilds": 4.0,
+          "science": 5.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202101081",
+    "game": "Azul",
+    "date": "2021-01-08",
+    "variant": "Aleatório",
+    "venue": "Geisel - Gilson",
+    "city": "João Pessoa",
+    "latitude": -7.176405056677619,
+    "longitude": -34.86624651087067,
+    "players": [
+      {
+        "name": "Jogador B",
+        "rank": 1,
+        "score": 67.0,
+        "won": true,
+        "relativeScore": 0.536,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Juliana",
+        "rank": 2,
+        "score": 60.0,
+        "won": false,
+        "relativeScore": 0.48,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 3,
+        "score": 59.0,
+        "won": false,
+        "relativeScore": 0.472,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 4,
+        "score": 47.0,
+        "won": false,
+        "relativeScore": 0.376,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202101101",
+    "game": "7 Wonders",
+    "date": "2021-01-10",
+    "variant": "A",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 39.0,
+        "won": true,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 15.0,
+          "coins": 2.0,
+          "base": 15.0,
+          "civilian": 5.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 2.0
+        }
+      },
+      {
+        "name": "Ítalo",
+        "rank": 2,
+        "score": 38.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 8.0,
+          "coins": 3.0,
+          "base": 3.0,
+          "civilian": 17.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 7.0
+        }
+      },
+      {
+        "name": "Jogador A",
+        "rank": 3,
+        "score": 23.0,
+        "won": false,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": -6.0,
+          "coins": 2.0,
+          "base": 0.0,
+          "civilian": 5.0,
+          "trade": 5.0,
+          "guilds": 9.0,
+          "science": 8.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202101102",
+    "game": "7 Wonders",
+    "date": "2021-01-10",
+    "variant": "A",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Ítalo",
+        "rank": 1,
+        "score": 51.0,
+        "won": true,
+        "wonder": "Olímpia",
+        "categories": {
+          "military": 9.0,
+          "coins": 0.0,
+          "base": 15.0,
+          "civilian": 19.0,
+          "trade": 7.0,
+          "guilds": 0.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Jogador A",
+        "rank": 2,
+        "score": 49.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": 6.0,
+          "coins": 9.0,
+          "base": 3.0,
+          "civilian": 0.0,
+          "trade": 4.0,
+          "guilds": 27.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 3,
+        "score": 46.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 2.0,
+          "coins": 3.0,
+          "base": 10.0,
+          "civilian": 15.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 16.0
+        }
+      },
+      {
+        "name": "Juliana",
+        "rank": 4,
+        "score": 42.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 3.0,
+          "coins": 2.0,
+          "base": 10.0,
+          "civilian": 11.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 16.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202101103",
+    "game": "7 Wonders",
+    "date": "2021-01-10",
+    "variant": "A",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Jogador A",
+        "rank": 1,
+        "score": 48.0,
+        "won": true,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": 16.0,
+          "coins": 5.0,
+          "base": 3.0,
+          "civilian": 12.0,
+          "trade": 7.0,
+          "guilds": 5.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 2,
+        "score": 43.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": -2.0,
+          "coins": 2.0,
+          "base": 3.0,
+          "civilian": 18.0,
+          "trade": 0.0,
+          "guilds": 5.0,
+          "science": 17.0
+        }
+      },
+      {
+        "name": "Ítalo",
+        "rank": 3,
+        "score": 40.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": -2.0,
+          "coins": 5.0,
+          "base": 10.0,
+          "civilian": 20.0,
+          "trade": 3.0,
+          "guilds": 2.0,
+          "science": 2.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202101101",
+    "game": "Azul",
+    "date": "2021-01-10",
+    "variant": "Aleatório",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Gilson",
+        "rank": 1,
+        "score": 70.0,
+        "won": true,
+        "relativeScore": 0.56,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 2,
+        "score": 68.0,
+        "won": false,
+        "relativeScore": 0.544,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 3,
+        "score": 59.0,
+        "won": false,
+        "relativeScore": 0.472,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202101102",
+    "game": "Azul",
+    "date": "2021-01-10",
+    "variant": "Aleatório",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Jane",
+        "rank": 1,
+        "score": 84.0,
+        "won": true,
+        "relativeScore": 0.672,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 2,
+        "score": 79.0,
+        "won": false,
+        "relativeScore": 0.632,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 71.0,
+        "won": false,
+        "relativeScore": 0.568,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202101103",
+    "game": "Azul",
+    "date": "2021-01-10",
+    "variant": "Aleatório",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Jane",
+        "rank": 1,
+        "score": 63.0,
+        "won": true,
+        "relativeScore": 0.504,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 2,
+        "score": 61.0,
+        "won": false,
+        "relativeScore": 0.488,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 49.0,
+        "won": false,
+        "relativeScore": 0.392,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202102131",
+    "game": "7 Wonders",
+    "date": "2021-02-13",
+    "variant": "A",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Jogador A",
+        "rank": 1,
+        "score": 50.0,
+        "won": true,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": 13.0,
+          "coins": 3.0,
+          "base": 3.0,
+          "civilian": 4.0,
+          "trade": 4.0,
+          "guilds": 22.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Juliana",
+        "rank": 2,
+        "score": 46.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 13.0,
+          "coins": 4.0,
+          "base": 10.0,
+          "civilian": 13.0,
+          "trade": 2.0,
+          "guilds": 0.0,
+          "science": 4.0
+        }
+      },
+      {
+        "name": "Ítalo",
+        "rank": 3,
+        "score": 43.0,
+        "won": false,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": -2.0,
+          "coins": 4.0,
+          "base": 15.0,
+          "civilian": 6.0,
+          "trade": 3.0,
+          "guilds": 0.0,
+          "science": 17.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 4,
+        "score": 38.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": -4.0,
+          "coins": 2.0,
+          "base": 10.0,
+          "civilian": 3.0,
+          "trade": 0.0,
+          "guilds": 11.0,
+          "science": 16.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202102132",
+    "game": "7 Wonders",
+    "date": "2021-02-13",
+    "variant": "A",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Juliana",
+        "rank": 1,
+        "score": 59.0,
+        "won": true,
+        "wonder": "Olímpia",
+        "categories": {
+          "military": 17.0,
+          "coins": 3.0,
+          "base": 10.0,
+          "civilian": 11.0,
+          "trade": 0.0,
+          "guilds": 11.0,
+          "science": 7.0
+        }
+      },
+      {
+        "name": "Jogador A",
+        "rank": 2,
+        "score": 46.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 9.0,
+          "coins": 6.0,
+          "base": 3.0,
+          "civilian": 2.0,
+          "trade": 8.0,
+          "guilds": 18.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 3,
+        "score": 41.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": -4.0,
+          "coins": 2.0,
+          "base": 3.0,
+          "civilian": 12.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 28.0
+        }
+      },
+      {
+        "name": "Ítalo",
+        "rank": 4,
+        "score": 38.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": -5.0,
+          "coins": 3.0,
+          "base": 10.0,
+          "civilian": 8.0,
+          "trade": 6.0,
+          "guilds": 0.0,
+          "science": 16.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202102131",
+    "game": "Azul",
+    "date": "2021-02-13",
+    "variant": "Aleatório",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Jane",
+        "rank": 1,
+        "score": 88.0,
+        "won": true,
+        "relativeScore": 0.704,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 2,
+        "score": 71.0,
+        "won": false,
+        "relativeScore": 0.568,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 70.0,
+        "won": false,
+        "relativeScore": 0.56,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Juliana",
+        "rank": 4,
+        "score": 64.0,
+        "won": false,
+        "relativeScore": 0.512,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202102132",
+    "game": "Azul",
+    "date": "2021-02-13",
+    "variant": "Aleatório",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Jane",
+        "rank": 1,
+        "score": 68.0,
+        "won": true,
+        "relativeScore": 0.544,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 2,
+        "score": 58.0,
+        "won": false,
+        "relativeScore": 0.464,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 44.0,
+        "won": false,
+        "relativeScore": 0.352,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202104111",
+    "game": "7 Wonders",
+    "date": "2021-04-11",
+    "variant": "A",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 50.0,
+        "won": true,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 5.0,
+          "coins": 5.0,
+          "base": 10.0,
+          "civilian": 10.0,
+          "trade": 3.0,
+          "guilds": 0.0,
+          "science": 17.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 2,
+        "score": 46.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 2.0,
+          "coins": 3.0,
+          "base": 7.0,
+          "civilian": 15.0,
+          "trade": 5.0,
+          "guilds": 12.0,
+          "science": 2.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 46.0,
+        "won": false,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": 6.0,
+          "coins": 2.0,
+          "base": 3.0,
+          "civilian": 12.0,
+          "trade": 0.0,
+          "guilds": 13.0,
+          "science": 10.0
+        }
+      },
+      {
+        "name": "Ítalo",
+        "rank": 4,
+        "score": 43.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 13.0,
+          "coins": 2.0,
+          "base": 3.0,
+          "civilian": 24.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Robson",
+        "rank": 5,
+        "score": 40.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": 6.0,
+          "coins": 2.0,
+          "base": 13.0,
+          "civilian": 9.0,
+          "trade": 6.0,
+          "guilds": 4.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 6,
+        "score": 38.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": 0.0,
+          "coins": 3.0,
+          "base": 5.0,
+          "civilian": 17.0,
+          "trade": 0.0,
+          "guilds": 13.0,
+          "science": 0.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202104112",
+    "game": "7 Wonders",
+    "date": "2021-04-11",
+    "variant": "A",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 47.0,
+        "won": true,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 9.0,
+          "coins": 2.0,
+          "base": 10.0,
+          "civilian": 10.0,
+          "trade": 0.0,
+          "guilds": 6.0,
+          "science": 10.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 2,
+        "score": 46.0,
+        "won": false,
+        "wonder": "Olímpia",
+        "categories": {
+          "military": 9.0,
+          "coins": 2.0,
+          "base": 10.0,
+          "civilian": 15.0,
+          "trade": 3.0,
+          "guilds": 7.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 31.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": -6.0,
+          "coins": 5.0,
+          "base": 15.0,
+          "civilian": 13.0,
+          "trade": 4.0,
+          "guilds": 0.0,
+          "science": 0.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202104111",
+    "game": "Azul",
+    "date": "2021-04-11",
+    "variant": "Aleatório",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Jogador B",
+        "rank": 1,
+        "score": 67.0,
+        "won": true,
+        "relativeScore": 0.536,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 2,
+        "score": 63.0,
+        "won": false,
+        "relativeScore": 0.504,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 63.0,
+        "won": false,
+        "relativeScore": 0.504,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 4,
+        "score": 57.0,
+        "won": false,
+        "relativeScore": 0.456,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202104112",
+    "game": "Azul",
+    "date": "2021-04-11",
+    "variant": "Aleatório",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 93.0,
+        "won": true,
+        "relativeScore": 0.744,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 2,
+        "score": 79.0,
+        "won": false,
+        "relativeScore": 0.632,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 79.0,
+        "won": false,
+        "relativeScore": 0.632,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador B",
+        "rank": 4,
+        "score": 69.0,
+        "won": false,
+        "relativeScore": 0.552,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202104181",
+    "game": "Azul",
+    "date": "2021-04-18",
+    "variant": "Aleatório",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Jane",
+        "rank": 1,
+        "score": 67.0,
+        "won": true,
+        "relativeScore": 0.536,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 2,
+        "score": 57.0,
+        "won": false,
+        "relativeScore": 0.456,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 51.0,
+        "won": false,
+        "relativeScore": 0.408,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador B",
+        "rank": 4,
+        "score": 45.0,
+        "won": false,
+        "relativeScore": 0.36,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202104182",
+    "game": "Azul",
+    "date": "2021-04-18",
+    "variant": "Aleatório",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 98.0,
+        "won": true,
+        "relativeScore": 0.784,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 2,
+        "score": 87.0,
+        "won": false,
+        "relativeScore": 0.696,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 3,
+        "score": 82.0,
+        "won": false,
+        "relativeScore": 0.656,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador B",
+        "rank": 4,
+        "score": 60.0,
+        "won": false,
+        "relativeScore": 0.48,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202104183",
+    "game": "Azul",
+    "date": "2021-04-18",
+    "variant": "Aleatório",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 76.0,
+        "won": true,
+        "relativeScore": 0.608,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 2,
+        "score": 76.0,
+        "won": false,
+        "relativeScore": 0.608,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador B",
+        "rank": 3,
+        "score": 57.0,
+        "won": false,
+        "relativeScore": 0.456,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 4,
+        "score": 53.0,
+        "won": false,
+        "relativeScore": 0.424,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202105091",
+    "game": "Azul",
+    "date": "2021-05-09",
+    "variant": "Aleatório",
+    "venue": "Geisel - Gilson",
+    "city": "João Pessoa",
+    "latitude": -7.176405056677619,
+    "longitude": -34.86624651087067,
+    "players": [
+      {
+        "name": "Jane",
+        "rank": 1,
+        "score": 79.0,
+        "won": true,
+        "relativeScore": 0.632,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 2,
+        "score": 77.0,
+        "won": false,
+        "relativeScore": 0.616,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 3,
+        "score": 71.0,
+        "won": false,
+        "relativeScore": 0.568,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 4,
+        "score": 65.0,
+        "won": false,
+        "relativeScore": 0.52,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202105092",
+    "game": "Azul",
+    "date": "2021-05-09",
+    "variant": "Aleatório",
+    "venue": "Geisel - Gilson",
+    "city": "João Pessoa",
+    "latitude": -7.176405056677619,
+    "longitude": -34.86624651087067,
+    "players": [
+      {
+        "name": "Jane",
+        "rank": 1,
+        "score": 105.0,
+        "won": true,
+        "relativeScore": 0.84,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador B",
+        "rank": 2,
+        "score": 98.0,
+        "won": false,
+        "relativeScore": 0.784,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 97.0,
+        "won": false,
+        "relativeScore": 0.776,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 4,
+        "score": 69.0,
+        "won": false,
+        "relativeScore": 0.552,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202105093",
+    "game": "Azul",
+    "date": "2021-05-09",
+    "variant": "Aleatório",
+    "venue": "Geisel - Gilson",
+    "city": "João Pessoa",
+    "latitude": -7.176405056677619,
+    "longitude": -34.86624651087067,
+    "players": [
+      {
+        "name": "Gilson",
+        "rank": 1,
+        "score": 99.0,
+        "won": true,
+        "relativeScore": 0.792,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 2,
+        "score": 76.0,
+        "won": false,
+        "relativeScore": 0.608,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 3,
+        "score": 70.0,
+        "won": false,
+        "relativeScore": 0.56,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador B",
+        "rank": 4,
+        "score": 62.0,
+        "won": false,
+        "relativeScore": 0.496,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202106121",
+    "game": "Azul",
+    "date": "2021-06-12",
+    "variant": "Aleatório",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Ítalo",
+        "rank": 1,
+        "score": 94.0,
+        "won": true,
+        "relativeScore": 0.752,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 2,
+        "score": 91.0,
+        "won": false,
+        "relativeScore": 0.728,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador B",
+        "rank": 3,
+        "score": 87.0,
+        "won": false,
+        "relativeScore": 0.696,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 4,
+        "score": 78.0,
+        "won": false,
+        "relativeScore": 0.624,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202106122",
+    "game": "Azul",
+    "date": "2021-06-12",
+    "variant": "Aleatório",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 80.0,
+        "won": true,
+        "relativeScore": 0.64,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 2,
+        "score": 75.0,
+        "won": false,
+        "relativeScore": 0.6,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Ítalo",
+        "rank": 3,
+        "score": 67.0,
+        "won": false,
+        "relativeScore": 0.536,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 4,
+        "score": 57.0,
+        "won": false,
+        "relativeScore": 0.456,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202106123",
+    "game": "Azul",
+    "date": "2021-06-12",
+    "variant": "Aleatório",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Jane",
+        "rank": 1,
+        "score": 96.0,
+        "won": true,
+        "relativeScore": 0.768,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 2,
+        "score": 80.0,
+        "won": false,
+        "relativeScore": 0.64,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 73.0,
+        "won": false,
+        "relativeScore": 0.584,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Ítalo",
+        "rank": 4,
+        "score": 63.0,
+        "won": false,
+        "relativeScore": 0.504,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202108141",
+    "game": "7 Wonders",
+    "date": "2021-08-14",
+    "variant": "B",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Jane",
+        "rank": 1,
+        "score": 58.0,
+        "won": true,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": 13.0,
+          "coins": 2.0,
+          "base": 3.0,
+          "civilian": 22.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 18.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 2,
+        "score": 55.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": 14.0,
+          "coins": 1.0,
+          "base": 5.0,
+          "civilian": 24.0,
+          "trade": 0.0,
+          "guilds": 7.0,
+          "science": 4.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 3,
+        "score": 52.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 0.0,
+          "coins": 3.0,
+          "base": 20.0,
+          "civilian": 18.0,
+          "trade": 4.0,
+          "guilds": 7.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Ítalo",
+        "rank": 4,
+        "score": 51.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": 8.0,
+          "coins": 2.0,
+          "base": 7.0,
+          "civilian": 4.0,
+          "trade": 0.0,
+          "guilds": 12.0,
+          "science": 18.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 5,
+        "score": 50.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": -2.0,
+          "coins": 4.0,
+          "base": 3.0,
+          "civilian": 20.0,
+          "trade": 9.0,
+          "guilds": 0.0,
+          "science": 16.0
+        }
+      },
+      {
+        "name": "Robson",
+        "rank": 6,
+        "score": 48.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 5.0,
+          "coins": 1.0,
+          "base": 7.0,
+          "civilian": 0.0,
+          "trade": 9.0,
+          "guilds": 16.0,
+          "science": 10.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202108142",
+    "game": "7 Wonders",
+    "date": "2021-08-14",
+    "variant": "B",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Gilson",
+        "rank": 1,
+        "score": 48.0,
+        "won": true,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 6.0,
+          "coins": 8.0,
+          "base": 10.0,
+          "civilian": 8.0,
+          "trade": 7.0,
+          "guilds": 0.0,
+          "science": 9.0
+        }
+      },
+      {
+        "name": "Robson",
+        "rank": 2,
+        "score": 48.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 17.0,
+          "coins": 4.0,
+          "base": 10.0,
+          "civilian": 9.0,
+          "trade": 0.0,
+          "guilds": 8.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 3,
+        "score": 48.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": 7.0,
+          "coins": 0.0,
+          "base": 10.0,
+          "civilian": 16.0,
+          "trade": 0.0,
+          "guilds": 14.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 4,
+        "score": 29.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": -6.0,
+          "coins": 3.0,
+          "base": 10.0,
+          "civilian": 12.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 10.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202108151",
+    "game": "7 Wonders",
+    "date": "2021-08-15",
+    "variant": "B",
+    "venue": "Geisel - Gilson",
+    "city": "João Pessoa",
+    "latitude": -7.176405056677619,
+    "longitude": -34.86624651087067,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 57.0,
+        "won": true,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 15.0,
+          "coins": 3.0,
+          "base": 10.0,
+          "civilian": 15.0,
+          "trade": 0.0,
+          "guilds": 13.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 2,
+        "score": 48.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 17.0,
+          "coins": 5.0,
+          "base": 10.0,
+          "civilian": 10.0,
+          "trade": 4.0,
+          "guilds": 0.0,
+          "science": 2.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 44.0,
+        "won": false,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": 6.0,
+          "coins": 4.0,
+          "base": 10.0,
+          "civilian": 6.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 18.0
+        }
+      },
+      {
+        "name": "Ítalo",
+        "rank": 4,
+        "score": 36.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": -4.0,
+          "coins": 2.0,
+          "base": 3.0,
+          "civilian": 23.0,
+          "trade": 0.0,
+          "guilds": 11.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 5,
+        "score": 33.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 7.0,
+          "coins": 0.0,
+          "base": 10.0,
+          "civilian": 8.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 8.0
+        }
+      },
+      {
+        "name": "Jogador A",
+        "rank": 6,
+        "score": 28.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": -5.0,
+          "coins": 5.0,
+          "base": 3.0,
+          "civilian": 12.0,
+          "trade": 6.0,
+          "guilds": 7.0,
+          "science": 0.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202108152",
+    "game": "7 Wonders",
+    "date": "2021-08-15",
+    "variant": "B",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 57.0,
+        "won": true,
+        "wonder": "Olímpia",
+        "categories": {
+          "military": 8.0,
+          "coins": 2.0,
+          "base": 10.0,
+          "civilian": 21.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 16.0
+        }
+      },
+      {
+        "name": "Ítalo",
+        "rank": 2,
+        "score": 55.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": 15.0,
+          "coins": 2.0,
+          "base": 3.0,
+          "civilian": 27.0,
+          "trade": 3.0,
+          "guilds": 5.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 50.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 3.0,
+          "coins": 5.0,
+          "base": 10.0,
+          "civilian": 2.0,
+          "trade": 0.0,
+          "guilds": 8.0,
+          "science": 22.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 4,
+        "score": 46.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": -3.0,
+          "coins": 6.0,
+          "base": 15.0,
+          "civilian": 9.0,
+          "trade": 3.0,
+          "guilds": 15.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Juliana",
+        "rank": 5,
+        "score": 42.0,
+        "won": false,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": 10.0,
+          "coins": 5.0,
+          "base": 10.0,
+          "civilian": 6.0,
+          "trade": 4.0,
+          "guilds": 7.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 6,
+        "score": 41.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": 1.0,
+          "coins": 3.0,
+          "base": 10.0,
+          "civilian": 26.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Jogador A",
+        "rank": 7,
+        "score": 37.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 10.0,
+          "coins": 2.0,
+          "base": 10.0,
+          "civilian": 6.0,
+          "trade": 0.0,
+          "guilds": 7.0,
+          "science": 2.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202108153",
+    "game": "7 Wonders",
+    "date": "2021-08-15",
+    "variant": "B",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Jogador B",
+        "rank": 1,
+        "score": 56.0,
+        "won": true,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": 12.0,
+          "coins": 1.0,
+          "base": 3.0,
+          "civilian": 21.0,
+          "trade": 0.0,
+          "guilds": 10.0,
+          "science": 9.0
+        }
+      },
+      {
+        "name": "Ítalo",
+        "rank": 2,
+        "score": 53.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 3.0,
+          "coins": 1.0,
+          "base": 20.0,
+          "civilian": 12.0,
+          "trade": 0.0,
+          "guilds": 17.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 47.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": -4.0,
+          "coins": 10.0,
+          "base": 10.0,
+          "civilian": 21.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 10.0
+        }
+      },
+      {
+        "name": "Juliana",
+        "rank": 4,
+        "score": 47.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 5.0,
+          "coins": 6.0,
+          "base": 7.0,
+          "civilian": 11.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 18.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 5,
+        "score": 40.0,
+        "won": false,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": 16.0,
+          "coins": 4.0,
+          "base": 7.0,
+          "civilian": 8.0,
+          "trade": 5.0,
+          "guilds": 0.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Robson",
+        "rank": 6,
+        "score": 36.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": 8.0,
+          "coins": 5.0,
+          "base": 0.0,
+          "civilian": 19.0,
+          "trade": 4.0,
+          "guilds": 0.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 7,
+        "score": 35.0,
+        "won": false,
+        "wonder": "Olímpia",
+        "categories": {
+          "military": 0.0,
+          "coins": 2.0,
+          "base": 3.0,
+          "civilian": 12.0,
+          "trade": 6.0,
+          "guilds": 0.0,
+          "science": 12.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202108151",
+    "game": "Azul",
+    "date": "2021-08-15",
+    "variant": "Aleatório",
+    "venue": "Geisel - Gilson",
+    "city": "João Pessoa",
+    "latitude": -7.176405056677619,
+    "longitude": -34.86624651087067,
+    "players": [
+      {
+        "name": "Gilson",
+        "rank": 1,
+        "score": 88.0,
+        "won": true,
+        "relativeScore": 0.704,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 2,
+        "score": 85.0,
+        "won": false,
+        "relativeScore": 0.68,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 3,
+        "score": 67.0,
+        "won": false,
+        "relativeScore": 0.536,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador B",
+        "rank": 4,
+        "score": 53.0,
+        "won": false,
+        "relativeScore": 0.424,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202108152",
+    "game": "Azul",
+    "date": "2021-08-15",
+    "variant": "Aleatório",
+    "venue": "Geisel - Gilson",
+    "city": "João Pessoa",
+    "latitude": -7.176405056677619,
+    "longitude": -34.86624651087067,
+    "players": [
+      {
+        "name": "Gilson",
+        "rank": 1,
+        "score": 75.0,
+        "won": true,
+        "relativeScore": 0.6,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 2,
+        "score": 65.0,
+        "won": false,
+        "relativeScore": 0.52,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador B",
+        "rank": 3,
+        "score": 62.0,
+        "won": false,
+        "relativeScore": 0.496,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 4,
+        "score": 61.0,
+        "won": false,
+        "relativeScore": 0.488,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202108153",
+    "game": "Azul",
+    "date": "2021-08-15",
+    "variant": "Aleatório",
+    "venue": "Geisel - Gilson",
+    "city": "João Pessoa",
+    "latitude": -7.176405056677619,
+    "longitude": -34.86624651087067,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 79.0,
+        "won": true,
+        "relativeScore": 0.632,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 2,
+        "score": 64.0,
+        "won": false,
+        "relativeScore": 0.512,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 3,
+        "score": 57.0,
+        "won": false,
+        "relativeScore": 0.456,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador B",
+        "rank": 4,
+        "score": 57.0,
+        "won": false,
+        "relativeScore": 0.456,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202108154",
+    "game": "Azul",
+    "date": "2021-08-15",
+    "variant": "Aleatório",
+    "venue": "Geisel - Gilson",
+    "city": "João Pessoa",
+    "latitude": -7.176405056677619,
+    "longitude": -34.86624651087067,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 56.0,
+        "won": true,
+        "relativeScore": 0.448,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 2,
+        "score": 52.0,
+        "won": false,
+        "relativeScore": 0.416,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador A",
+        "rank": 3,
+        "score": 48.0,
+        "won": false,
+        "relativeScore": 0.384,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Ítalo",
+        "rank": 4,
+        "score": 45.0,
+        "won": false,
+        "relativeScore": 0.36,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202108211",
+    "game": "7 Wonders",
+    "date": "2021-08-21",
+    "variant": "B",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 57.0,
+        "won": true,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": 17.0,
+          "coins": 0.0,
+          "base": 7.0,
+          "civilian": 15.0,
+          "trade": 0.0,
+          "guilds": 18.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 2,
+        "score": 47.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 15.0,
+          "coins": 12.0,
+          "base": 7.0,
+          "civilian": 0.0,
+          "trade": 9.0,
+          "guilds": 0.0,
+          "science": 4.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 47.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 0.0,
+          "coins": 8.0,
+          "base": 5.0,
+          "civilian": 21.0,
+          "trade": 3.0,
+          "guilds": 10.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 4,
+        "score": 42.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 0.0,
+          "coins": 8.0,
+          "base": 20.0,
+          "civilian": 10.0,
+          "trade": 4.0,
+          "guilds": 0.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Juliana",
+        "rank": 5,
+        "score": 29.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": -4.0,
+          "coins": 5.0,
+          "base": 2.0,
+          "civilian": 11.0,
+          "trade": 6.0,
+          "guilds": 0.0,
+          "science": 9.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202108212",
+    "game": "7 Wonders",
+    "date": "2021-08-21",
+    "variant": "B",
+    "venue": "Geisel - Gilson",
+    "city": "João Pessoa",
+    "latitude": -7.176405056677619,
+    "longitude": -34.86624651087067,
+    "players": [
+      {
+        "name": "Jane",
+        "rank": 1,
+        "score": 52.0,
+        "won": true,
+        "wonder": "Olímpia",
+        "categories": {
+          "military": 18.0,
+          "coins": 1.0,
+          "base": 5.0,
+          "civilian": 8.0,
+          "trade": 0.0,
+          "guilds": 16.0,
+          "science": 4.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 2,
+        "score": 48.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": -6.0,
+          "coins": 2.0,
+          "base": 20.0,
+          "civilian": 28.0,
+          "trade": 4.0,
+          "guilds": 0.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Robson",
+        "rank": 3,
+        "score": 47.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": 12.0,
+          "coins": 2.0,
+          "base": 10.0,
+          "civilian": 18.0,
+          "trade": 0.0,
+          "guilds": 5.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 4,
+        "score": 46.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 12.0,
+          "coins": 8.0,
+          "base": 10.0,
+          "civilian": 0.0,
+          "trade": 3.0,
+          "guilds": 0.0,
+          "science": 13.0
+        }
+      },
+      {
+        "name": "Juliana",
+        "rank": 5,
+        "score": 41.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": -6.0,
+          "coins": 2.0,
+          "base": 10.0,
+          "civilian": 7.0,
+          "trade": 5.0,
+          "guilds": 7.0,
+          "science": 16.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 6,
+        "score": 31.0,
+        "won": false,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": 6.0,
+          "coins": 4.0,
+          "base": 3.0,
+          "civilian": 4.0,
+          "trade": 4.0,
+          "guilds": 0.0,
+          "science": 10.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202108221",
+    "game": "7 Wonders",
+    "date": "2021-08-22",
+    "variant": "A",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 57.0,
+        "won": true,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": 12.0,
+          "coins": 4.0,
+          "base": 7.0,
+          "civilian": 13.0,
+          "trade": 2.0,
+          "guilds": 19.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 2,
+        "score": 48.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 17.0,
+          "coins": 6.0,
+          "base": 3.0,
+          "civilian": 0.0,
+          "trade": 3.0,
+          "guilds": 0.0,
+          "science": 19.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 3,
+        "score": 41.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": -6.0,
+          "coins": 2.0,
+          "base": 20.0,
+          "civilian": 15.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 10.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 4,
+        "score": 37.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 6.0,
+          "coins": 2.0,
+          "base": 10.0,
+          "civilian": 8.0,
+          "trade": 2.0,
+          "guilds": 0.0,
+          "science": 9.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 5,
+        "score": 36.0,
+        "won": false,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": -3.0,
+          "coins": 7.0,
+          "base": 5.0,
+          "civilian": 15.0,
+          "trade": 3.0,
+          "guilds": 8.0,
+          "science": 1.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202108222",
+    "game": "7 Wonders",
+    "date": "2021-08-22",
+    "variant": "B",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 57.0,
+        "won": true,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 12.0,
+          "coins": 1.0,
+          "base": 3.0,
+          "civilian": 23.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 18.0
+        }
+      },
+      {
+        "name": "Robson",
+        "rank": 2,
+        "score": 47.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": 8.0,
+          "coins": 3.0,
+          "base": 10.0,
+          "civilian": 9.0,
+          "trade": 0.0,
+          "guilds": 17.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 45.0,
+        "won": false,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": 8.0,
+          "coins": 7.0,
+          "base": 7.0,
+          "civilian": 20.0,
+          "trade": 2.0,
+          "guilds": 0.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 4,
+        "score": 42.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 5.0,
+          "coins": 4.0,
+          "base": 20.0,
+          "civilian": 5.0,
+          "trade": 8.0,
+          "guilds": 0.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 5,
+        "score": 39.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": -5.0,
+          "coins": 1.0,
+          "base": 0.0,
+          "civilian": 15.0,
+          "trade": 0.0,
+          "guilds": 7.0,
+          "science": 21.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202108281",
+    "game": "7 Wonders",
+    "date": "2021-08-28",
+    "variant": "A",
+    "venue": "Geisel - Gilson",
+    "city": "João Pessoa",
+    "latitude": -7.176405056677619,
+    "longitude": -34.86624651087067,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 56.0,
+        "won": true,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": 16.0,
+          "coins": 4.0,
+          "base": 15.0,
+          "civilian": 14.0,
+          "trade": 0.0,
+          "guilds": 7.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 2,
+        "score": 49.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 9.0,
+          "coins": 6.0,
+          "base": 10.0,
+          "civilian": 17.0,
+          "trade": 3.0,
+          "guilds": 4.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 3,
+        "score": 41.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": -4.0,
+          "coins": 2.0,
+          "base": 10.0,
+          "civilian": 16.0,
+          "trade": 0.0,
+          "guilds": 7.0,
+          "science": 10.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 4,
+        "score": 37.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 12.0,
+          "coins": 3.0,
+          "base": 10.0,
+          "civilian": 4.0,
+          "trade": 0.0,
+          "guilds": 4.0,
+          "science": 4.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 5,
+        "score": 36.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": -4.0,
+          "coins": 6.0,
+          "base": 10.0,
+          "civilian": 10.0,
+          "trade": 6.0,
+          "guilds": 0.0,
+          "science": 8.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202108282",
+    "game": "7 Wonders",
+    "date": "2021-08-28",
+    "variant": "A",
+    "venue": "Geisel - Gilson",
+    "city": "João Pessoa",
+    "latitude": -7.176405056677619,
+    "longitude": -34.86624651087067,
+    "players": [
+      {
+        "name": "Gilson",
+        "rank": 1,
+        "score": 51.0,
+        "won": true,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": 14.0,
+          "coins": 6.0,
+          "base": 10.0,
+          "civilian": 8.0,
+          "trade": 8.0,
+          "guilds": 4.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 2,
+        "score": 47.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 6.0,
+          "coins": 1.0,
+          "base": 10.0,
+          "civilian": 14.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 16.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 3,
+        "score": 45.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": -2.0,
+          "coins": 6.0,
+          "base": 3.0,
+          "civilian": 18.0,
+          "trade": 5.0,
+          "guilds": 6.0,
+          "science": 9.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 4,
+        "score": 45.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 12.0,
+          "coins": 1.0,
+          "base": 10.0,
+          "civilian": 13.0,
+          "trade": 0.0,
+          "guilds": 8.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Robson",
+        "rank": 5,
+        "score": 42.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": -2.0,
+          "coins": 10.0,
+          "base": 15.0,
+          "civilian": 12.0,
+          "trade": 7.0,
+          "guilds": 0.0,
+          "science": 0.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202108283",
+    "game": "7 Wonders",
+    "date": "2021-08-28",
+    "variant": "A",
+    "venue": "Geisel - Gilson",
+    "city": "João Pessoa",
+    "latitude": -7.176405056677619,
+    "longitude": -34.86624651087067,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 52.0,
+        "won": true,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": 14.0,
+          "coins": 4.0,
+          "base": 10.0,
+          "civilian": 22.0,
+          "trade": 0.0,
+          "guilds": 2.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 2,
+        "score": 46.0,
+        "won": false,
+        "wonder": "Olímpia",
+        "categories": {
+          "military": 7.0,
+          "coins": 0.0,
+          "base": 10.0,
+          "civilian": 11.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 18.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 3,
+        "score": 45.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 16.0,
+          "coins": 5.0,
+          "base": 10.0,
+          "civilian": 2.0,
+          "trade": 3.0,
+          "guilds": 0.0,
+          "science": 9.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 4,
+        "score": 43.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": -6.0,
+          "coins": 4.0,
+          "base": 10.0,
+          "civilian": 22.0,
+          "trade": 4.0,
+          "guilds": 0.0,
+          "science": 9.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 5,
+        "score": 33.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": -3.0,
+          "coins": 2.0,
+          "base": 10.0,
+          "civilian": 9.0,
+          "trade": 3.0,
+          "guilds": 7.0,
+          "science": 5.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202108291",
+    "game": "7 Wonders",
+    "date": "2021-08-29",
+    "variant": "A",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 58.0,
+        "won": true,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": 18.0,
+          "coins": 5.0,
+          "base": 0.0,
+          "civilian": 25.0,
+          "trade": 3.0,
+          "guilds": 7.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Ítalo",
+        "rank": 2,
+        "score": 52.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 14.0,
+          "coins": 5.0,
+          "base": 10.0,
+          "civilian": 0.0,
+          "trade": 0.0,
+          "guilds": 10.0,
+          "science": 13.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 3,
+        "score": 45.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 9.0,
+          "coins": 6.0,
+          "base": 10.0,
+          "civilian": 12.0,
+          "trade": 3.0,
+          "guilds": 5.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 4,
+        "score": 44.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": -6.0,
+          "coins": 2.0,
+          "base": 10.0,
+          "civilian": 14.0,
+          "trade": 0.0,
+          "guilds": 6.0,
+          "science": 18.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 5,
+        "score": 40.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": 9.0,
+          "coins": 3.0,
+          "base": 10.0,
+          "civilian": 5.0,
+          "trade": 0.0,
+          "guilds": 9.0,
+          "science": 4.0
+        }
+      },
+      {
+        "name": "Jogador A",
+        "rank": 6,
+        "score": 34.0,
+        "won": false,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": -6.0,
+          "coins": 2.0,
+          "base": 3.0,
+          "civilian": 0.0,
+          "trade": 13.0,
+          "guilds": 14.0,
+          "science": 8.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 7,
+        "score": 24.0,
+        "won": false,
+        "wonder": "Olímpia",
+        "categories": {
+          "military": -2.0,
+          "coins": 1.0,
+          "base": 3.0,
+          "civilian": 11.0,
+          "trade": 1.0,
+          "guilds": 0.0,
+          "science": 10.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202108292",
+    "game": "7 Wonders",
+    "date": "2021-08-29",
+    "variant": "A",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Jogador A",
+        "rank": 1,
+        "score": 54.0,
+        "won": true,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": 8.0,
+          "coins": 12.0,
+          "base": 7.0,
+          "civilian": 9.0,
+          "trade": 0.0,
+          "guilds": 18.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 2,
+        "score": 53.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 18.0,
+          "coins": 3.0,
+          "base": 5.0,
+          "civilian": 13.0,
+          "trade": 3.0,
+          "guilds": 11.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 49.0,
+        "won": false,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": -6.0,
+          "coins": 4.0,
+          "base": 10.0,
+          "civilian": 9.0,
+          "trade": 0.0,
+          "guilds": 15.0,
+          "science": 17.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 4,
+        "score": 47.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 8.0,
+          "coins": 5.0,
+          "base": 3.0,
+          "civilian": 19.0,
+          "trade": 2.0,
+          "guilds": 0.0,
+          "science": 10.0
+        }
+      },
+      {
+        "name": "Robson",
+        "rank": 5,
+        "score": 45.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 14.0,
+          "coins": 3.0,
+          "base": 3.0,
+          "civilian": 25.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Ítalo",
+        "rank": 6,
+        "score": 40.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": -6.0,
+          "coins": 6.0,
+          "base": 3.0,
+          "civilian": 0.0,
+          "trade": 9.0,
+          "guilds": 0.0,
+          "science": 28.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 7,
+        "score": 36.0,
+        "won": false,
+        "wonder": "Olímpia",
+        "categories": {
+          "military": 6.0,
+          "coins": 3.0,
+          "base": 0.0,
+          "civilian": 11.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 16.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202109041",
+    "game": "7 Wonders",
+    "date": "2021-09-04",
+    "variant": "A",
+    "venue": "Geisel - Gilson",
+    "city": "João Pessoa",
+    "latitude": -7.176405056677619,
+    "longitude": -34.86624651087067,
+    "players": [
+      {
+        "name": "Jogador B",
+        "rank": 1,
+        "score": 46.0,
+        "won": true,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": 12.0,
+          "coins": 1.0,
+          "base": 10.0,
+          "civilian": 11.0,
+          "trade": 0.0,
+          "guilds": 8.0,
+          "science": 4.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 2,
+        "score": 45.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 9.0,
+          "coins": 4.0,
+          "base": 10.0,
+          "civilian": 9.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 13.0
+        }
+      },
+      {
+        "name": "Robson",
+        "rank": 3,
+        "score": 44.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": 2.0,
+          "coins": 3.0,
+          "base": 10.0,
+          "civilian": 14.0,
+          "trade": 4.0,
+          "guilds": 11.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 4,
+        "score": 40.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": -6.0,
+          "coins": 4.0,
+          "base": 10.0,
+          "civilian": 20.0,
+          "trade": 3.0,
+          "guilds": 0.0,
+          "science": 9.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 5,
+        "score": 37.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 5.0,
+          "coins": 2.0,
+          "base": 15.0,
+          "civilian": 9.0,
+          "trade": 2.0,
+          "guilds": 4.0,
+          "science": 0.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202109042",
+    "game": "7 Wonders",
+    "date": "2021-09-04",
+    "variant": "A",
+    "venue": "Geisel - Gilson",
+    "city": "João Pessoa",
+    "latitude": -7.176405056677619,
+    "longitude": -34.86624651087067,
+    "players": [
+      {
+        "name": "Jogador B",
+        "rank": 1,
+        "score": 51.0,
+        "won": true,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 0.0,
+          "coins": 1.0,
+          "base": 10.0,
+          "civilian": 24.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 16.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 2,
+        "score": 47.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 0.0,
+          "coins": 5.0,
+          "base": 10.0,
+          "civilian": 15.0,
+          "trade": 3.0,
+          "guilds": 14.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 3,
+        "score": 47.0,
+        "won": false,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": 2.0,
+          "coins": 4.0,
+          "base": 10.0,
+          "civilian": 10.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 21.0
+        }
+      },
+      {
+        "name": "Robson",
+        "rank": 4,
+        "score": 44.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": 8.0,
+          "coins": 4.0,
+          "base": 8.0,
+          "civilian": 13.0,
+          "trade": 6.0,
+          "guilds": 5.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Juliana",
+        "rank": 5,
+        "score": 41.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 10.0,
+          "coins": 7.0,
+          "base": 10.0,
+          "civilian": 9.0,
+          "trade": 3.0,
+          "guilds": 0.0,
+          "science": 2.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 6,
+        "score": 36.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": 14.0,
+          "coins": 0.0,
+          "base": 3.0,
+          "civilian": 6.0,
+          "trade": 8.0,
+          "guilds": 0.0,
+          "science": 5.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202109043",
+    "game": "7 Wonders",
+    "date": "2021-09-04",
+    "variant": "A",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Gilson",
+        "rank": 1,
+        "score": 52.0,
+        "won": true,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": 8.0,
+          "coins": 5.0,
+          "base": 10.0,
+          "civilian": 17.0,
+          "trade": 4.0,
+          "guilds": 8.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Robson",
+        "rank": 2,
+        "score": 52.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": 14.0,
+          "coins": 4.0,
+          "base": 10.0,
+          "civilian": 14.0,
+          "trade": 3.0,
+          "guilds": 7.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Juliana",
+        "rank": 3,
+        "score": 44.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": -4.0,
+          "coins": 2.0,
+          "base": 10.0,
+          "civilian": 26.0,
+          "trade": 0.0,
+          "guilds": 9.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 4,
+        "score": 40.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 9.0,
+          "coins": 1.0,
+          "base": 10.0,
+          "civilian": 5.0,
+          "trade": 0.0,
+          "guilds": 4.0,
+          "science": 11.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 5,
+        "score": 36.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": -6.0,
+          "coins": 3.0,
+          "base": 10.0,
+          "civilian": 12.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 17.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 6,
+        "score": 35.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 7.0,
+          "coins": 7.0,
+          "base": 10.0,
+          "civilian": 7.0,
+          "trade": 4.0,
+          "guilds": 0.0,
+          "science": 0.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202109051",
+    "game": "7 Wonders",
+    "date": "2021-09-05",
+    "variant": "A",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Jane",
+        "rank": 1,
+        "score": 56.0,
+        "won": true,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 14.0,
+          "coins": 2.0,
+          "base": 10.0,
+          "civilian": 26.0,
+          "trade": 4.0,
+          "guilds": 0.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 2,
+        "score": 50.0,
+        "won": false,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": 12.0,
+          "coins": 2.0,
+          "base": 8.0,
+          "civilian": 12.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 16.0
+        }
+      },
+      {
+        "name": "Juliana",
+        "rank": 3,
+        "score": 45.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": 14.0,
+          "coins": 5.0,
+          "base": 3.0,
+          "civilian": 10.0,
+          "trade": 6.0,
+          "guilds": 6.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 4,
+        "score": 38.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 2.0,
+          "coins": 4.0,
+          "base": 10.0,
+          "civilian": 22.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 5,
+        "score": 38.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 0.0,
+          "coins": 1.0,
+          "base": 10.0,
+          "civilian": 10.0,
+          "trade": 0.0,
+          "guilds": 17.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 6,
+        "score": 33.0,
+        "won": false,
+        "wonder": "",
+        "categories": {
+          "military": -6.0,
+          "coins": 6.0,
+          "base": 10.0,
+          "civilian": 7.0,
+          "trade": 7.0,
+          "guilds": 0.0,
+          "science": 9.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202109052",
+    "game": "7 Wonders",
+    "date": "2021-09-05",
+    "variant": "A",
+    "venue": "Geisel - Gilson",
+    "city": "João Pessoa",
+    "latitude": -7.176405056677619,
+    "longitude": -34.86624651087067,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 48.0,
+        "won": true,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": 11.0,
+          "coins": 1.0,
+          "base": 10.0,
+          "civilian": 16.0,
+          "trade": 0.0,
+          "guilds": 10.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Juliana",
+        "rank": 2,
+        "score": 45.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 9.0,
+          "coins": 4.0,
+          "base": 10.0,
+          "civilian": 11.0,
+          "trade": 3.0,
+          "guilds": 0.0,
+          "science": 8.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 3,
+        "score": 37.0,
+        "won": false,
+        "wonder": "Olímpia",
+        "categories": {
+          "military": 5.0,
+          "coins": 3.0,
+          "base": 3.0,
+          "civilian": 16.0,
+          "trade": 1.0,
+          "guilds": 0.0,
+          "science": 9.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 4,
+        "score": 35.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": 14.0,
+          "coins": 3.0,
+          "base": 3.0,
+          "civilian": 9.0,
+          "trade": 3.0,
+          "guilds": 3.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 5,
+        "score": 31.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": -1.0,
+          "coins": 4.0,
+          "base": 10.0,
+          "civilian": 12.0,
+          "trade": 0.0,
+          "guilds": 6.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 6,
+        "score": 26.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": -5.0,
+          "coins": 6.0,
+          "base": 10.0,
+          "civilian": 8.0,
+          "trade": 2.0,
+          "guilds": 0.0,
+          "science": 5.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202109111",
+    "game": "7 Wonders",
+    "date": "2021-09-11",
+    "variant": "A",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 52.0,
+        "won": true,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": 8.0,
+          "coins": 1.0,
+          "base": 15.0,
+          "civilian": 25.0,
+          "trade": 3.0,
+          "guilds": 0.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 2,
+        "score": 48.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 17.0,
+          "coins": 1.0,
+          "base": 3.0,
+          "civilian": 12.0,
+          "trade": 2.0,
+          "guilds": 0.0,
+          "science": 13.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 3,
+        "score": 40.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": 6.0,
+          "coins": 2.0,
+          "base": 10.0,
+          "civilian": 8.0,
+          "trade": 6.0,
+          "guilds": 0.0,
+          "science": 8.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 4,
+        "score": 39.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 1.0,
+          "coins": 2.0,
+          "base": 10.0,
+          "civilian": 8.0,
+          "trade": 2.0,
+          "guilds": 0.0,
+          "science": 16.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 5,
+        "score": 34.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": -4.0,
+          "coins": 2.0,
+          "base": 10.0,
+          "civilian": 10.0,
+          "trade": 0.0,
+          "guilds": 7.0,
+          "science": 9.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202109112",
+    "game": "7 Wonders",
+    "date": "2021-09-11",
+    "variant": "A",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Jane",
+        "rank": 1,
+        "score": 51.0,
+        "won": true,
+        "wonder": "Olímpia",
+        "categories": {
+          "military": 18.0,
+          "coins": 2.0,
+          "base": 10.0,
+          "civilian": 9.0,
+          "trade": 4.0,
+          "guilds": 8.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Robson",
+        "rank": 2,
+        "score": 50.0,
+        "won": false,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": 11.0,
+          "coins": 1.0,
+          "base": 15.0,
+          "civilian": 21.0,
+          "trade": 0.0,
+          "guilds": 2.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 3,
+        "score": 42.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": -4.0,
+          "coins": 3.0,
+          "base": 10.0,
+          "civilian": 12.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 21.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 4,
+        "score": 35.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": 5.0,
+          "coins": 5.0,
+          "base": 10.0,
+          "civilian": 6.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 9.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 5,
+        "score": 33.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": 8.0,
+          "coins": 4.0,
+          "base": 10.0,
+          "civilian": 10.0,
+          "trade": 0.0,
+          "guilds": 1.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Juliana",
+        "rank": 6,
+        "score": 31.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": -4.0,
+          "coins": 3.0,
+          "base": 10.0,
+          "civilian": 13.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 9.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202110101",
+    "game": "Azul",
+    "date": "2021-10-10",
+    "variant": "Aleatório",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 73.0,
+        "won": true,
+        "relativeScore": 0.584,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 2,
+        "score": 67.0,
+        "won": false,
+        "relativeScore": 0.536,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 57.0,
+        "won": false,
+        "relativeScore": 0.456,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202110102",
+    "game": "Azul",
+    "date": "2021-10-10",
+    "variant": "Aleatório",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Jane",
+        "rank": 1,
+        "score": 74.0,
+        "won": true,
+        "relativeScore": 0.592,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 2,
+        "score": 64.0,
+        "won": false,
+        "relativeScore": 0.512,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 3,
+        "score": 57.0,
+        "won": false,
+        "relativeScore": 0.456,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202110161",
+    "game": "7 Wonders",
+    "date": "2021-10-16",
+    "variant": "B",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Jogador B",
+        "rank": 1,
+        "score": 59.0,
+        "won": true,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 1.0,
+          "coins": 5.0,
+          "base": 20.0,
+          "civilian": 20.0,
+          "trade": 4.0,
+          "guilds": 9.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 2,
+        "score": 52.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": -5.0,
+          "coins": 10.0,
+          "base": 5.0,
+          "civilian": 16.0,
+          "trade": 5.0,
+          "guilds": 0.0,
+          "science": 21.0
+        }
+      },
+      {
+        "name": "Jogador C",
+        "rank": 3,
+        "score": 45.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 7.0,
+          "coins": 4.0,
+          "base": 3.0,
+          "civilian": 14.0,
+          "trade": 6.0,
+          "guilds": 9.0,
+          "science": 2.0
+        }
+      },
+      {
+        "name": "Robson",
+        "rank": 4,
+        "score": 44.0,
+        "won": false,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": 10.0,
+          "coins": 5.0,
+          "base": 3.0,
+          "civilian": 16.0,
+          "trade": 0.0,
+          "guilds": 9.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 5,
+        "score": 42.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": 8.0,
+          "coins": 2.0,
+          "base": 7.0,
+          "civilian": 14.0,
+          "trade": 0.0,
+          "guilds": 6.0,
+          "science": 5.0
+        }
+      },
+      {
+        "name": "Ítalo",
+        "rank": 6,
+        "score": 39.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": 7.0,
+          "coins": 2.0,
+          "base": 3.0,
+          "civilian": 18.0,
+          "trade": 0.0,
+          "guilds": 9.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 7,
+        "score": 37.0,
+        "won": false,
+        "wonder": "Olímpia",
+        "categories": {
+          "military": 7.0,
+          "coins": 0.0,
+          "base": 5.0,
+          "civilian": 16.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 9.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202110162",
+    "game": "7 Wonders",
+    "date": "2021-10-16",
+    "variant": "B",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 65.0,
+        "won": true,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": 17.0,
+          "coins": 6.0,
+          "base": 10.0,
+          "civilian": 8.0,
+          "trade": 4.0,
+          "guilds": 20.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 2,
+        "score": 59.0,
+        "won": false,
+        "wonder": "Olímpia",
+        "categories": {
+          "military": 18.0,
+          "coins": 4.0,
+          "base": 7.0,
+          "civilian": 17.0,
+          "trade": 2.0,
+          "guilds": 10.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Jogador C",
+        "rank": 3,
+        "score": 49.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": 16.0,
+          "coins": 2.0,
+          "base": 3.0,
+          "civilian": 18.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 10.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 4,
+        "score": 48.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": -5.0,
+          "coins": 3.0,
+          "base": 5.0,
+          "civilian": 26.0,
+          "trade": 0.0,
+          "guilds": 7.0,
+          "science": 12.0
+        }
+      },
+      {
+        "name": "Ítalo",
+        "rank": 5,
+        "score": 43.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": -5.0,
+          "coins": 8.0,
+          "base": 7.0,
+          "civilian": 22.0,
+          "trade": 3.0,
+          "guilds": 8.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 6,
+        "score": 42.0,
+        "won": false,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": -5.0,
+          "coins": 7.0,
+          "base": 3.0,
+          "civilian": 4.0,
+          "trade": 9.0,
+          "guilds": 14.0,
+          "science": 10.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202110161",
+    "game": "Azul",
+    "date": "2021-10-16",
+    "variant": "Aleatório",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 79.0,
+        "won": true,
+        "relativeScore": 0.632,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Juliana",
+        "rank": 2,
+        "score": 58.0,
+        "won": false,
+        "relativeScore": 0.464,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 56.0,
+        "won": false,
+        "relativeScore": 0.448,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador B",
+        "rank": 4,
+        "score": 44.0,
+        "won": false,
+        "relativeScore": 0.352,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202111141",
+    "game": "7 Wonders",
+    "date": "2021-11-14",
+    "variant": "B",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Jane",
+        "rank": 1,
+        "score": 61.0,
+        "won": true,
+        "wonder": "Olímpia",
+        "categories": {
+          "military": 15.0,
+          "coins": 2.0,
+          "base": 10.0,
+          "civilian": 22.0,
+          "trade": 0.0,
+          "guilds": 8.0,
+          "science": 4.0
+        }
+      },
+      {
+        "name": "Robson",
+        "rank": 2,
+        "score": 46.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 7.0,
+          "coins": 2.0,
+          "base": 7.0,
+          "civilian": 20.0,
+          "trade": 0.0,
+          "guilds": 10.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 3,
+        "score": 43.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": -5.0,
+          "coins": 5.0,
+          "base": 2.0,
+          "civilian": 10.0,
+          "trade": 4.0,
+          "guilds": 17.0,
+          "science": 10.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 4,
+        "score": 43.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 16.0,
+          "coins": 1.0,
+          "base": 3.0,
+          "civilian": 18.0,
+          "trade": 4.0,
+          "guilds": 0.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 5,
+        "score": 35.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": -1.0,
+          "coins": 3.0,
+          "base": 3.0,
+          "civilian": 5.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 25.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202111142",
+    "game": "7 Wonders",
+    "date": "2021-11-14",
+    "variant": "B",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 65.0,
+        "won": true,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": 18.0,
+          "coins": 7.0,
+          "base": 10.0,
+          "civilian": 7.0,
+          "trade": 0.0,
+          "guilds": 23.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 2,
+        "score": 54.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": -6.0,
+          "coins": 6.0,
+          "base": 20.0,
+          "civilian": 21.0,
+          "trade": 6.0,
+          "guilds": 6.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 3,
+        "score": 51.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": 8.0,
+          "coins": 4.0,
+          "base": 3.0,
+          "civilian": 20.0,
+          "trade": 3.0,
+          "guilds": 0.0,
+          "science": 13.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 4,
+        "score": 46.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 14.0,
+          "coins": 7.0,
+          "base": 7.0,
+          "civilian": 6.0,
+          "trade": 5.0,
+          "guilds": 6.0,
+          "science": 1.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 5,
+        "score": 30.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": -5.0,
+          "coins": 2.0,
+          "base": 2.0,
+          "civilian": 5.0,
+          "trade": 1.0,
+          "guilds": 4.0,
+          "science": 21.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202111143",
+    "game": "7 Wonders",
+    "date": "2021-11-14",
+    "variant": "B",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 60.0,
+        "won": true,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": 10.0,
+          "coins": 2.0,
+          "base": 3.0,
+          "civilian": 11.0,
+          "trade": 0.0,
+          "guilds": 34.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 2,
+        "score": 45.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 14.0,
+          "coins": 3.0,
+          "base": 7.0,
+          "civilian": 8.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 13.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 3,
+        "score": 42.0,
+        "won": false,
+        "wonder": "Babilônia",
+        "categories": {
+          "military": -2.0,
+          "coins": 4.0,
+          "base": 3.0,
+          "civilian": 25.0,
+          "trade": 4.0,
+          "guilds": 6.0,
+          "science": 2.0
+        }
+      },
+      {
+        "name": "Anderson",
+        "rank": 4,
+        "score": 40.0,
+        "won": false,
+        "wonder": "Ephésios",
+        "categories": {
+          "military": 4.0,
+          "coins": 5.0,
+          "base": 10.0,
+          "civilian": 5.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 16.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 5,
+        "score": 31.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": 4.0,
+          "coins": 4.0,
+          "base": 8.0,
+          "civilian": 14.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 1.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202111144",
+    "game": "7 Wonders",
+    "date": "2021-11-14",
+    "variant": "B",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 57.0,
+        "won": true,
+        "wonder": "Olímpia",
+        "categories": {
+          "military": 17.0,
+          "coins": 6.0,
+          "base": 5.0,
+          "civilian": 15.0,
+          "trade": 3.0,
+          "guilds": 7.0,
+          "science": 4.0
+        }
+      },
+      {
+        "name": "Jogador B",
+        "rank": 2,
+        "score": 47.0,
+        "won": false,
+        "wonder": "Halicarnassos",
+        "categories": {
+          "military": -4.0,
+          "coins": 6.0,
+          "base": 3.0,
+          "civilian": 30.0,
+          "trade": 6.0,
+          "guilds": 6.0,
+          "science": 0.0
+        }
+      },
+      {
+        "name": "Jane",
+        "rank": 3,
+        "score": 44.0,
+        "won": false,
+        "wonder": "Rhodos",
+        "categories": {
+          "military": 8.0,
+          "coins": 3.0,
+          "base": 7.0,
+          "civilian": 14.0,
+          "trade": 0.0,
+          "guilds": 7.0,
+          "science": 5.0
+        }
+      },
+      {
+        "name": "Gilson",
+        "rank": 4,
+        "score": 39.0,
+        "won": false,
+        "wonder": "Alexandria",
+        "categories": {
+          "military": 9.0,
+          "coins": 3.0,
+          "base": 7.0,
+          "civilian": 2.0,
+          "trade": 0.0,
+          "guilds": 0.0,
+          "science": 18.0
+        }
+      },
+      {
+        "name": "Robson",
+        "rank": 5,
+        "score": 36.0,
+        "won": false,
+        "wonder": "Gizé",
+        "categories": {
+          "military": -4.0,
+          "coins": 5.0,
+          "base": 3.0,
+          "civilian": 8.0,
+          "trade": 9.0,
+          "guilds": 15.0,
+          "science": 0.0
+        }
+      }
+    ]
+  },
+  {
+    "id": "202111141",
+    "game": "Azul",
+    "date": "2021-11-14",
+    "variant": "Aleatório",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Gilson",
+        "rank": 1,
+        "score": 87.0,
+        "won": true,
+        "relativeScore": 0.696,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 2,
+        "score": 80.0,
+        "won": false,
+        "relativeScore": 0.64,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 3,
+        "score": 78.0,
+        "won": false,
+        "relativeScore": 0.624,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador B",
+        "rank": 4,
+        "score": 73.0,
+        "won": false,
+        "relativeScore": 0.584,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202111142",
+    "game": "Azul",
+    "date": "2021-11-14",
+    "variant": "Aleatório",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Gilson",
+        "rank": 1,
+        "score": 81.0,
+        "won": true,
+        "relativeScore": 0.648,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador B",
+        "rank": 2,
+        "score": 77.0,
+        "won": false,
+        "relativeScore": 0.616,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 3,
+        "score": 71.0,
+        "won": false,
+        "relativeScore": 0.568,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 4,
+        "score": 68.0,
+        "won": false,
+        "relativeScore": 0.544,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202111143",
+    "game": "Azul",
+    "date": "2021-11-14",
+    "variant": "Aleatório",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 71.0,
+        "won": true,
+        "relativeScore": 0.568,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 2,
+        "score": 62.0,
+        "won": false,
+        "relativeScore": 0.496,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 3,
+        "score": 57.0,
+        "won": false,
+        "relativeScore": 0.456,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador B",
+        "rank": 4,
+        "score": 55.0,
+        "won": false,
+        "relativeScore": 0.44,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202203271",
+    "game": "Azul",
+    "date": "2022-03-27",
+    "variant": "Aleatório",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 82.0,
+        "won": true,
+        "relativeScore": 0.656,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 2,
+        "score": 81.0,
+        "won": false,
+        "relativeScore": 0.648,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 79.0,
+        "won": false,
+        "relativeScore": 0.632,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador B",
+        "rank": 4,
+        "score": 71.0,
+        "won": false,
+        "relativeScore": 0.568,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202203272",
+    "game": "Azul",
+    "date": "2022-03-27",
+    "variant": "Aleatório",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Gilson",
+        "rank": 1,
+        "score": 88.0,
+        "won": true,
+        "relativeScore": 0.704,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 2,
+        "score": 68.0,
+        "won": false,
+        "relativeScore": 0.544,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador B",
+        "rank": 3,
+        "score": 60.0,
+        "won": false,
+        "relativeScore": 0.48,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 4,
+        "score": 60.0,
+        "won": false,
+        "relativeScore": 0.48,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202204241",
+    "game": "Azul",
+    "date": "2022-04-24",
+    "variant": "Padrão",
+    "venue": "Geisel - Gilson",
+    "city": "João Pessoa",
+    "latitude": -7.176405056677619,
+    "longitude": -34.86624651087067,
+    "players": [
+      {
+        "name": "Jane",
+        "rank": 1,
+        "score": 88.0,
+        "won": true,
+        "relativeScore": 0.704,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 2,
+        "score": 81.0,
+        "won": false,
+        "relativeScore": 0.648,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 3,
+        "score": 80.0,
+        "won": false,
+        "relativeScore": 0.64,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 4,
+        "score": 75.0,
+        "won": false,
+        "relativeScore": 0.6,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202204242",
+    "game": "Azul",
+    "date": "2022-04-24",
+    "variant": "Padrão",
+    "venue": "Geisel - Gilson",
+    "city": "João Pessoa",
+    "latitude": -7.176405056677619,
+    "longitude": -34.86624651087067,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 95.0,
+        "won": true,
+        "relativeScore": 0.76,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 2,
+        "score": 86.0,
+        "won": false,
+        "relativeScore": 0.688,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 72.0,
+        "won": false,
+        "relativeScore": 0.576,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 4,
+        "score": 67.0,
+        "won": false,
+        "relativeScore": 0.536,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202204243",
+    "game": "Azul",
+    "date": "2022-04-24",
+    "variant": "Aleatório",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Juliana",
+        "rank": 1,
+        "score": 74.0,
+        "won": true,
+        "relativeScore": 0.592,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 2,
+        "score": 70.0,
+        "won": false,
+        "relativeScore": 0.56,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 3,
+        "score": 70.0,
+        "won": false,
+        "relativeScore": 0.56,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 4,
+        "score": 67.0,
+        "won": false,
+        "relativeScore": 0.536,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202205151",
+    "game": "Azul",
+    "date": "2022-05-15",
+    "variant": "Aleatório",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Jane",
+        "rank": 1,
+        "score": 81.0,
+        "won": true,
+        "relativeScore": 0.648,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 2,
+        "score": 64.0,
+        "won": false,
+        "relativeScore": 0.512,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 3,
+        "score": 63.0,
+        "won": false,
+        "relativeScore": 0.504,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202205291",
+    "game": "Azul",
+    "date": "2022-05-29",
+    "variant": "Aleatório",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 69.0,
+        "won": true,
+        "relativeScore": 0.552,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador B",
+        "rank": 2,
+        "score": 67.0,
+        "won": false,
+        "relativeScore": 0.536,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 3,
+        "score": 50.0,
+        "won": false,
+        "relativeScore": 0.4,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 4,
+        "score": 55.0,
+        "won": false,
+        "relativeScore": 0.44,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202205292",
+    "game": "Azul",
+    "date": "2022-05-29",
+    "variant": "Aleatório",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 75.0,
+        "won": true,
+        "relativeScore": 0.6,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 2,
+        "score": 75.0,
+        "won": false,
+        "relativeScore": 0.6,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 70.0,
+        "won": false,
+        "relativeScore": 0.56,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador B",
+        "rank": 4,
+        "score": 64.0,
+        "won": false,
+        "relativeScore": 0.512,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202205293",
+    "game": "Azul",
+    "date": "2022-05-29",
+    "variant": "Aleatório",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Jogador B",
+        "rank": 1,
+        "score": 77.0,
+        "won": true,
+        "relativeScore": 0.616,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 2,
+        "score": 72.0,
+        "won": false,
+        "relativeScore": 0.576,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 3,
+        "score": 69.0,
+        "won": false,
+        "relativeScore": 0.552,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 4,
+        "score": 68.0,
+        "won": false,
+        "relativeScore": 0.544,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202207031",
+    "game": "Azul",
+    "date": "2022-07-03",
+    "variant": "Padrão",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 67.0,
+        "won": true,
+        "relativeScore": 0.536,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador B",
+        "rank": 2,
+        "score": 67.0,
+        "won": false,
+        "relativeScore": 0.536,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 3,
+        "score": 54.0,
+        "won": false,
+        "relativeScore": 0.432,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 4,
+        "score": 47.0,
+        "won": false,
+        "relativeScore": 0.376,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202207032",
+    "game": "Azul",
+    "date": "2022-07-03",
+    "variant": "Aleatório",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 71.0,
+        "won": true,
+        "relativeScore": 0.568,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 2,
+        "score": 71.0,
+        "won": false,
+        "relativeScore": 0.568,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 3,
+        "score": 69.0,
+        "won": false,
+        "relativeScore": 0.552,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jogador B",
+        "rank": 4,
+        "score": 47.0,
+        "won": false,
+        "relativeScore": 0.376,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202208121",
+    "game": "Azul",
+    "date": "2022-08-12",
+    "variant": "Padrão",
+    "venue": "Geisel - Gilson",
+    "city": "João Pessoa",
+    "latitude": -7.176405056677619,
+    "longitude": -34.86624651087067,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 74.0,
+        "won": true,
+        "relativeScore": 0.592,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 2,
+        "score": 72.0,
+        "won": false,
+        "relativeScore": 0.576,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 66.0,
+        "won": false,
+        "relativeScore": 0.528,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 4,
+        "score": 55.0,
+        "won": false,
+        "relativeScore": 0.44,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202208122",
+    "game": "Azul",
+    "date": "2022-08-12",
+    "variant": "Padrão",
+    "venue": "Geisel - Gilson",
+    "city": "João Pessoa",
+    "latitude": -7.176405056677619,
+    "longitude": -34.86624651087067,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 60.0,
+        "won": true,
+        "relativeScore": 0.48,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 2,
+        "score": 58.0,
+        "won": false,
+        "relativeScore": 0.464,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 3,
+        "score": 55.0,
+        "won": false,
+        "relativeScore": 0.44,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Juliana",
+        "rank": 4,
+        "score": 52.0,
+        "won": false,
+        "relativeScore": 0.416,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202209111",
+    "game": "Azul",
+    "date": "2022-09-11",
+    "variant": "Padrão",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Gilson",
+        "rank": 1,
+        "score": 70.0,
+        "won": true,
+        "relativeScore": 0.56,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 2,
+        "score": 68.0,
+        "won": false,
+        "relativeScore": 0.544,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 3,
+        "score": 58.0,
+        "won": false,
+        "relativeScore": 0.464,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202209112",
+    "game": "Azul",
+    "date": "2022-09-11",
+    "variant": "Padrão",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Gilson",
+        "rank": 1,
+        "score": 64.0,
+        "won": true,
+        "relativeScore": 0.512,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 2,
+        "score": 63.0,
+        "won": false,
+        "relativeScore": 0.504,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Juliana",
+        "rank": 3,
+        "score": 60.0,
+        "won": false,
+        "relativeScore": 0.48,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 4,
+        "score": 57.0,
+        "won": false,
+        "relativeScore": 0.456,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202210301",
+    "game": "Azul",
+    "date": "2022-10-30",
+    "variant": "Padrão",
+    "venue": "Geisel - Gilson",
+    "city": "João Pessoa",
+    "latitude": -7.176405056677619,
+    "longitude": -34.86624651087067,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 82.0,
+        "won": true,
+        "relativeScore": 0.656,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 2,
+        "score": 72.0,
+        "won": false,
+        "relativeScore": 0.576,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 3,
+        "score": 70.0,
+        "won": false,
+        "relativeScore": 0.56,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 4,
+        "score": 65.0,
+        "won": false,
+        "relativeScore": 0.52,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202210302",
+    "game": "Azul",
+    "date": "2022-10-30",
+    "variant": "Padrão",
+    "venue": "Geisel - Gilson",
+    "city": "João Pessoa",
+    "latitude": -7.176405056677619,
+    "longitude": -34.86624651087067,
+    "players": [
+      {
+        "name": "Jane",
+        "rank": 1,
+        "score": 69.0,
+        "won": true,
+        "relativeScore": 0.552,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 2,
+        "score": 52.0,
+        "won": false,
+        "relativeScore": 0.416,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 3,
+        "score": 44.0,
+        "won": false,
+        "relativeScore": 0.352,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 4,
+        "score": 39.0,
+        "won": false,
+        "relativeScore": 0.312,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202301061",
+    "game": "Azul",
+    "date": "2023-01-06",
+    "variant": "Padrão",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Jane",
+        "rank": 1,
+        "score": 60.0,
+        "won": true,
+        "relativeScore": 0.48,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 2,
+        "score": 54.0,
+        "won": false,
+        "relativeScore": 0.432,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 3,
+        "score": 47.0,
+        "won": false,
+        "relativeScore": 0.376,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202301062",
+    "game": "Azul",
+    "date": "2023-01-06",
+    "variant": "Padrão",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 74.0,
+        "won": true,
+        "relativeScore": 0.592,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Duda",
+        "rank": 2,
+        "score": 69.0,
+        "won": false,
+        "relativeScore": 0.552,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 3,
+        "score": 64.0,
+        "won": false,
+        "relativeScore": 0.512,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 4,
+        "score": 59.0,
+        "won": false,
+        "relativeScore": 0.472,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202311111",
+    "game": "Azul",
+    "date": "2023-11-11",
+    "variant": "Padrão",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Jane",
+        "rank": 1,
+        "score": 60.0,
+        "won": true,
+        "relativeScore": 0.48,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Duda",
+        "rank": 2,
+        "score": 59.0,
+        "won": false,
+        "relativeScore": 0.472,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 57.0,
+        "won": false,
+        "relativeScore": 0.456,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 4,
+        "score": 57.0,
+        "won": false,
+        "relativeScore": 0.456,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202311112",
+    "game": "Azul",
+    "date": "2023-11-11",
+    "variant": "Padrão",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 65.0,
+        "won": true,
+        "relativeScore": 0.52,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 2,
+        "score": 54.0,
+        "won": false,
+        "relativeScore": 0.432,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 53.0,
+        "won": false,
+        "relativeScore": 0.424,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Duda",
+        "rank": 4,
+        "score": 45.0,
+        "won": false,
+        "relativeScore": 0.36,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202402041",
+    "game": "Azul",
+    "date": "2024-02-04",
+    "variant": "Padrão",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Jane",
+        "rank": 1,
+        "score": 76.0,
+        "won": true,
+        "relativeScore": 0.608,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 2,
+        "score": 61.0,
+        "won": false,
+        "relativeScore": 0.488,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 58.0,
+        "won": false,
+        "relativeScore": 0.464,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 4,
+        "score": 56.0,
+        "won": false,
+        "relativeScore": 0.448,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202402042",
+    "game": "Azul",
+    "date": "2024-02-04",
+    "variant": "Padrão",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Gilson",
+        "rank": 1,
+        "score": 80.0,
+        "won": true,
+        "relativeScore": 0.64,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 2,
+        "score": 66.0,
+        "won": false,
+        "relativeScore": 0.528,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 3,
+        "score": 50.0,
+        "won": false,
+        "relativeScore": 0.4,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202402121",
+    "game": "Azul",
+    "date": "2024-02-12",
+    "variant": "Padrão",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Gilson",
+        "rank": 1,
+        "score": 75.0,
+        "won": true,
+        "relativeScore": 0.6,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 2,
+        "score": 61.0,
+        "won": false,
+        "relativeScore": 0.488,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 3,
+        "score": 50.0,
+        "won": false,
+        "relativeScore": 0.4,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 4,
+        "score": 47.0,
+        "won": false,
+        "relativeScore": 0.376,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202402122",
+    "game": "Azul",
+    "date": "2024-02-12",
+    "variant": "Padrão",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Robson",
+        "rank": 1,
+        "score": 64.0,
+        "won": true,
+        "relativeScore": 0.512,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 2,
+        "score": 54.0,
+        "won": false,
+        "relativeScore": 0.432,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Duda",
+        "rank": 3,
+        "score": 54.0,
+        "won": false,
+        "relativeScore": 0.432,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 4,
+        "score": 48.0,
+        "won": false,
+        "relativeScore": 0.384,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202411171",
+    "game": "Azul",
+    "date": "2024-11-17",
+    "variant": "Padrão",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 82.0,
+        "won": true,
+        "relativeScore": 0.656,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 2,
+        "score": 69.0,
+        "won": false,
+        "relativeScore": 0.552,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 3,
+        "score": 57.0,
+        "won": false,
+        "relativeScore": 0.456,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 4,
+        "score": 57.0,
+        "won": false,
+        "relativeScore": 0.456,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202411172",
+    "game": "Azul",
+    "date": "2024-11-17",
+    "variant": "Aleatório",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Juliana",
+        "rank": 1,
+        "score": 81.0,
+        "won": true,
+        "relativeScore": 0.648,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 2,
+        "score": 70.0,
+        "won": false,
+        "relativeScore": 0.56,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Duda",
+        "rank": 3,
+        "score": 70.0,
+        "won": false,
+        "relativeScore": 0.56,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 4,
+        "score": 50.0,
+        "won": false,
+        "relativeScore": 0.4,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202503041",
+    "game": "Azul",
+    "date": "2025-03-04",
+    "variant": "Aleatório",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Gilson",
+        "rank": 1,
+        "score": 74.0,
+        "won": true,
+        "relativeScore": 0.592,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 2,
+        "score": 71.0,
+        "won": false,
+        "relativeScore": 0.568,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 3,
+        "score": 64.0,
+        "won": false,
+        "relativeScore": 0.512,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Duda",
+        "rank": 4,
+        "score": 61.0,
+        "won": false,
+        "relativeScore": 0.488,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202503042",
+    "game": "Azul",
+    "date": "2025-03-04",
+    "variant": "Aleatório",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Gilson",
+        "rank": 1,
+        "score": 73.0,
+        "won": true,
+        "relativeScore": 0.584,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 2,
+        "score": 69.0,
+        "won": false,
+        "relativeScore": 0.552,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 3,
+        "score": 63.0,
+        "won": false,
+        "relativeScore": 0.504,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Duda",
+        "rank": 4,
+        "score": 61.0,
+        "won": false,
+        "relativeScore": 0.488,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202604181",
+    "game": "Azul",
+    "date": "2026-04-18",
+    "variant": "Padrão",
+    "venue": "Tabatinga",
+    "city": "Conde",
+    "latitude": -7.321722193412894,
+    "longitude": -34.80525452329207,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 92.0,
+        "won": true,
+        "relativeScore": 0.736,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 2,
+        "score": 67.0,
+        "won": false,
+        "relativeScore": 0.536,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Juliana",
+        "rank": 3,
+        "score": 40.0,
+        "won": false,
+        "relativeScore": 0.32,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Duda",
+        "rank": 4,
+        "score": 40.0,
+        "won": false,
+        "relativeScore": 0.32,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202604182",
+    "game": "Azul",
+    "date": "2026-04-18",
+    "variant": "Padrão",
+    "venue": "Tabatinga",
+    "city": "Conde",
+    "latitude": -7.321722193412894,
+    "longitude": -34.80525452329207,
+    "players": [
+      {
+        "name": "Anderson",
+        "rank": 1,
+        "score": 80.0,
+        "won": true,
+        "relativeScore": 0.64,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Duda",
+        "rank": 2,
+        "score": 75.0,
+        "won": false,
+        "relativeScore": 0.6,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Robson",
+        "rank": 3,
+        "score": 73.0,
+        "won": false,
+        "relativeScore": 0.584,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 4,
+        "score": 61.0,
+        "won": false,
+        "relativeScore": 0.488,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202605101",
+    "game": "Azul",
+    "date": "2026-05-10",
+    "variant": "Padrão",
+    "venue": "Geisel - Veleiros",
+    "city": "João Pessoa",
+    "latitude": -7.185829381308819,
+    "longitude": -34.86542430943134,
+    "players": [
+      {
+        "name": "Jane",
+        "rank": 1,
+        "score": 86.0,
+        "won": true,
+        "relativeScore": 0.688,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 2,
+        "score": 83.0,
+        "won": false,
+        "relativeScore": 0.664,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Ítalo",
+        "rank": 3,
+        "score": 63.0,
+        "won": false,
+        "relativeScore": 0.504,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Gilson",
+        "rank": 4,
+        "score": 61.0,
+        "won": false,
+        "relativeScore": 0.488,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  },
+  {
+    "id": "202605311",
+    "game": "Azul",
+    "date": "2026-05-31",
+    "variant": "Padrão",
+    "venue": "Casa da Sogra",
+    "city": "João Pessoa",
+    "latitude": -7.066403778106718,
+    "longitude": -34.845847198448034,
+    "players": [
+      {
+        "name": "Gilson",
+        "rank": 1,
+        "score": 73.0,
+        "won": true,
+        "relativeScore": 0.584,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Anderson",
+        "rank": 2,
+        "score": 62.0,
+        "won": false,
+        "relativeScore": 0.496,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Jane",
+        "rank": 3,
+        "score": 60.0,
+        "won": false,
+        "relativeScore": 0.48,
+        "wonder": "",
+        "categories": {}
+      },
+      {
+        "name": "Juliana",
+        "rank": 4,
+        "score": 49.0,
+        "won": false,
+        "relativeScore": 0.392,
+        "wonder": "",
+        "categories": {}
+      }
+    ]
+  }
+]
