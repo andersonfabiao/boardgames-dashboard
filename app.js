@@ -23,12 +23,15 @@ async function start() {
     const response = await fetch(DATA_URL,{cache:'no-cache'});
     if (!response.ok) throw new Error('Não consegui abrir o histórico integrado. Atualize a página e tente novamente.');
     seedMatches = normalizeMatches(await response.json());
+    const baseKeys = new Set(seedMatches.map((m)=>`${m.game}:${m.id}`));
     const stored = localStorage.getItem(STORE_KEY);
-    if (stored) localMatches = normalizeMatches(JSON.parse(stored));
+    if (stored) {
+      localMatches = normalizeMatches(JSON.parse(stored)).filter((m)=>!baseKeys.has(`${m.game}:${m.id}`));
+      localStorage.setItem(STORE_KEY,JSON.stringify(localMatches));
+    }
     else {
       const legacy = localStorage.getItem(LEGACY_STORE_KEY);
       if (legacy) {
-        const baseKeys = new Set(seedMatches.map((m)=>`${m.game}:${m.id}`));
         localMatches = normalizeMatches(JSON.parse(legacy)).filter((m)=>!baseKeys.has(`${m.game}:${m.id}`));
         if (localMatches.length) localStorage.setItem(STORE_KEY,JSON.stringify(localMatches));
       }
