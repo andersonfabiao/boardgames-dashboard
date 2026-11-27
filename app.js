@@ -6,7 +6,8 @@ const CATEGORY_META = [
 ];
 let allMatches = [];
 let activeGame = 'Azul';
-let trendChart, rankingChart, toastTimer;
+const chartInstances = {};
+let toastTimer;
 const $ = (selector) => document.querySelector(selector);
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const number = (value) => Number.isFinite(Number(value)) ? Number(value) : 0;
@@ -33,8 +34,57 @@ function normalizeMatches(list) {
     id: String(m.id || `${m.game}-${m.date || 'sem-data'}-${i}`), game: m.game,
     date: m.date || '', variant: m.variant || (m.game === 'Azul' ? 'Padrão' : 'A'),
     venue: m.venue || '', city: m.city || '',
+    latitude: finiteCoordinate(m.latitude), longitude: finiteCoordinate(m.longitude),
     players: m.players.map((p) => ({name:String(p.name || '').trim(), score:number(p.score), rank:number(p.rank), won:Boolean(p.won), wonder:p.wonder || '', relativeScore:number(p.relativeScore), categories:p.categories || {}})).filter((p)=>p.name)
   }));
+}
+
+function finiteCoordinate(value) { return value !== null && value !== '' && Number.isFinite(Number(value)) ? Number(value) : null; }
+
+function spreadsheetToMatches(workbook) {
+  if (!window.XLSX) throw new Error('Não consegui carregar o leitor local de planilhas. Tente usar JSON ou atualizar a página.');
+  const sheetName = (hint) => workbook.SheetNames.find((name) => name.toLowerCase() === hint.toLowerCase());
+  const rowsFor = (name) => {
+    const sheet = workbook.Sheets[name];
+    return sheet ? XLSX.utils.sheet_to_json(sheet, {header:1, defval:null, raw:true}) : [];
+  };
+  const azulSheet = sheetName('Dashboard_Azul');
+  const wonderSheet = sheetName('Dashboard_7_Wonders');
+  if (!azulSheet && !wonderSheet) throw new Error('Não encontrei as abas Dashboard_Azul ou Dashboard_7_Wonders na planilha.');
+  const locations = new Map();
+  const locationSheet = workbook.SheetNames.find((name)=>name.toLocaleLowerCase('pt-BR').includes('localiza'));
+  if (locationSheet) for (const row of rowsFor(locationSheet).slice(1)) {
+    if (!row[0] || !row[1]) continue;
+    const [latitude,longitude] = String(row[1]).split(',').map((v)=>Number(v.trim()));
+    if (Number.isFinite(latitude)&&Number.isFinite(longitude)) locations.set(String(row[0]),{latitude,longitude});
+  }
+  const matches = new Map();
+  const dateIso = (value) => {
+    if (value instanceof Date && Number.isFinite(value.getTime())) return `${value.getFullYear()}-${String(value.getMonth()+1).padStart(2,'0')}-${String(value.getDate()).padStart(2,'0')}`;
+    if (typeof value==='number' && XLSX.SSF) { const parts=XLSX.SSF.parse_date_code(value); if(parts) return `${parts.y}-${String(parts.m).padStart(2,'0')}-${String(parts.d).padStart(2,'0')}`; }
+    if (typeof value==='string' && /^\d{4}-\d{2}-\d{2}/.test(value)) return value.slice(0,10);
+    return '';
+  };
+  const matchFor = (game,id,row,dateIndex,venueIndex,cityIndex,variantIndex) => {
+    const key=String(id); let match=matches.get(`${game}:${key}`);
+    if (!match) {
+      const venue=String(row[venueIndex]||''); const coords=locations.get(venue)||{};
+      match={id:key,game,date:dateIso(row[dateIndex]),variant:String(row[variantIndex]||''),venue,city:String(row[cityIndex]||''),latitude:coords.latitude??null,longitude:coords.longitude??null,players:[]};
+      matches.set(`${game}:${key}`,match);
+    }
+    return match;
+  };
+  if (azulSheet) for (const row of rowsFor(azulSheet).slice(1)) {
+    if (!row[7] || !row[10]) continue;
+    const match=matchFor('Azul',row[7],row,0,4,9,3);
+    match.players.push({name:String(row[10]),rank:number(row[11]),score:number(row[12]),won:Boolean(row[13]),relativeScore:number(row[18]),categories:{}});
+  }
+  if (wonderSheet) for (const row of rowsFor(wonderSheet).slice(1)) {
+    if (!row[4] || !row[12]) continue;
+    const match=matchFor('7 Wonders',row[4],row,0,6,8,3);
+    match.players.push({name:String(row[12]),rank:number(row[13]),score:number(row[14]),wonder:String(row[15]||''),won:Boolean(row[23]),categories:{military:number(row[16]),coins:number(row[17]),base:number(row[18]),civilian:number(row[19]),trade:number(row[20]),guilds:number(row[21]),science:number(row[22])}});
+  }
+  return [...matches.values()].sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
 }
 
 function persist() { localStorage.setItem(STORE_KEY, JSON.stringify(allMatches)); buildPlayerFilter(); render(); }
@@ -62,39 +112,115 @@ function render() {
   $('#hero-seal').textContent=isAzul?'AZ':'7W';
   $('#hero-caption').textContent=isAzul?'AZULEJOS · EDIÇÃO DA CASA':'CIVILIZAÇÕES · EDIÇÃO DA CASA';
   $('#hero-eyebrow').innerHTML='CRÔNICAS DA MESA <span>•</span> DESDE '+escapeHtml(base.map((m)=>m.date.slice(0,4)).filter(Boolean).sort()[0]||'2020');
-  renderStats(matches,person); renderCharts(matches,person); renderInsights(matches,person); renderHistory(matches);
+  renderStats(matches,person); renderCharts(matches,person); renderMap(matches); renderInsights(matches,person); renderHistory(matches);
 }
 
 function renderStats(matches,person) {
   const rounds=matches.length, rows=matches.flatMap((m)=>m.players), visibleRows=person==='all'?rows:rows.filter((p)=>p.name===person);
-  const winners=matches.flatMap((m)=>m.players.filter((p)=>p.won));
-  const wins=person==='all'?winners.length:winners.filter((p)=>p.name===person).length;
+  const winners=visibleRows.filter((p)=>p.won);
+  const wins=winners.length;
   const mean=visibleRows.length?visibleRows.reduce((s,p)=>s+p.score,0)/visibleRows.length:0;
   const best=visibleRows.length?Math.max(...visibleRows.map((p)=>p.score)):0;
+  const worst=visibleRows.length?Math.min(...visibleRows.map((p)=>p.score)):0;
+  const winRate=visibleRows.length?wins/visibleRows.length*100:0;
+  const gaps=matches.map((m)=>m.players.map((p)=>p.score).sort((a,b)=>b-a)).filter((scores)=>scores.length>1).map((scores)=>scores[0]-scores[1]);
+  const averageGap=gaps.length?gaps.reduce((a,b)=>a+b,0)/gaps.length:0;
   const cards=[
-    ['PARTIDAS',rounds,`${matches.reduce((s,m)=>s+m.players.length,0)} participações`],
-    ['VITÓRIAS',wins,person==='all'?'de todos os jogadores':`de ${escapeHtml(person)}`],
-    ['PONTUAÇÃO MÉDIA',mean.toFixed(1).replace('.',','),person==='all'?'por jogador / partida':'nas partidas filtradas'],
-    ['RECORDE',best,person==='all'?'maior pontuação':'recorde pessoal']
+    ['PARTIDAS',rounds,`${visibleRows.length} participações`],
+    ['VITÓRIAS',wins,person==='all'?'somadas entre os jogadores':`de ${escapeHtml(person)}`],
+    ['APROVEITAMENTO',`${winRate.toFixed(1).replace('.',',')}%`,'vitórias / participações'],
+    ['JOGADORES',uniquePlayers(matches).length,'na seleção atual'],
+    ['PONTUAÇÃO MÉDIA',mean.toFixed(1).replace('.',','),'por jogador / partida'],
+    ['RECORDE',best,person==='all'?'maior pontuação':'recorde pessoal'],
+    ['MENOR PONTUAÇÃO',worst,person==='all'?'menor resultado':'resultado pessoal'],
+    ['DISTÂNCIA MÉDIA',averageGap.toFixed(1).replace('.',','),'pontos entre 1º e 2º']
   ];
   $('#stats-grid').innerHTML=cards.map(([label,value,detail])=>`<article class="stat-card"><span class="stat-accent"></span><div class="stat-label">${label}</div><div class="stat-value">${value}</div><div class="stat-detail">${detail}</div></article>`).join('');
 }
 
-function renderCharts(matches,person) {
-  const ordered=matches.slice(-20), trendSets=[];
-  const people=person==='all'?uniquePlayers(matches).slice(0,5):[person];
-  for(const [i,name] of people.entries()) {
-    const points=ordered.map((m)=>{const p=m.players.find((x)=>x.name===name); return p?{x:m.date,y:p.score}:null;}).filter(Boolean);
-    if(points.length) trendSets.push({label:name,data:points,borderColor:COLORS[i%COLORS.length],backgroundColor:COLORS[i%COLORS.length]+'19',pointRadius:2.5,pointHoverRadius:5,borderWidth:2,tension:.34,spanGaps:false});
+function drawChart(id,type,data,options,plugins=[]) {
+  if(chartInstances[id]) chartInstances[id].destroy();
+  chartInstances[id]=new Chart($(`#${id}`),{type,data,options,plugins});
+}
+const chartTooltip={backgroundColor:'#1d3335',padding:10,titleFont:{family:'DM Sans'},bodyFont:{family:'DM Sans',size:10}};
+const chartLegend={position:'bottom',labels:{usePointStyle:true,boxWidth:7,boxHeight:7,padding:15,color:'#73807d',font:{family:'DM Sans',size:9}}};
+const centerLabelPlugin={id:'centerLabel',afterDraw(chart,args,opts){if(!opts?.value)return;const {ctx,chartArea}=chart;if(!chartArea)return;const x=(chartArea.left+chartArea.right)/2,y=(chartArea.top+chartArea.bottom)/2;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#263e3f';ctx.font='600 22px "Playfair Display", Georgia, serif';ctx.fillText(String(opts.value),x,y-5);ctx.fillStyle='#86918d';ctx.font='9px "DM Sans", sans-serif';ctx.fillText(opts.label||'',x,y+13);ctx.restore();}};
+function playerSummary(matches) {
+  const result=new Map();
+  for(const match of matches) for(const p of match.players) {
+    const current=result.get(p.name)||{name:p.name,played:0,wins:0,scores:[]};
+    current.played++; current.wins+=p.won?1:0; current.scores.push(p.score); result.set(p.name,current);
   }
-  const baseOpts={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:trendSets.length>1,position:'bottom',labels:{usePointStyle:true,boxWidth:6,boxHeight:6,padding:15,color:'#73807d',font:{family:'DM Sans',size:9}}},tooltip:{backgroundColor:'#1d3335',padding:10,titleFont:{family:'DM Sans'},bodyFont:{family:'DM Sans',size:10}}},scales:{x:{type:'category',ticks:{color:'#9aa29e',font:{family:'DM Sans',size:9},maxTicksLimit:6},grid:{display:false},border:{display:false}},y:{ticks:{color:'#9aa29e',font:{family:'DM Sans',size:9},maxTicksLimit:5},grid:{color:'#eeece6'},border:{display:false}}}};
-  if(trendChart)trendChart.destroy();
-  trendChart=new Chart($('#trend-chart'),{type:'line',data:{datasets:trendSets},options:baseOpts});
-  const wins={};
-  for(const m of matches)for(const p of m.players)wins[p.name]=(wins[p.name]||0)+(p.won?1:0);
-  const ranked=Object.entries(wins).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'pt-BR')).slice(0,7);
-  if(rankingChart)rankingChart.destroy();
-  rankingChart=new Chart($('#ranking-chart'),{type:'bar',data:{labels:ranked.map(([n])=>n),datasets:[{data:ranked.map(([,n])=>n),backgroundColor:ranked.map((_,i)=>i===0?'#c99550':'#9cbab1'),borderRadius:4,barThickness:14}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#1d3335',padding:9,displayColors:false}},scales:{x:{beginAtZero:true,ticks:{precision:0,color:'#9aa29e',font:{family:'DM Sans',size:9}},grid:{color:'#eeece6'},border:{display:false}},y:{ticks:{color:'#63716e',font:{family:'DM Sans',size:10}},grid:{display:false},border:{display:false}}}}});
+  return [...result.values()].map((p)=>({...p,average:p.scores.reduce((a,b)=>a+b,0)/p.scores.length,best:Math.max(...p.scores)}));
+}
+function makeDoughnut(id,labels,values,colors,total,label) {
+  const show=values.some((value)=>value>0);
+  drawChart(id,'doughnut',{labels:show?labels:[],datasets:[{data:show?values:[],backgroundColor:colors,borderColor:'#fffdf9',borderWidth:3,hoverOffset:7}]},{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{...chartLegend},tooltip:{...chartTooltip},centerLabel:{value:total,label}}},[centerLabelPlugin]);
+}
+
+function renderCharts(matches,person) {
+  const ordered=matches.slice(-20), people=person==='all'?uniquePlayers(matches).slice(0,7):[person];
+  const labels=ordered.map((m)=>m.date?new Date(`${m.date}T12:00:00`).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}):'—');
+  const trendSets=people.map((name,i)=>({label:name,data:ordered.map((m)=>m.players.find((p)=>p.name===name)?.score??null),borderColor:COLORS[i%COLORS.length],backgroundColor:COLORS[i%COLORS.length]+'19',pointRadius:2.5,pointHoverRadius:5,borderWidth:2,tension:.34,spanGaps:false})).filter((dataset)=>dataset.data.some((value)=>value!==null));
+  drawChart('trend-chart','line',{labels,datasets:trendSets},{responsive:true,maintainAspectRatio:false,plugins:{legend:{...chartLegend,display:trendSets.length>1},tooltip:{...chartTooltip}},scales:{x:{ticks:{color:'#9aa29e',font:{family:'DM Sans',size:9},maxTicksLimit:7},grid:{display:false},border:{display:false}},y:{ticks:{color:'#9aa29e',font:{family:'DM Sans',size:9},maxTicksLimit:5},grid:{color:'#eeece6'},border:{display:false}}}});
+
+  const summaries=playerSummary(matches).sort((a,b)=>b.played-a.played||b.wins-a.wins).slice(0,9);
+  drawChart('ranking-chart','bar',{labels:summaries.map((p)=>p.name),datasets:[{label:'Partidas',data:summaries.map((p)=>p.played),backgroundColor:'#b8cbc4',borderRadius:4,barThickness:10},{label:'Vitórias',data:summaries.map((p)=>p.wins),backgroundColor:'#c99550',borderRadius:4,barThickness:10}]},{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{...chartLegend,position:'bottom'},tooltip:{...chartTooltip}},scales:{x:{beginAtZero:true,ticks:{precision:0,color:'#9aa29e',font:{family:'DM Sans',size:9}},grid:{color:'#eeece6'},border:{display:false}},y:{ticks:{color:'#63716e',font:{family:'DM Sans',size:9}},grid:{display:false},border:{display:false}}}});
+
+  const winsByName=new Map(),winsByWonder=new Map(),matchesByMode=new Map(),categoryTotals=new Map(CATEGORY_META.map(([key])=>[key,0]));
+  for(const match of matches) {
+    matchesByMode.set(match.variant||'Não informado',(matchesByMode.get(match.variant||'Não informado')||0)+1);
+    for(const p of match.players) for(const [key] of CATEGORY_META) categoryTotals.set(key,categoryTotals.get(key)+number(p.categories[key]));
+    for(const winner of match.players.filter((p)=>p.won)) {
+      winsByName.set(winner.name,(winsByName.get(winner.name)||0)+1);
+      const wonder=winner.wonder||'Não informada'; winsByWonder.set(wonder,(winsByWonder.get(wonder)||0)+1);
+    }
+  }
+  const winsTotal=[...winsByName.values()].reduce((a,b)=>a+b,0);
+  if(activeGame==='7 Wonders') {
+    $('#share-kicker').textContent='MARAVILHAS CAMPEÃS'; $('#share-title').textContent='Vitórias por maravilha';
+    $('#breakdown-kicker').textContent='DNA DA CIVILIZAÇÃO'; $('#breakdown-title').textContent='Pontos por categoria';
+    const wonderEntries=[...winsByWonder].sort((a,b)=>b[1]-a[1]);
+    makeDoughnut('win-share-chart',wonderEntries.map(([name])=>name),wonderEntries.map(([,count])=>count),wonderEntries.map((_,i)=>COLORS[i%COLORS.length]),winsTotal,'vitórias');
+    const categoryRows=CATEGORY_META.map(([key,label,color])=>({label,color,value:categoryTotals.get(key)}));
+    drawChart('score-share-chart','bar',{labels:categoryRows.map((c)=>c.label),datasets:[{label:'Pontos',data:categoryRows.map((c)=>c.value),backgroundColor:categoryRows.map((c)=>c.color),borderRadius:4,barThickness:14}]},{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...chartTooltip}},scales:{x:{ticks:{color:'#9aa29e',font:{family:'DM Sans',size:9}},grid:{color:'#eeece6'},border:{display:false}},y:{ticks:{color:'#63716e',font:{family:'DM Sans',size:9}},grid:{display:false},border:{display:false}}}});
+  } else {
+    $('#share-kicker').textContent='FATIAS DA VITÓRIA'; $('#share-title').textContent='Vitórias por jogador';
+    $('#breakdown-kicker').textContent='DISTRIBUIÇÃO DE PARTIDAS'; $('#breakdown-title').textContent='Partidas por modo';
+    const winEntries=[...winsByName].sort((a,b)=>b[1]-a[1]);
+    makeDoughnut('win-share-chart',winEntries.map(([name])=>name),winEntries.map(([,count])=>count),winEntries.map((_,i)=>COLORS[i%COLORS.length]),winsTotal,'vitórias');
+    const modes=[...matchesByMode].sort((a,b)=>b[1]-a[1]);
+    makeDoughnut('score-share-chart',modes.map(([name])=>name),modes.map(([,count])=>count),modes.map((_,i)=>COLORS[i%COLORS.length]),matches.length,'partidas');
+  }
+
+  const scoring=summaries.slice().sort((a,b)=>b.average-a.average).slice(0,8);
+  drawChart('score-chart','bar',{labels:scoring.map((p)=>p.name),datasets:[{label:'Média',data:scoring.map((p)=>Number(p.average.toFixed(1))),backgroundColor:'#83aaa0',borderRadius:4,barThickness:11},{label:'Recorde',data:scoring.map((p)=>p.best),backgroundColor:'#d4a45d',borderRadius:4,barThickness:11}]},{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{...chartLegend},tooltip:{...chartTooltip}},scales:{x:{beginAtZero:true,ticks:{color:'#9aa29e',font:{family:'DM Sans',size:9}},grid:{color:'#eeece6'},border:{display:false}},y:{ticks:{color:'#63716e',font:{family:'DM Sans',size:9}},grid:{display:false},border:{display:false}}}});
+
+  const places=new Map();
+  for(const match of matches) {const name=match.venue||match.city||'Local não informado';places.set(name,(places.get(name)||0)+1);}
+  const placeRows=[...places].sort((a,b)=>b[1]-a[1]).slice(0,8);
+  drawChart('location-chart','bar',{labels:placeRows.map(([name])=>name),datasets:[{label:'Partidas',data:placeRows.map(([,count])=>count),backgroundColor:'#9bb9b0',borderRadius:4,barThickness:12}]},{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...chartTooltip}},scales:{x:{beginAtZero:true,ticks:{precision:0,color:'#9aa29e',font:{family:'DM Sans',size:9}},grid:{color:'#eeece6'},border:{display:false}},y:{ticks:{color:'#63716e',font:{family:'DM Sans',size:9}},grid:{display:false},border:{display:false}}}});
+}
+
+function renderMap(matches) {
+  const locations=new Map();
+  for(const match of matches) {
+    if(!Number.isFinite(match.latitude)||!Number.isFinite(match.longitude)) continue;
+    const name=match.venue||match.city||'Local não informado';
+    const point=locations.get(name)||{name,count:0,latitude:0,longitude:0};
+    point.count++;point.latitude+=match.latitude;point.longitude+=match.longitude;locations.set(name,point);
+  }
+  const points=[...locations.values()].map((p)=>({...p,latitude:p.latitude/p.count,longitude:p.longitude/p.count}));
+  if(!points.length) {
+    $('#location-map').innerHTML='<div class="map-empty"><span class="map-empty-icon">⌖</span><strong>As localizações ficam no arquivo original da planilha.</strong><span>Carregue o XLSX privado para desenhar o mapa. A leitura é feita localmente, sem envio do arquivo.</span></div>';
+    $('#map-summary').textContent='Planilha necessária para coordenadas';
+    return;
+  }
+  const width=620,height=360;
+  const plot=(point)=>({x:10+(point.longitude+40.5)*60,y:25+(-4.5-point.latitude)*60});
+  const markers=points.map((point,i)=>{const base=plot(point),p={x:base.x+(i%2?5:-5),y:base.y+((i%3)-1)*10},labelY=Math.max(18,Math.min(height-12,p.y+(i%2?18:-12))),labelX=p.x>420?p.x-12:p.x+12,anchor=p.x>420?'end':'start';return `<g class="map-point"><title>${escapeHtml(point.name)}: ${point.count} partidas</title><circle class="map-halo" cx="${p.x}" cy="${p.y}" r="13"/><circle class="map-dot" cx="${p.x}" cy="${p.y}" r="5"/><text x="${labelX}" y="${labelY}" text-anchor="${anchor}" class="map-place-label">${escapeHtml(point.name)} · ${point.count}</text></g>`;}).join('');
+  $('#location-map').innerHTML=`<svg viewBox="0 0 ${width} ${height}" class="map-svg" aria-hidden="true"><image href="./assets/paraiba-base.svg" x="0" y="0" width="${width}" height="${height}"/>${markers}</svg>`;
+  $('#map-summary').textContent=`${points.length} locais · ${points.reduce((sum,p)=>sum+p.count,0)} partidas mapeadas`;
 }
 
 function renderInsights(matches,person) {
@@ -147,6 +273,6 @@ $('#match-form').addEventListener('submit',(event)=>{event.preventDefault();cons
   const game=$('#form-game').value;const match={id:`${Date.now()}`,game,date:$('#form-date').value,variant:game==='Azul'?$('#form-variant').value:$('#form-side').value,venue:$('#form-venue').value.trim(),city:'',players};allMatches.push(match);persist();$('#match-dialog').close();showToast('Partida registrada neste navegador.');
 });
 $('#export-button').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(allMatches,null,2)],{type:'application/json'});const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='mesa-de-jogos-partidas.json';link.click();URL.revokeObjectURL(link.href);showToast('Arquivo de dados exportado.');});
-$('#import-file').addEventListener('change',async(event)=>{const file=event.target.files[0];if(!file)return;try{const parsed=JSON.parse(await file.text());const normalized=normalizeMatches(parsed);if(!normalized.length)throw new Error('Nenhuma partida válida foi encontrada.');if(allMatches.length&&!confirm('Substituir os dados salvos neste navegador pelo arquivo importado?'))return;allMatches=normalized;persist();showToast(`${normalized.length} partidas carregadas neste navegador.`);}catch(error){showToast(error.message||'Não foi possível importar o arquivo.');}finally{event.target.value='';}});
+$('#import-file').addEventListener('change',async(event)=>{const file=event.target.files[0];if(!file)return;try{let normalized;if(/\.json$/i.test(file.name)){normalized=normalizeMatches(JSON.parse(await file.text()));}else{if(!window.XLSX)throw new Error('O leitor de planilhas não carregou. Atualize a página e tente de novo.');const workbook=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});normalized=normalizeMatches(spreadsheetToMatches(workbook));}if(!normalized.length)throw new Error('Não encontrei partidas válidas no arquivo.');if(allMatches.length&&!confirm('Substituir os dados salvos neste navegador pelo arquivo importado?'))return;allMatches=normalized;persist();const mapped=normalized.filter((m)=>Number.isFinite(m.latitude)&&Number.isFinite(m.longitude)).length;showToast(`${normalized.length} partidas carregadas localmente${mapped?` · ${mapped} com coordenadas`:''}.`);}catch(error){showToast(error.message||'Não foi possível importar o arquivo.');}finally{event.target.value='';}});
 $('#reset-button').addEventListener('click',async()=>{if(!confirm('Apagar o histórico importado e as partidas salvas neste navegador?'))return;localStorage.removeItem(STORE_KEY);location.reload();});
 start();

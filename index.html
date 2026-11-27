@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
   <script src="app.js" defer></script>
 </head>
@@ -25,8 +26,8 @@
       </nav>
       <div class="top-actions">
         <button class="quiet-button" id="export-button" title="Baixar uma cópia atualizada dos dados">Exportar dados</button>
-        <label class="quiet-button import-label" for="import-file" title="Carregar um arquivo JSON privado">Carregar JSON</label>
-        <input id="import-file" type="file" accept="application/json,.json" hidden>
+        <label class="quiet-button import-label" for="import-file" title="Ler uma planilha ou JSON privado no navegador">Carregar dados</label>
+        <input id="import-file" type="file" accept=".xlsx,.xls,.json,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden>
         <button class="add-button" id="open-form">＋ <span>Nova partida</span></button>
       </div>
     </header>
@@ -37,14 +38,14 @@
           <p class="eyebrow" id="hero-eyebrow">CRÔNICAS DA MESA <span>•</span> DESDE 2020</p>
           <h1 id="hero-title">Azul</h1>
           <p class="hero-subtitle" id="hero-subtitle">Cada partida deixa sua marca.</p>
-          <div class="hero-meta"><span class="live-dot"></span><span id="hero-meta-text">78 partidas registradas</span><span class="meta-divider">/</span><span id="hero-players">9 jogadores</span></div>
+          <div class="hero-meta"><span class="live-dot"></span><span id="hero-meta-text">Carregue o JSON ou XLSX privado</span><span class="meta-divider">/</span><span id="hero-players">os dados ficam neste navegador</span></div>
         </div>
         <div class="hero-art" aria-hidden="true"><div class="tile tile-a"></div><div class="tile tile-b"></div><div class="tile tile-c"></div><div class="tile tile-d"></div><div class="tile tile-e"></div><div class="hero-ring"></div><span class="hero-seal" id="hero-seal">AZ</span></div>
         <div class="hero-caption" id="hero-caption">AZULEJOS · EDIÇÃO DA CASA</div>
       </section>
 
       <section class="filters-row">
-        <div><p class="eyebrow section-kicker">VISÃO GERAL</p><h2>O placar da temporada</h2><p class="private-note">Carregue seu histórico privado; os dados permanecem neste navegador.</p></div>
+        <div><p class="eyebrow section-kicker">VISÃO GERAL</p><h2>O placar da temporada</h2><p class="private-note">Carregue seu JSON ou XLSX privado; os dados permanecem neste navegador.</p></div>
         <div class="filters"><label>Jogador<select id="player-filter"><option value="all">Todos os jogadores</option></select></label><label>Período<select id="period-filter"><option value="all">Todo o histórico</option><option value="year">Este ano</option><option value="recent">Últimas 10 partidas</option></select></label></div>
       </section>
 
@@ -52,8 +53,20 @@
 
       <section class="charts-grid">
         <article class="panel chart-panel trend-panel"><div class="panel-heading"><div><p class="eyebrow">AO LONGO DO TEMPO</p><h3>Evolução das pontuações</h3></div><span class="panel-icon">↗</span></div><div class="chart-wrap"><canvas id="trend-chart" aria-label="Evolução da pontuação"></canvas></div><div class="chart-foot"><span class="legend-dot"></span> Pontuação por partida <span class="foot-note">Últimas 20 partidas</span></div></article>
-        <article class="panel chart-panel ranking-panel"><div class="panel-heading"><div><p class="eyebrow">QUEM LIDERA</p><h3>Ranking de vitórias</h3></div><span class="panel-icon">♛</span></div><div class="chart-wrap"><canvas id="ranking-chart" aria-label="Ranking de vitórias"></canvas></div><p class="panel-note">Vitórias entre os jogadores selecionados</p></article>
+        <article class="panel chart-panel ranking-panel"><div class="panel-heading"><div><p class="eyebrow">RITMO DA MESA</p><h3>Partidas e vitórias</h3></div><span class="panel-icon">♛</span></div><div class="chart-wrap"><canvas id="ranking-chart" aria-label="Partidas e vitórias por jogador"></canvas></div><p class="panel-note">Vitórias comparadas com partidas jogadas</p></article>
       </section>
+
+      <section class="charts-grid split-charts">
+        <article class="panel chart-panel"><div class="panel-heading"><div><p class="eyebrow" id="share-kicker">FATIAS DA VITÓRIA</p><h3 id="share-title">Vitórias por jogador</h3></div><span class="panel-icon">◉</span></div><div class="chart-wrap donut-wrap"><canvas id="win-share-chart" aria-label="Gráfico de rosca de vitórias"></canvas></div></article>
+        <article class="panel chart-panel"><div class="panel-heading"><div><p class="eyebrow" id="breakdown-kicker">DISTRIBUIÇÃO</p><h3 id="breakdown-title">Partidas por modo</h3></div><span class="panel-icon">◌</span></div><div class="chart-wrap donut-wrap"><canvas id="score-share-chart" aria-label="Partidas por modo ou pontos por categoria"></canvas></div></article>
+      </section>
+
+      <section class="charts-grid score-location-grid">
+        <article class="panel chart-panel"><div class="panel-heading"><div><p class="eyebrow">PONTUAÇÃO INDIVIDUAL</p><h3>Média e recorde por jogador</h3></div><span class="panel-icon">⌁</span></div><div class="chart-wrap"><canvas id="score-chart" aria-label="Média e recorde de pontos por jogador"></canvas></div></article>
+        <article class="panel chart-panel location-rank-panel"><div class="panel-heading"><div><p class="eyebrow">ONDE JOGAMOS</p><h3>Partidas por local</h3></div><span class="panel-icon">⌖</span></div><div class="chart-wrap"><canvas id="location-chart" aria-label="Partidas por local"></canvas></div></article>
+      </section>
+
+      <section class="panel map-panel"><div class="panel-heading"><div><p class="eyebrow">GEOGRAFIA DA MESA</p><h3>Mapa de localização</h3><p class="map-subtitle">Mapa desenhado no navegador. As coordenadas não saem do seu dispositivo.</p></div><span class="panel-icon">⌖</span></div><div id="location-map" class="location-map" role="img" aria-label="Mapa das partidas registradas"></div><div class="map-footer"><span><i class="map-marker-key"></i> Partidas registradas</span><span id="map-summary"></span></div></section>
 
       <section class="insights-grid">
         <article class="panel insight-panel"><div class="panel-heading"><div><p class="eyebrow">DESTAQUE DA MESA</p><h3 id="highlight-title">Recorde pessoal</h3></div><span class="panel-icon">✦</span></div><div id="highlight-content" class="highlight-content"></div></article>
