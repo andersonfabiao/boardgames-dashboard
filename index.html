@@ -11,6 +11,8 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="supabase-config.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -25,7 +27,8 @@
       </nav>
       <div class="top-actions">
         <button class="quiet-button" id="export-button" title="Baixar uma cópia atualizada dos dados">Exportar dados</button>
-        <button class="add-button" id="open-form">＋ <span>Nova partida</span></button>
+        <button class="quiet-button" id="admin-button">Área do administrador</button>
+        <button class="add-button hidden" id="open-form">＋ <span>Nova partida</span></button>
       </div>
     </header>
 
@@ -63,7 +66,7 @@
         <article class="panel chart-panel location-rank-panel"><div class="panel-heading"><div><p class="eyebrow">ONDE JOGAMOS</p><h3>Partidas por local</h3></div><span class="panel-icon">⌖</span></div><div class="chart-wrap"><canvas id="location-chart" aria-label="Partidas por local"></canvas></div></article>
       </section>
 
-      <section class="panel map-panel"><div class="panel-heading"><div><p class="eyebrow">GEOGRAFIA DA MESA</p><h3>Mapa de localização</h3><p class="map-subtitle">Mapa desenhado no navegador. As coordenadas não saem do seu dispositivo.</p></div><span class="panel-icon">⌖</span></div><div id="location-map" class="location-map" role="img" aria-label="Mapa das partidas registradas"></div><div class="map-footer"><span><i class="map-marker-key"></i> Partidas registradas</span><span id="map-summary"></span></div></section>
+      <section class="panel map-panel"><div class="panel-heading"><div><p class="eyebrow">GEOGRAFIA DA MESA</p><h3>Mapa de localização</h3><p class="map-subtitle">Partidas com coordenadas preenchidas aparecem no mapa.</p></div><span class="panel-icon">⌖</span></div><div id="location-map" class="location-map" role="img" aria-label="Mapa das partidas registradas"></div><div class="map-footer"><span><i class="map-marker-key"></i> Partidas registradas</span><span id="map-summary"></span></div></section>
 
       <section class="insights-grid">
         <article class="panel insight-panel"><div class="panel-heading"><div><p class="eyebrow">DESTAQUE DA MESA</p><h3 id="highlight-title">Recorde pessoal</h3></div><span class="panel-icon">✦</span></div><div id="highlight-content" class="highlight-content"></div></article>
@@ -75,7 +78,8 @@
     </main>
   </div>
 
-  <dialog id="match-dialog" class="match-dialog"><form id="match-form" method="dialog"><div class="dialog-top"><div><p class="eyebrow">REGISTRAR NA CRÔNICA</p><h2>Nova partida</h2></div><button type="button" class="close-button" id="close-form" aria-label="Fechar">×</button></div><div class="form-grid"><label>Jogo<select id="form-game"><option>Azul</option><option>7 Wonders</option></select></label><label>Data<input id="form-date" type="date" required></label><label>Local<input id="form-venue" type="text" placeholder="Ex.: Casa da Sogra"></label><label id="variant-label">Modo<select id="form-variant"><option>Padrão</option><option>Aleatório</option></select></label><label id="side-label" class="hidden">Lado<select id="form-side"><option>A</option><option>B</option></select></label></div><div class="player-entry-heading"><h3>Jogadores e pontuação</h3><button type="button" class="text-button" id="add-player">＋ Adicionar jogador</button></div><div id="player-entries" class="player-entries"></div><div class="dialog-actions"><p id="form-message" role="status"></p><button type="button" class="quiet-button" id="cancel-form">Cancelar</button><button type="submit" class="add-button">Salvar partida</button></div></form></dialog>
+  <dialog id="admin-dialog" class="match-dialog"><form id="admin-form" method="dialog"><div class="dialog-top"><div><p class="eyebrow">ACESSO RESTRITO</p><h2>Área do administrador</h2></div><button type="button" class="close-button" id="close-admin" aria-label="Fechar">×</button></div><p class="admin-copy">Entre com o e-mail autorizado para receber um link de acesso.</p><label class="admin-email-label">E-mail<input id="admin-email" type="email" autocomplete="email" required placeholder="seu e-mail"></label><div class="dialog-actions"><p id="admin-message" role="status"></p><button type="button" class="quiet-button" id="cancel-admin">Cancelar</button><button type="submit" class="add-button">Enviar link de acesso</button></div></form></dialog>
+  <dialog id="match-dialog" class="match-dialog"><form id="match-form" method="dialog"><div class="dialog-top"><div><p class="eyebrow">REGISTRAR NA CRÔNICA</p><h2>Nova partida</h2></div><button type="button" class="close-button" id="close-form" aria-label="Fechar">×</button></div><div class="form-grid"><label>Jogo<select id="form-game"><option>Azul</option><option>7 Wonders</option></select></label><label>Data<input id="form-date" type="date" required></label><label>Local<input id="form-venue" type="text" placeholder="Ex.: Casa da Sogra"></label><label>Cidade<input id="form-city" type="text" placeholder="Ex.: João Pessoa"></label><label>Latitude<input id="form-latitude" type="number" step="any" placeholder="Opcional"></label><label>Longitude<input id="form-longitude" type="number" step="any" placeholder="Opcional"></label><label id="variant-label">Modo<select id="form-variant"><option>Padrão</option><option>Aleatório</option></select></label><label id="side-label" class="hidden">Lado<select id="form-side"><option>A</option><option>B</option></select></label></div><div class="player-entry-heading"><h3>Jogadores e pontuação</h3><button type="button" class="text-button" id="add-player">＋ Adicionar jogador</button></div><div id="player-entries" class="player-entries"></div><div class="dialog-actions"><p id="form-message" role="status"></p><button type="button" class="quiet-button" id="cancel-form">Cancelar</button><button type="submit" class="add-button">Salvar partida</button></div></form></dialog>
   <div class="toast" id="toast" role="status"></div>
 </body>
 </html>

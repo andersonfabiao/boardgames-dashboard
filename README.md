@@ -1,15 +1,28 @@
 # Boardgames Dashboard
 
-Dashboard público de Azul e 7 Wonders. O histórico fica em `data/partidas.json`, é carregado automaticamente pelo site e inclui nomes, pontuações e coordenadas de locais. Esses dados foram publicados com autorização do grupo.
+Dashboard público para Azul e 7 Wonders. O histórico compartilhado é lido do Supabase; o arquivo `data/partidas.json` continua como cópia pública de contingência.
 
-## Atualizar o histórico compartilhado
+## Inserir uma partida
 
-O formulário **Nova partida** salva partidas adicionais no navegador em uso. Para que todos os visitantes recebam uma atualização, exporte o histórico pelo botão **Exportar dados**, substitua `data/partidas.json` pelo arquivo exportado e envie a alteração para o branch `main`. O GitHub Pages publica a atualização automaticamente.
+Use **Área do administrador** no site e informe o e-mail autorizado. O Supabase envia um link de acesso; ao abri-lo no mesmo navegador, aparece **Nova partida**. As novas partidas são gravadas na tabela `public.matches` e ficam visíveis para todos. O formulário não oferece edição ou exclusão.
 
-Os registros adicionais do navegador ficam em armazenamento local e não se sincronizam automaticamente com outros dispositivos. Para uma próxima partida, podemos ligar o formulário a uma base compartilhada com controle de acesso.
+A tabela permite leitura pública, mas só uma sessão autenticada listada no esquema privado do banco pode inserir. A checagem administrativa usa uma função RPC protegida e o RLS continua sendo a barreira de escrita. A chave incluída em `supabase-config.js` é publicável e limitada pelas políticas; nunca use uma chave `sb_secret_` no navegador.
+
+## Supabase
+
+- Projeto: `boardgames-dashboard` (São Paulo)
+- Tabela: `public.matches`
+- Lista administrativa privada: `private.boardgames_admins`
+- Esquema e políticas: `supabase/migrations/20261127131706_boardgames_schema.sql`
+- Dados históricos para reimportação: `supabase/seed.csv` (131 partidas)
+- Auth: link por e-mail, com URLs de retorno para GitHub Pages e `localhost:8000`
+
+Para reimportar o histórico, use Table Editor → `matches` → **Import data from CSV** e selecione `supabase/seed.csv`. A importação inicial já foi feita.
+
+Para autorizar outro administrador em uma nova instalação, adicione seu e-mail à tabela privada pelo SQL Editor: `insert into private.boardgames_admins(email) values (lower('admin@example.com'));` (substitua pelo e-mail autorizado). Essa lista não é publicada com o site.
 
 ## Desenvolvimento
 
-Para executar localmente, use `py -m http.server 8000` e abra `http://localhost:8000`. O site usa Chart.js e fontes do Google Fonts via CDN.
+Execute `py -m http.server 8000` e abra `http://localhost:8000`. O site usa Chart.js, Supabase JS e fontes do Google Fonts via CDN.
 
-O dashboard inclui evolução de pontuação, partidas e vitórias por jogador, médias, recordes, aproveitamento, diferença entre primeiro e segundo, gráficos de rosca, pontos por categoria, partidas por local e mapa. O mapa vetorial em `assets/paraiba-base.svg` usa limites estaduais do [Natural Earth](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/); seus dados estão em domínio público conforme os [termos oficiais](https://www.naturalearthdata.com/about/terms-of-use/).
+O dashboard inclui evolução de pontuação, partidas e vitórias por jogador, médias, recordes, aproveitamento, diferença entre primeiro e segundo, gráficos de rosca, pontos por categoria, partidas por local e mapa. O mapa vetorial em `assets/paraiba-base.svg` usa limites estaduais do [Natural Earth](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/), cujos dados são de domínio público segundo os [termos oficiais](https://www.naturalearthdata.com/about/terms-of-use/).

@@ -1,4 +1,8 @@
 const DATA_URL = './data/partidas.json';
+const SUPABASE_CONFIG = window.BOARDGAMES_SUPABASE || {};
+const supabaseClient = SUPABASE_CONFIG.url && SUPABASE_CONFIG.publishableKey && window.supabase?.createClient
+  ? window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.publishableKey)
+  : null;
 const STORE_KEY = 'boardgames-dashboard.local-matches.v2';
 const LEGACY_STORE_KEY = 'boardgames-dashboard.matches.v1';
 const COLORS = ['#25869a','#d19650','#578c79','#a77891','#8397ac','#c26c52','#a5a953'];
@@ -10,6 +14,9 @@ let seedMatches = [];
 let localMatches = [];
 let allMatches = [];
 let activeGame = 'Azul';
+let adminUser = null;
+let signedInUser = null;
+let databaseOnline = false;
 const chartInstances = {};
 let toastTimer;
 const $ = (selector) => document.querySelector(selector);
@@ -20,26 +27,48 @@ const uniquePlayers = (matches) => [...new Set(matches.flatMap((m) => m.players.
 
 async function start() {
   try {
-    const response = await fetch(DATA_URL,{cache:'no-cache'});
-    if (!response.ok) throw new Error('Não consegui abrir o histórico integrado. Atualize a página e tente novamente.');
-    seedMatches = normalizeMatches(await response.json());
+    if (supabaseClient) {
+      const {data, error} = await supabaseClient.from('matches').select('id,game,match_date,variant,venue,city,latitude,longitude,players').order('match_date');
+      if (error) throw error;
+      seedMatches = normalizeMatches(data.map((m)=>({...m,date:m.match_date})));
+      databaseOnline = true;
+    } else {
+      const response = await fetch(DATA_URL,{cache:'no-cache'});
+      if (!response.ok) throw new Error('Não consegui abrir o histórico integrado. Atualize a página e tente novamente.');
+      seedMatches = normalizeMatches(await response.json());
+    }
     const baseKeys = new Set(seedMatches.map((m)=>`${m.game}:${m.id}`));
-    const stored = localStorage.getItem(STORE_KEY);
+    const stored = supabaseClient ? null : localStorage.getItem(STORE_KEY);
     if (stored) {
       localMatches = normalizeMatches(JSON.parse(stored)).filter((m)=>!baseKeys.has(`${m.game}:${m.id}`));
       localStorage.setItem(STORE_KEY,JSON.stringify(localMatches));
     }
     else {
-      const legacy = localStorage.getItem(LEGACY_STORE_KEY);
+      const legacy = supabaseClient ? null : localStorage.getItem(LEGACY_STORE_KEY);
       if (legacy) {
         localMatches = normalizeMatches(JSON.parse(legacy)).filter((m)=>!baseKeys.has(`${m.game}:${m.id}`));
         if (localMatches.length) localStorage.setItem(STORE_KEY,JSON.stringify(localMatches));
       }
     }
     allMatches = normalizeMatches([...seedMatches,...localMatches]);
+    $('#reset-button').classList.toggle('hidden', Boolean(supabaseClient));
+    updateAdminUI(adminUser);
+    if (supabaseClient) {
+      const {data:{session}} = await supabaseClient.auth.getSession();
+      await updateAdminUI(session?.user || null);
+      supabaseClient.auth.onAuthStateChange((event, session) => {
+        window.setTimeout(()=>updateAdminUI(session?.user || null,event==='SIGNED_IN'),0);
+      });
+    }
     buildPlayerFilter();
     render();
   } catch (error) {
+    if (supabaseClient) {
+      try {
+        const response=await fetch(DATA_URL,{cache:'no-cache'});
+        if(response.ok){seedMatches=normalizeMatches(await response.json());allMatches=seedMatches.slice();databaseOnline=false;$('#reset-button').classList.add('hidden');updateAdminUI(null);buildPlayerFilter();render();showToast('Base indisponível; exibindo o histórico público integrado.');return;}
+      } catch (_) {}
+    }
     $('#hero-meta-text').textContent = 'Não foi possível carregar os dados';
     showToast(error.message || 'Erro ao abrir o histórico.');
   }
@@ -49,7 +78,7 @@ function normalizeMatches(list) {
   if (!Array.isArray(list)) throw new Error('O arquivo de dados precisa conter uma lista de partidas.');
   return list.filter((m) => m && ['Azul','7 Wonders'].includes(m.game) && Array.isArray(m.players)).map((m, i) => ({
     id: String(m.id || `${m.game}-${m.date || 'sem-data'}-${i}`), game: m.game,
-    date: m.date || '', variant: m.variant || (m.game === 'Azul' ? 'Padrão' : 'A'),
+    date: m.date || m.match_date || '', variant: m.variant || (m.game === 'Azul' ? 'Padrão' : 'A'),
     venue: m.venue || '', city: m.city || '',
     latitude: finiteCoordinate(m.latitude), longitude: finiteCoordinate(m.longitude),
     players: m.players.map((p) => ({name:String(p.name || '').trim(), score:number(p.score), rank:number(p.rank), won:Boolean(p.won), wonder:p.wonder || '', relativeScore:number(p.relativeScore), categories:p.categories || {}})).filter((p)=>p.name)
@@ -57,6 +86,22 @@ function normalizeMatches(list) {
 }
 
 function finiteCoordinate(value) { return value !== null && value !== '' && Number.isFinite(Number(value)) ? Number(value) : null; }
+
+async function updateAdminUI(user, showDenied = false) {
+  signedInUser = user || null;
+  let authorized = false;
+  let accessCheckFailed = false;
+  if (user && supabaseClient && databaseOnline) {
+    const {data,error}=await supabaseClient.rpc('is_boardgames_admin');
+    authorized=!error && data===true;
+    accessCheckFailed=Boolean(error);
+  }
+  adminUser = authorized ? user : null;
+  $('#admin-button').classList.toggle('hidden', !supabaseClient);
+  $('#admin-button').textContent = adminUser ? 'Sair da área admin' : signedInUser ? 'Sair da sessão' : 'Área do administrador';
+  $('#open-form').classList.toggle('hidden', Boolean(supabaseClient) && (!databaseOnline || !adminUser));
+  if(showDenied && signedInUser && !adminUser) showToast(accessCheckFailed?'Não consegui verificar a permissão. Tente novamente.':'Esta conta não tem acesso de administrador.');
+}
 
 function persist() { localStorage.setItem(STORE_KEY, JSON.stringify(localMatches)); allMatches=normalizeMatches([...seedMatches,...localMatches]); buildPlayerFilter(); render(); }
 function buildPlayerFilter() {
@@ -237,11 +282,34 @@ $('#player-filter').addEventListener('change',render); $('#period-filter').addEv
 $('#open-form').addEventListener('click',()=>{$('#form-game').value=activeGame;$('#form-date').value=new Date().toISOString().slice(0,10);$('#match-form').reset();$('#form-game').value=activeGame;$('#form-date').value=new Date().toISOString().slice(0,10);toggleFormGame();$('#match-dialog').showModal();});
 $('#close-form').addEventListener('click',()=>$('#match-dialog').close()); $('#cancel-form').addEventListener('click',()=>$('#match-dialog').close());
 $('#form-game').addEventListener('change',toggleFormGame); $('#add-player').addEventListener('click',addPlayerRow);
-$('#match-form').addEventListener('submit',(event)=>{event.preventDefault();const rows=[...$('#player-entries').querySelectorAll('.player-row')];if(rows.length<2){$('#form-message').textContent='Inclua ao menos dois jogadores.';return;}
+$('#admin-button').addEventListener('click',async()=>{
+  if(signedInUser){await supabaseClient.auth.signOut();showToast('Sessão encerrada.');return;}
+  if(!supabaseClient||!databaseOnline){showToast('A conexão com a base ainda não está disponível.');return;}
+  $('#admin-message').textContent='';$('#admin-dialog').showModal();
+});
+$('#close-admin').addEventListener('click',()=>$('#admin-dialog').close()); $('#cancel-admin').addEventListener('click',()=>$('#admin-dialog').close());
+$('#admin-form').addEventListener('submit',async(event)=>{
+  event.preventDefault();const email=$('#admin-email').value.trim().toLowerCase();
+  if(!supabaseClient){$('#admin-message').textContent='A configuração do Supabase está incompleta.';return;}
+  const {error}=await supabaseClient.auth.signInWithOtp({email,options:{emailRedirectTo:location.href}});
+  $('#admin-message').textContent=error?`Não consegui enviar o link: ${error.message}`:'Link enviado. Abra o e-mail neste dispositivo para entrar na área do administrador.';
+});
+$('#match-form').addEventListener('submit',async(event)=>{event.preventDefault();const rows=[...$('#player-entries').querySelectorAll('.player-row')];if(rows.length<2){$('#form-message').textContent='Inclua ao menos dois jogadores.';return;}
   const players=rows.map((row)=>{const categories={};row.querySelectorAll('[data-category]').forEach((input)=>{if(input.value!=='')categories[input.dataset.category]=number(input.value);});return{name:row.querySelector('.player-name').value.trim(),score:number(row.querySelector('.player-score').value),wonder:row.querySelector('.player-wonder').value,rank:0,won:false,categories};});
   if(players.some((p)=>!p.name)){ $('#form-message').textContent='Preencha o nome de todos os jogadores.';return; }
   const sorted=players.slice().sort((a,b)=>b.score-a.score);let previous=null,rank=0;sorted.forEach((p,i)=>{if(p.score!==previous)rank=i+1;p.rank=rank;p.won=p.score===sorted[0].score;previous=p.score;});
-  const game=$('#form-game').value;const match={id:`${Date.now()}`,game,date:$('#form-date').value,variant:game==='Azul'?$('#form-variant').value:$('#form-side').value,venue:$('#form-venue').value.trim(),city:'',latitude:null,longitude:null,players};localMatches.push(match);persist();$('#match-dialog').close();showToast('Partida adicionada neste navegador. Exporte o histórico para compartilhar.');
+  const game=$('#form-game').value,latitude=finiteCoordinate($('#form-latitude').value),longitude=finiteCoordinate($('#form-longitude').value);
+  if((latitude===null)!==(longitude===null)){$('#form-message').textContent='Preencha latitude e longitude juntas para localizar a partida no mapa.';return;}
+  const match={id:`${Date.now()}`,game,date:$('#form-date').value,variant:game==='Azul'?$('#form-variant').value:$('#form-side').value,venue:$('#form-venue').value.trim(),city:$('#form-city').value.trim(),latitude,longitude,players};
+  if(supabaseClient){
+    if(!adminUser||!databaseOnline){$('#form-message').textContent='Entre na área do administrador para salvar partidas.';return;}
+    const {error}=await supabaseClient.from('matches').insert({...match,match_date:match.date});
+    if(error){$('#form-message').textContent=`Não consegui salvar: ${error.message}`;return;}
+    seedMatches.push(match);allMatches=normalizeMatches([...seedMatches,...localMatches]);buildPlayerFilter();render();
+    $('#match-dialog').close();showToast('Partida salva para todos os jogadores.');
+  } else {
+    localMatches.push(match);persist();$('#match-dialog').close();showToast('Partida adicionada neste navegador. Exporte o histórico para compartilhar.');
+  }
 });
 $('#export-button').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(allMatches,null,2)],{type:'application/json'});const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='mesa-de-jogos-partidas.json';link.click();URL.revokeObjectURL(link.href);showToast('Arquivo de dados exportado.');});
 $('#reset-button').addEventListener('click',async()=>{if(!confirm('Apagar as partidas adicionais salvas neste navegador? O histórico integrado continuará disponível.'))return;localStorage.removeItem(STORE_KEY);localStorage.removeItem(LEGACY_STORE_KEY);location.reload();});

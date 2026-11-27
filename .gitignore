@@ -2,3 +2,7 @@
 *.xlsx
 *.xls
 *.xlsm
+.env
+.env.*
+!.env.example
+supabase/.temp/
