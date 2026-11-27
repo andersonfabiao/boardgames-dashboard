@@ -1,0 +1,6 @@
+# Partidas e planilhas privadas: carregar localmente no navegador.
+/data/
+*.xlsx
+*.xls
+*.xlsm
+*partidas*.json
