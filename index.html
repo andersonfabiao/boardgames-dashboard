@@ -9,8 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Yeseva+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="supabase-config.js" defer></script>
   <script src="app.js" defer></script>
@@ -73,7 +75,10 @@
 
         <div class="hero-copy">
           <p class="eyebrow" id="hero-eyebrow">PALÁCIO REAL DE ÉVORA <span>•</span> DESDE 2020</p>
-          <h1 id="hero-title">Azul</h1>
+          <div class="hero-title-wrap">
+            <img src="./assets/logo_azul.png" alt="Azul — A Game by Michael Kiesling" class="hero-logo-azul" width="234" height="160">
+            <h1 id="hero-title">Azul</h1>
+          </div>
           <p class="hero-subtitle" id="hero-subtitle">Cada azulejo colocado no muro deixa sua marca na história da mesa.</p>
 
           <div class="hero-theme-strip" aria-hidden="true">
@@ -238,26 +243,79 @@
 
       <section class="stats-grid" id="stats-grid" aria-label="Indicadores principais"></section>
 
-      <section class="charts-grid reveal">
-        <article class="panel chart-panel trend-panel">
-          <div class="panel-heading">
-            <div><p class="eyebrow">AO LONGO DO TEMPO</p><h3>Evolução das pontuações</h3></div>
-            <span class="panel-icon" aria-hidden="true">↗</span>
-          </div>
-          <div class="chart-wrap"><canvas id="trend-chart" aria-label="Evolução da pontuação"></canvas></div>
-          <div class="chart-foot"><span class="legend-dot"></span> Pontuação por partida <span class="foot-note">Últimas 20 partidas</span></div>
-        </article>
-
+      <!-- BLOCO 1: Vitórias & Partidas + Ranking Taxa de Aproveitamento -->
+      <section class="charts-grid split-charts reveal">
         <article class="panel chart-panel ranking-panel">
           <div class="panel-heading">
-            <div><p class="eyebrow">RITMO DA MESA</p><h3>Partidas e vitórias</h3></div>
+            <div>
+              <p class="eyebrow">DESEMPENHO INDIVIDUAL</p>
+              <h3>Vitórias e partidas por jogador</h3>
+            </div>
             <span class="panel-icon" aria-hidden="true">♛</span>
           </div>
-          <div class="chart-wrap"><canvas id="ranking-chart" aria-label="Partidas e vitórias por jogador"></canvas></div>
-          <p class="panel-note">Vitórias comparadas com partidas jogadas</p>
+          <div class="chart-wrap tall-chart"><canvas id="ranking-chart" aria-label="Vitórias e partidas por jogador"></canvas></div>
+          <p class="panel-note">Ordenado por vitórias e total de partidas disputadas</p>
+        </article>
+
+        <article class="panel chart-panel winrate-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">RANKING DE EFICIÊNCIA</p>
+              <h3>Ranking — Taxa de aproveitamento</h3>
+            </div>
+            <div class="panel-controls">
+              <div class="segmented-toggle" role="group" aria-label="Filtro mínimo de partidas para aproveitamento">
+                <button type="button" class="seg-btn active" data-winrate-min="1">Todos</button>
+                <button type="button" class="seg-btn" data-winrate-min="5">≥ 5 jogos</button>
+              </div>
+              <span class="panel-icon" aria-hidden="true">%</span>
+            </div>
+          </div>
+          <div class="chart-wrap tall-chart"><canvas id="winrate-chart" aria-label="Ranking de taxa de aproveitamento por jogador"></canvas></div>
+          <p class="panel-note" id="winrate-note">Percentual de vitórias sobre partidas disputadas (vitórias / partidas)</p>
         </article>
       </section>
 
+      <!-- BLOCO 2: Ranking Pontuação Média + Evolução das Pontuações -->
+      <section class="charts-grid score-trend-grid reveal">
+        <article class="panel chart-panel score-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">RANKING DE PONTOS</p>
+              <h3 id="score-chart-title">Ranking — Pontuação média</h3>
+            </div>
+            <div class="panel-controls">
+              <div class="segmented-toggle" role="group" aria-label="Modo de visualização da pontuação">
+                <button type="button" class="seg-btn active" data-score-mode="avg">Média</button>
+                <button type="button" class="seg-btn" data-score-mode="both">Média × Recorde</button>
+              </div>
+              <span class="panel-icon" aria-hidden="true">✦</span>
+            </div>
+          </div>
+          <div class="chart-wrap tall-chart"><canvas id="score-chart" aria-label="Ranking de pontuação média por jogador"></canvas></div>
+          <p class="panel-note" id="score-note">Linha tracejada indica a média geral da mesa; passe o cursor para recorde e mínima</p>
+        </article>
+
+        <article class="panel chart-panel trend-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">AO LONGO DO TEMPO</p>
+              <h3>Evolução das pontuações</h3>
+            </div>
+            <div class="panel-controls">
+              <div class="segmented-toggle" role="group" aria-label="Janela de partidas na evolução">
+                <button type="button" class="seg-btn active" data-trend-window="20">Últimas 20</button>
+                <button type="button" class="seg-btn" data-trend-window="all">Todas</button>
+              </div>
+              <span class="panel-icon" aria-hidden="true">↗</span>
+            </div>
+          </div>
+          <div class="chart-wrap tall-chart"><canvas id="trend-chart" aria-label="Evolução da pontuação"></canvas></div>
+          <div class="chart-foot"><span class="legend-dot"></span> Pontuação por partida <span class="foot-note" id="trend-foot-note">Últimas 20 partidas</span></div>
+        </article>
+      </section>
+
+      <!-- BLOCO 3: Rosca / Categorias específicas do jogo -->
       <section class="charts-grid split-charts reveal">
         <article class="panel chart-panel">
           <div class="panel-heading">
@@ -276,40 +334,46 @@
         </article>
       </section>
 
-      <section class="charts-grid score-location-grid reveal">
-        <article class="panel chart-panel">
-          <div class="panel-heading">
-            <div><p class="eyebrow">PONTUAÇÃO INDIVIDUAL</p><h3>Média e recorde por jogador</h3></div>
-            <span class="panel-icon" aria-hidden="true">✦</span>
-          </div>
-          <div class="chart-wrap"><canvas id="score-chart" aria-label="Média e recorde de pontos por jogador"></canvas></div>
-        </article>
-
+      <!-- BLOCO 4: Localização das Partidas (Ranking por local + Mapa Interativo estilo Google Maps) -->
+      <section class="charts-grid location-map-grid reveal" id="mapa-section">
         <article class="panel chart-panel location-rank-panel">
           <div class="panel-heading">
-            <div><p class="eyebrow">ONDE JOGAMOS</p><h3>Partidas por local</h3></div>
+            <div>
+              <p class="eyebrow">ONDE JOGAMOS</p>
+              <h3>Partidas por local</h3>
+            </div>
             <span class="panel-icon" aria-hidden="true">⌖</span>
           </div>
-          <div class="chart-wrap"><canvas id="location-chart" aria-label="Partidas por local"></canvas></div>
+          <div class="chart-wrap location-bar-wrap"><canvas id="location-chart" aria-label="Partidas por local"></canvas></div>
+          <p class="panel-note">Clique em uma barra ou nos atalhos ao lado para aproximar o mapa</p>
+        </article>
+
+        <article class="panel map-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">GEOGRAFIA DA MESA</p>
+              <h3>Mapa interativo das partidas</h3>
+              <p class="map-subtitle">Use o zoom, arraste ou alterne entre ruas e satélite para ver exatamente onde jogamos.</p>
+            </div>
+            <div class="panel-controls">
+              <div class="segmented-toggle" role="group" aria-label="Estilo do mapa">
+                <button type="button" class="seg-btn active" data-map-layer="streets">Ruas</button>
+                <button type="button" class="seg-btn" data-map-layer="classic">Clássico</button>
+                <button type="button" class="seg-btn" data-map-layer="satellite">Satélite</button>
+              </div>
+              <button type="button" class="quiet-button map-reset-btn" id="map-reset-btn" title="Mostrar todos os locais">Centralizar</button>
+            </div>
+          </div>
+          <div class="map-quick-bar" id="map-quick-bar" aria-label="Atalhos para locais no mapa"></div>
+          <div id="location-map" class="location-map" aria-label="Mapa interativo das partidas registradas"></div>
+          <div class="map-footer">
+            <span><i class="map-marker-key"></i> Clique no marcador para detalhes ou abrir no Google Maps</span>
+            <span id="map-summary"></span>
+          </div>
         </article>
       </section>
 
-      <section class="panel map-panel reveal">
-        <div class="panel-heading">
-          <div>
-            <p class="eyebrow">GEOGRAFIA DA MESA</p>
-            <h3>Mapa de localização</h3>
-            <p class="map-subtitle">Partidas com coordenadas preenchidas aparecem no mapa.</p>
-          </div>
-          <span class="panel-icon" aria-hidden="true">⌖</span>
-        </div>
-        <div id="location-map" class="location-map" role="img" aria-label="Mapa das partidas registradas"></div>
-        <div class="map-footer">
-          <span><i class="map-marker-key"></i> Partidas registradas</span>
-          <span id="map-summary"></span>
-        </div>
-      </section>
-
+      <!-- BLOCO 5: Destaques e Categorias -->
       <section class="insights-grid reveal">
         <article class="panel insight-panel highlight-panel">
           <div class="panel-heading">
@@ -328,17 +392,50 @@
         </article>
       </section>
 
+      <!-- BLOCO 6: Tabela Geral de Todas as Partidas (com busca, ordenação, paginação e modo rolagem) -->
       <section class="history-section reveal">
         <div class="history-heading">
-          <div><p class="eyebrow section-kicker">ARQUIVO DA MESA</p><h2>Partidas recentes</h2></div>
+          <div>
+            <p class="eyebrow section-kicker">ARQUIVO COMPLETO DA MESA</p>
+            <h2>Tabela geral de partidas</h2>
+          </div>
           <span class="history-count" id="history-count"></span>
         </div>
-        <div class="table-wrap">
+
+        <div class="history-toolbar">
+          <label class="history-search-wrap">
+            <span class="sr-only">Buscar na tabela</span>
+            <input type="search" id="history-search" placeholder="Buscar por jogador, local, cidade, data ou maravilha…">
+          </label>
+          <div class="history-toolbar-right">
+            <label class="toolbar-select">
+              <span>Ordenar</span>
+              <select id="history-sort">
+                <option value="date-desc">Mais recentes</option>
+                <option value="date-asc">Mais antigas</option>
+                <option value="score-desc">Maior pontuação</option>
+              </select>
+            </label>
+            <label class="toolbar-select">
+              <span>Exibição</span>
+              <select id="history-page-size">
+                <option value="10">10 por página</option>
+                <option value="20" selected>20 por página</option>
+                <option value="50">50 por página</option>
+                <option value="all">Todas (rolagem)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="table-wrap" id="history-table-wrap">
           <table>
             <thead id="history-head"></thead>
             <tbody id="history-body"></tbody>
           </table>
         </div>
+
+        <div class="pagination-bar" id="history-pagination" aria-label="Paginação da tabela de partidas"></div>
       </section>
 
       <footer>
