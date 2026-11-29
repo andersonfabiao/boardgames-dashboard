@@ -714,34 +714,198 @@ body[data-theme="seven-wonders"] .live-dot {
   opacity: 0.45;
 }
 
-/* Compact Hero Emblem on Right (Hidden on small phones to keep Hero <= 40vh) */
-.hero-emblem-showcase {
+/* Animated Floating Game Pieces Stage on Right Side of Hero */
+.embers {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  z-index: 1;
+}
+
+body[data-theme="seven-wonders"] .embers {
+  opacity: 1;
+}
+
+.ember {
+  position: absolute;
+  bottom: -10px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff3c4 0%, #e6b850 60%, transparent 100%);
+  box-shadow: 0 0 8px rgba(242, 196, 92, 0.9);
+  animation: emberFloat 7s linear infinite;
+  opacity: 0;
+}
+
+.ember:nth-child(1) { left: 18%; animation-duration: 6.5s; animation-delay: 0s; width: 3px; height: 3px; }
+.ember:nth-child(2) { left: 36%; animation-duration: 8.2s; animation-delay: 1.4s; }
+.ember:nth-child(3) { left: 54%; animation-duration: 7.4s; animation-delay: 2.6s; width: 5px; height: 5px; }
+.ember:nth-child(4) { left: 70%; animation-duration: 9s; animation-delay: 0.7s; width: 3px; height: 3px; }
+.ember:nth-child(5) { left: 82%; animation-duration: 6.8s; animation-delay: 3.1s; }
+.ember:nth-child(6) { left: 91%; animation-duration: 8.5s; animation-delay: 1.9s; width: 5px; height: 5px; }
+
+.hero-stage {
   display: none;
   position: relative;
   z-index: 2;
+  width: 300px;
+  height: 204px;
   flex-shrink: 0;
-  align-items: center;
-  gap: var(--sp-3);
+  place-items: center;
+  perspective: 900px;
+  transition: transform 0.25s ease-out;
 }
 
-.hero-medallion {
-  width: 96px;
-  height: 96px;
+.stage-layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition: opacity 0.5s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body[data-theme="azul"] .azul-stage { opacity: 1; transform: scale(1); pointer-events: auto; }
+body[data-theme="azul"] .wonders-stage { opacity: 0; transform: scale(0.9) translateY(14px); pointer-events: none; }
+body[data-theme="seven-wonders"] .azul-stage { opacity: 0; transform: scale(0.9) translateY(-14px); pointer-events: none; }
+body[data-theme="seven-wonders"] .wonders-stage { opacity: 1; transform: scale(1); pointer-events: auto; }
+
+/* Azul Animated Factory Disc + 5 Floating Glossy Tiles */
+.azul-orbit-ring {
+  position: absolute;
+  width: 196px;
+  height: 196px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(212, 240, 250, 0.42);
+  animation: slowSpin 42s linear infinite;
+}
+
+.azul-factory-disc {
+  position: relative;
+  width: 106px;
+  height: 106px;
   border-radius: 50%;
   overflow: hidden;
-  border: 3px solid rgba(245, 224, 166, 0.8);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+  border: 3px solid rgba(245, 224, 166, 0.84);
+  box-shadow: 0 14px 32px rgba(4, 22, 44, 0.62), 0 0 0 6px rgba(15, 76, 129, 0.42);
+  animation: medallionFloat 6.2s ease-in-out infinite;
+  z-index: 2;
 }
 
-.hero-medallion img {
+.medallion-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+  transform: scale(1.06);
 }
 
-body[data-theme="azul"] .hero-medallion-wonders { display: none; }
-body[data-theme="seven-wonders"] .hero-medallion-azul { display: none; }
+.ceramic-tile {
+  position: absolute;
+  width: 50px;
+  height: 50px;
+  border-radius: 8px;
+  box-shadow: 0 12px 22px rgba(4, 21, 40, 0.52), 0 2px 0 rgba(255, 255, 255, 0.42) inset;
+  overflow: hidden;
+  z-index: 3;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
+}
+
+.ceramic-tile::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(125deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%);
+  transform: translateX(-130%);
+  animation: tileSheen 6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.tile-svg { width: 100%; height: 100%; display: block; }
+
+.tile-cobalt { top: 10px; left: 26px; transform: rotate(-11deg); animation: tileBobA 5.6s ease-in-out infinite; }
+.tile-yellow { top: 8px; right: 32px; transform: rotate(10deg); animation: tileBobB 6.2s ease-in-out infinite; }
+.tile-red    { bottom: 12px; left: 20px; transform: rotate(8deg); animation: tileBobB 5.9s ease-in-out infinite 0.5s; }
+.tile-black  { bottom: 10px; right: 36px; transform: rotate(-9deg); animation: tileBobA 5.3s ease-in-out infinite 0.9s; }
+.tile-cyan   { top: 76px; right: 0; width: 44px; height: 44px; transform: rotate(14deg); animation: tileBobA 6.6s ease-in-out infinite 0.3s; }
+
+.tile-yellow::after { animation-delay: 1.1s; }
+.tile-red::after    { animation-delay: 2.2s; }
+.tile-black::after  { animation-delay: 3.3s; }
+.tile-cyan::after   { animation-delay: 4.4s; }
+
+.hero:hover .tile-cobalt { transform: translate(-5px, -5px) rotate(-15deg) scale(1.06); }
+.hero:hover .tile-yellow { transform: translate(5px, -6px) rotate(15deg) scale(1.06); }
+.hero:hover .tile-red    { transform: translate(-6px, 5px) rotate(13deg) scale(1.06); }
+.hero:hover .tile-black  { transform: translate(6px, 5px) rotate(-14deg) scale(1.06); }
+.hero:hover .tile-cyan   { transform: translate(6px, -2px) rotate(20deg) scale(1.08); }
+
+/* 7 Wonders Animated Card Fan + Hammered Gold Medallion */
+.wonders-halo {
+  position: absolute;
+  width: 196px;
+  height: 196px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(230, 190, 103, 0.24) 0%, rgba(217, 167, 74, 0.05) 55%, transparent 74%);
+  border: 1px solid rgba(230, 190, 103, 0.26);
+  animation: haloPulse 5s ease-in-out infinite;
+}
+
+.wonder-card {
+  position: absolute;
+  width: 74px;
+  height: 110px;
+  border-radius: 7px;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  border: 1.5px solid rgba(240, 204, 122, 0.65);
+  box-shadow: 0 14px 26px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 240, 200, 0.3);
+  overflow: hidden;
+  transform-origin: center 130%;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+
+.wonder-card::after {
+  content: "";
+  position: absolute;
+  inset: -45%;
+  background: linear-gradient(125deg, transparent 35%, rgba(255, 232, 168, 0.32) 50%, transparent 65%);
+  transform: translateX(-130%);
+  animation: tileSheen 7s ease-in-out infinite;
+}
+
+.wc-top { font-family: var(--font-heading); font-size: 7.5px; font-weight: 700; letter-spacing: 0.14em; color: #f6dca0; }
+.wc-label { font-family: var(--font-heading); font-size: 8px; font-weight: 700; letter-spacing: 0.12em; color: #fff2d1; }
+
+.wc-military { background: linear-gradient(165deg, #9f2d24 0%, #5e1712 100%); transform: translateX(-62px) translateY(-8px) rotate(-20deg); z-index: 1; }
+.wc-science  { background: linear-gradient(165deg, #277346 0%, #143f26 100%); transform: translateY(-34px) rotate(0deg); z-index: 2; }
+.wc-civilian { background: linear-gradient(165deg, #225e94 0%, #113252 100%); transform: translateX(62px) translateY(-8px) rotate(20deg); z-index: 1; }
+
+.wc-science::after  { animation-delay: 1.5s; }
+.wc-civilian::after { animation-delay: 3s; }
+
+.hero:hover .wc-military { transform: translateX(-82px) translateY(-13px) rotate(-26deg) scale(1.04); }
+.hero:hover .wc-science  { transform: translateY(-44px) scale(1.06); }
+.hero:hover .wc-civilian { transform: translateX(82px) translateY(-13px) rotate(26deg) scale(1.04); }
+
+.wonders-medallion {
+  position: relative;
+  width: 108px;
+  height: 108px;
+  margin-top: 38px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid #e6be67;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.72), 0 0 22px rgba(217, 167, 74, 0.28);
+  z-index: 4;
+  animation: medallionFloat 6.8s ease-in-out infinite;
+}
 
 /* ==========================================================================
    STICKY FILTER BAR (HORIZONTAL SCROLL ON MOBILE)
@@ -2440,6 +2604,43 @@ body[data-theme="seven-wonders"] .toast {
   100% { opacity: 0; }
 }
 
+@keyframes medallionFloat {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(2deg); }
+}
+
+@keyframes slowSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes tileBobA {
+  0%, 100% { margin-top: 0px; }
+  50% { margin-top: -7px; }
+}
+
+@keyframes tileBobB {
+  0%, 100% { margin-top: 0px; }
+  50% { margin-top: 6px; }
+}
+
+@keyframes tileSheen {
+  0%, 72%, 100% { transform: translateX(-140%); }
+  88% { transform: translateX(140%); }
+}
+
+@keyframes haloPulse {
+  0%, 100% { transform: scale(0.97); opacity: 0.72; }
+  50% { transform: scale(1.05); opacity: 1; }
+}
+
+@keyframes emberFloat {
+  0% { transform: translateY(0) translateX(0) scale(0.6); opacity: 0; }
+  18% { opacity: 0.9; }
+  75% { opacity: 0.5; }
+  100% { transform: translateY(-240px) translateX(18px) scale(1.2); opacity: 0; }
+}
+
 /* ==========================================================================
    RESPONSIVE BREAKPOINTS (MOBILE-FIRST: 768px -> 1024px -> 1440px)
    ========================================================================== */
@@ -2473,12 +2674,12 @@ body[data-theme="seven-wonders"] .toast {
   }
 
   .hero {
-    padding: var(--sp-6) var(--sp-8);
+    padding: var(--sp-5) var(--sp-7);
     max-height: none;
-    min-height: 210px;
+    min-height: 224px;
   }
-  .hero-emblem-showcase {
-    display: flex;
+  .hero-stage {
+    display: grid;
   }
 
   .stats-grid {
@@ -2537,9 +2738,9 @@ body[data-theme="seven-wonders"] .toast {
   .charts-grid-locations {
     grid-template-columns: 0.9fr 1.6fr;
   }
-  .hero-medallion {
-    width: 112px;
-    height: 112px;
+  .hero-stage {
+    width: 340px;
+    height: 220px;
   }
 }
 

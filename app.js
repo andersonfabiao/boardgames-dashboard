@@ -523,6 +523,7 @@
     const latestMatch = chrono[chrono.length - 1];
     const latestWinners = latestMatch ? latestMatch.players.filter((p) => p.won).map((p) => p.name) : [];
     const activeWinner = latestWinners.join(' & ');
+    const activeStreak = latestWinners[0] ? (streaks.get(latestWinners[0])?.cur || 0) : 0;
     const bestOverallStreak = [...streaks.entries()].sort((a, b) => b[1].best - a[1].best || b[1].cur - a[1].cur)[0];
 
     // Sparkline data: yearly matches & last 12 average scores
@@ -600,8 +601,8 @@
         color: theme.palette[3],
         textValue: bestOverallStreak ? `${bestOverallStreak[0]} (${bestOverallStreak[1].best}×)` : '—',
         detail: activeWinner ? `Último: ${activeWinner}` : 'Sem vencedor recente',
-        badge: 'Recorde',
-        badgeClass: 'delta-up'
+        badge: activeStreak >= 2 ? `${activeStreak}× atual` : 'Último',
+        badgeClass: activeStreak >= 2 ? 'delta-up' : 'delta-neutral'
       }
     ];
 
@@ -665,6 +666,21 @@
       BG.renderActiveTab();
     }
   };
+
+  function initHeroParallax() {
+    const hero = $('#hero');
+    const stage = $('#hero-stage');
+    if (!hero || !stage || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    hero.addEventListener('pointermove', (event) => {
+      const rect = hero.getBoundingClientRect();
+      const nx = (event.clientX - rect.left) / rect.width - 0.5;
+      const ny = (event.clientY - rect.top) / rect.height - 0.5;
+      stage.style.transform = `translate3d(${(nx * -10).toFixed(1)}px, ${(ny * -7).toFixed(1)}px, 0)`;
+    });
+    hero.addEventListener('pointerleave', () => {
+      stage.style.transform = 'translate3d(0, 0, 0)';
+    });
+  }
 
   function initTabs() {
     const tabs = $$('.dash-tab');
@@ -764,6 +780,7 @@
     }
 
     initTabs();
+    initHeroParallax();
     BG.views.bindModalsAndActions?.();
     BG.applyTheme(false);
 
