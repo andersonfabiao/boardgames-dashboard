@@ -552,15 +552,14 @@ body[data-theme="seven-wonders"] .nav-slider {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-4);
-  padding: var(--sp-5) var(--sp-5);
+  gap: var(--sp-2);
+  padding: var(--sp-4);
   border-radius: var(--radius-lg);
   overflow: hidden;
   border: 1px solid var(--border-strong);
   box-shadow: var(--shadow);
   isolation: isolate;
-  max-height: 38vh;
-  min-height: 168px;
+  min-height: 172px;
 }
 
 .hero-backdrop {
@@ -749,11 +748,12 @@ body[data-theme="seven-wonders"] .embers {
 .ember:nth-child(6) { left: 91%; animation-duration: 8.5s; animation-delay: 1.9s; width: 5px; height: 5px; }
 
 .hero-stage {
-  display: none;
+  --stage-scale: 0.46;
+  display: grid;
   position: relative;
   z-index: 2;
-  width: 300px;
-  height: 204px;
+  width: 132px;
+  height: 136px;
   flex-shrink: 0;
   place-items: center;
   perspective: 900px;
@@ -762,16 +762,29 @@ body[data-theme="seven-wonders"] .embers {
 
 .stage-layer {
   position: absolute;
-  inset: 0;
+  width: 300px;
+  height: 204px;
+  left: 50%;
+  top: 50%;
+  margin-left: -150px;
+  margin-top: -102px;
   display: grid;
   place-items: center;
   transition: opacity 0.5s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-body[data-theme="azul"] .azul-stage { opacity: 1; transform: scale(1); pointer-events: auto; }
-body[data-theme="azul"] .wonders-stage { opacity: 0; transform: scale(0.9) translateY(14px); pointer-events: none; }
-body[data-theme="seven-wonders"] .azul-stage { opacity: 0; transform: scale(0.9) translateY(-14px); pointer-events: none; }
-body[data-theme="seven-wonders"] .wonders-stage { opacity: 1; transform: scale(1); pointer-events: auto; }
+body[data-theme="azul"] .azul-stage { opacity: 1; transform: scale(var(--stage-scale)); pointer-events: auto; }
+body[data-theme="azul"] .wonders-stage { opacity: 0; transform: scale(calc(var(--stage-scale) * 0.9)) translateY(14px); pointer-events: none; }
+body[data-theme="seven-wonders"] .azul-stage { opacity: 0; transform: scale(calc(var(--stage-scale) * 0.9)) translateY(-14px); pointer-events: none; }
+body[data-theme="seven-wonders"] .wonders-stage { opacity: 1; transform: scale(var(--stage-scale)); pointer-events: auto; }
+
+@media (min-width: 480px) {
+  .hero-stage {
+    --stage-scale: 0.62;
+    width: 184px;
+    height: 152px;
+  }
+}
 
 /* Azul Animated Factory Disc + 5 Floating Glossy Tiles */
 .azul-orbit-ring {
@@ -908,12 +921,11 @@ body[data-theme="seven-wonders"] .wonders-stage { opacity: 1; transform: scale(1
 }
 
 /* ==========================================================================
-   STICKY FILTER BAR (HORIZONTAL SCROLL ON MOBILE)
+   FILTER BAR (2x2 GRID ON MOBILE PORTRAIT -> STICKY ROW ON TABLET/DESKTOP)
    ========================================================================== */
 
 .filter-bar-wrap {
-  position: sticky;
-  top: var(--header-h);
+  position: relative;
   z-index: 40;
   margin-top: var(--sp-4);
   background: var(--surface-glass);
@@ -922,36 +934,33 @@ body[data-theme="seven-wonders"] .wonders-stage { opacity: 1; transform: scale(1
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
-  padding: var(--sp-2) var(--sp-3);
+  padding: var(--sp-2);
 }
 
 .filter-bar {
-  display: flex;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--sp-2);
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  padding-bottom: 2px;
-}
-
-.filter-bar::-webkit-scrollbar {
-  display: none;
 }
 
 .filter-chip-group {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   background: var(--surface-soft);
   border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  padding: 0 var(--sp-3);
-  min-height: 40px;
-  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  padding: 0 10px;
+  min-height: 42px;
+  min-width: 0;
+  width: 100%;
   color: var(--muted);
   font-size: var(--text-xs);
   font-weight: 600;
+}
+
+.filter-chip-group > span {
+  flex-shrink: 0;
 }
 
 .filter-chip-group select {
@@ -960,9 +969,19 @@ body[data-theme="seven-wonders"] .wonders-stage { opacity: 1; transform: scale(1
   color: var(--ink-strong);
   font-size: var(--text-xs);
   font-weight: 700;
-  padding: 6px 2px;
+  padding: 6px 0;
   cursor: pointer;
   min-height: 36px;
+  min-width: 0;
+  flex: 1 1 0;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.filter-chip-group select option {
+  background: var(--surface);
+  color: var(--ink-strong);
 }
 
 .filter-chip-group select:focus-visible {
@@ -1179,54 +1198,69 @@ body[data-theme="seven-wonders"] .wonders-stage { opacity: 1; transform: scale(1
 }
 
 /* ==========================================================================
-   DASHBOARD TABS (ARIA TABLIST — HORIZONTAL SCROLL ON MOBILE)
+   DASHBOARD TABS (ARIA TABLIST — WRAPS CLEANLY ON MOBILE + ELEVATED PILLS)
    ========================================================================== */
 
 .tabs-bar-wrap {
-  margin-top: var(--sp-6);
+  margin-top: var(--sp-5);
   border-bottom: 1px solid var(--border);
 }
 
 .tabs-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-2);
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding-bottom: var(--sp-2);
-  -webkit-overflow-scrolling: touch;
-}
-
-.tabs-bar::-webkit-scrollbar {
-  display: none;
+  padding-bottom: var(--sp-3);
 }
 
 .dash-tab {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 44px;
-  padding: 0 var(--sp-4);
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 13px;
   border-radius: var(--radius-pill);
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--muted);
-  font-size: var(--text-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-xs);
   font-weight: 700;
   white-space: nowrap;
-  flex-shrink: 0;
-  transition: all 0.2s ease;
+  box-shadow: var(--shadow-sm);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dash-tab .ico {
+  color: var(--accent);
+  opacity: 0.85;
+  transition: color 0.2s ease, opacity 0.2s ease;
 }
 
 .dash-tab:hover {
   color: var(--ink-strong);
-  background: var(--surface-soft);
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow);
 }
 
 .dash-tab[aria-selected="true"] {
   background: var(--accent);
+  border-color: var(--accent);
   color: var(--button-ink);
-  box-shadow: 0 4px 14px rgba(15, 76, 129, 0.22);
+  box-shadow: 0 6px 18px rgba(15, 76, 129, 0.28);
+  transform: none;
+}
+
+body[data-theme="seven-wonders"] .dash-tab[aria-selected="true"] {
+  box-shadow: 0 6px 18px rgba(224, 175, 82, 0.28);
+}
+
+.dash-tab[aria-selected="true"] .ico {
+  color: currentColor;
+  opacity: 1;
 }
 
 .tab-panel {
@@ -2675,11 +2709,43 @@ body[data-theme="seven-wonders"] .toast {
 
   .hero {
     padding: var(--sp-5) var(--sp-7);
+    gap: var(--sp-4);
     max-height: none;
     min-height: 224px;
   }
   .hero-stage {
-    display: grid;
+    --stage-scale: 0.92;
+    width: 280px;
+    height: 204px;
+  }
+
+  .filter-bar-wrap {
+    position: sticky;
+    top: var(--header-h);
+    padding: var(--sp-2) var(--sp-3);
+  }
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+  .filter-chip-group {
+    display: inline-flex;
+    width: auto;
+    border-radius: var(--radius-pill);
+    padding: 0 var(--sp-3);
+  }
+  .filter-chip-group select {
+    flex: 0 1 auto;
+    width: auto;
+  }
+
+  .dash-tab {
+    min-height: 44px;
+    padding: 0 var(--sp-4);
+    font-size: var(--text-sm);
+    gap: 7px;
   }
 
   .stats-grid {
@@ -2739,6 +2805,7 @@ body[data-theme="seven-wonders"] .toast {
     grid-template-columns: 0.9fr 1.6fr;
   }
   .hero-stage {
+    --stage-scale: 1;
     width: 340px;
     height: 220px;
   }
