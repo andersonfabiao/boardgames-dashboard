@@ -212,7 +212,7 @@
     });
 
     if (points.length === 1) map.setView([points[0].latitude, points[0].longitude], 15);
-    else map.fitBounds(L.latLngBounds(points.map((p) => [p.latitude, p.longitude])), { padding: [44, 44], maxZoom: 13 });
+    else map.fitBounds(L.latLngBounds(points.map((p) => [p.latitude, p.longitude])), { paddingTopLeft: [44, 44], paddingBottomRight: [44, 76], maxZoom: 13 });
     window.setTimeout(() => map.invalidateSize(), 120);
   };
 

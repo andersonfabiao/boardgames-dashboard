@@ -1162,8 +1162,8 @@
         },
         scales: {
           x: { ticks: { ...styles.yTicks }, grid: { display: false }, border: { display: false } },
-          y: { beginAtZero: true, grace: '24%', position: 'left', ticks: { precision: 0, ...styles.xTicks }, grid: { color: theme.grid }, border: { display: false } },
-          y1: { beginAtZero: true, grace: '14%', position: 'right', ticks: { ...styles.xTicks }, grid: { drawOnChartArea: false }, border: { display: false } }
+          y: { beginAtZero: true, grace: '36%', position: 'left', ticks: { precision: 0, ...styles.xTicks }, grid: { color: theme.grid }, border: { display: false } },
+          y1: { beginAtZero: true, grace: '16%', position: 'right', ticks: { ...styles.xTicks }, grid: { drawOnChartArea: false }, border: { display: false } }
         }
       },
       [verticalBarValuePlugin],
@@ -1208,8 +1208,8 @@
         },
         scales: {
           x: { ticks: { ...styles.yTicks }, grid: { display: false }, border: { display: false } },
-          y: { beginAtZero: true, grace: '24%', position: 'left', ticks: { precision: 0, ...styles.xTicks }, grid: { color: theme.grid }, border: { display: false } },
-          y1: { beginAtZero: true, grace: '14%', position: 'right', ticks: { ...styles.xTicks }, grid: { drawOnChartArea: false }, border: { display: false } }
+          y: { beginAtZero: true, grace: '36%', position: 'left', ticks: { precision: 0, ...styles.xTicks }, grid: { color: theme.grid }, border: { display: false } },
+          y1: { beginAtZero: true, grace: '16%', position: 'right', ticks: { ...styles.xTicks }, grid: { drawOnChartArea: false }, border: { display: false } }
         }
       },
       [verticalBarValuePlugin],
