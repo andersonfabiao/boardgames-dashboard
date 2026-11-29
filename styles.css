@@ -1167,8 +1167,8 @@ body[data-theme="seven-wonders"] .panel-heading h3 {
 }
 
 .chart-wrap-wide {
-  min-width: 320px;
-  height: clamp(250px, 36vh, 340px);
+  min-width: 100%;
+  height: clamp(240px, 36vh, 340px);
 }
 
 /* Custom Clickable Chip Legend */

@@ -420,7 +420,7 @@
     const duration = 340;
     const startTime = performance.now();
     function step(now) {
-      const progress = Math.min(1, (now - startTime) / duration);
+      const progress = Math.max(0, Math.min(1, (now - startTime) / duration));
       const eased = 1 - Math.pow(1 - progress, 3);
       const current = target * eased;
       el.textContent = (decimals ? current.toFixed(decimals).replace('.', ',') : String(Math.round(current))) + suffix;

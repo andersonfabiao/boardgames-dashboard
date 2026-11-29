@@ -892,14 +892,13 @@
     const minBadge = $('#consistency-min-badge');
     if (minBadge) minBadge.textContent = `mín. ${minUsed} jogos`;
 
-    const maxDev = cons.length ? Math.max(...cons.map((r) => r.dev), 1) : 1;
-    const minDev = cons.length ? Math.min(...cons.map((r) => r.dev), 0) : 0;
+    const maxDev = cons.length ? Math.max(...cons.map((r) => r.dev)) : 1;
+    const minDev = cons.length ? Math.min(...cons.map((r) => r.dev)) : 0;
     const devSpan = maxDev - minDev || 1;
 
     $('#consistency-list').innerHTML = cons.length
       ? cons.slice(0, 7).map((r, i) => {
-          const stability = Math.max(22, Math.round((1 - (r.dev - minDev) / (devSpan * 1.35)) * 100));
-          // Green gradient for most stable, amber mid, coral higher variance
+          const stability = Math.max(24, Math.round((1 - (r.dev - minDev) / (devSpan * 1.35)) * 100));
           const grad = stability >= 72
             ? 'linear-gradient(90deg, #16a34a, #22c55e)'
             : stability >= 48
@@ -1344,13 +1343,14 @@
       : '<div class="chart-empty">Ainda não há confrontos repetidos neste filtro.</div>';
 
     // Head-to-Head Matrix (top 7 players by volume)
+    const shortHeader = (name) => name.replace(/^Jogador\s+/i, 'Jog. ').slice(0, 10);
     const topPlayers = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 7).map(([n]) => n);
     const wrap = $('#h2h-matrix-wrap');
     if (wrap) {
       wrap.innerHTML = topPlayers.length >= 2
         ? `
           <table class="h2h-matrix" aria-label="Matriz de confrontos diretos">
-            <thead><tr><th>Jogador</th>${topPlayers.map((p) => `<th title="${escapeHtml(p)}">${escapeHtml(p.split(' ')[0].slice(0, 7))}</th>`).join('')}</tr></thead>
+            <thead><tr><th>Jogador</th>${topPlayers.map((p) => `<th title="${escapeHtml(p)}">${escapeHtml(shortHeader(p))}</th>`).join('')}</tr></thead>
             <tbody>
               ${topPlayers.map((rowP) => `
                 <tr>
