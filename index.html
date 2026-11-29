@@ -2,13 +2,13 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" id="theme-color-meta" content="#0f4c81">
-  <meta name="description" content="Estatísticas das partidas de Azul e 7 Wonders com identidade visual inspirada nos tabuleiros.">
+  <meta name="description" content="Estatísticas interativas das partidas de Azul e 7 Wonders com identidade visual inspirada nos tabuleiros.">
   <title>Mesa de Jogos — Azul & 7 Wonders</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Yeseva+One&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
@@ -21,485 +21,453 @@
   <div class="ambient-pattern" aria-hidden="true"></div>
   <div class="theme-veil" id="theme-veil" aria-hidden="true"></div>
 
-  <div class="shell">
+  <!-- 1. COMPACT STICKY HEADER -->
+  <div class="topbar-wrap">
     <header class="topbar">
       <a class="brand" href="#inicio" aria-label="Mesa de Jogos, início">
         <span class="brand-mark">
-          <img src="./assets/emblem-azul.jpg" alt="" class="brand-emblem brand-emblem-azul">
-          <img src="./assets/emblem-7wonders.jpg" alt="" class="brand-emblem brand-emblem-wonders">
+          <img src="./assets/emblem-azul.jpg" alt="" width="34" height="34" decoding="async" class="brand-emblem brand-emblem-azul">
+          <img src="./assets/emblem-7wonders.jpg" alt="" width="34" height="34" loading="lazy" decoding="async" class="brand-emblem brand-emblem-wonders">
         </span>
         <span class="brand-text">MESA<span class="brand-light"> DE JOGOS</span></span>
       </a>
 
       <nav class="game-nav" aria-label="Escolha o jogo">
         <span class="nav-slider" aria-hidden="true"></span>
-        <button class="nav-game active" data-game="Azul" type="button">
-          <span class="nav-icon nav-icon-azul" aria-hidden="true">
-            <svg viewBox="0 0 20 20" width="14" height="14">
-              <rect x="2" y="2" width="16" height="16" rx="3" fill="#14599d" stroke="#7dd3e8" stroke-width="1.4"/>
-              <path d="M10 4.5L11.5 8.5L15.5 10L11.5 11.5L10 15.5L8.5 11.5L4.5 10L8.5 8.5Z" fill="#f7f4eb"/>
-            </svg>
-          </span>
+        <button class="nav-game active" data-game="Azul" type="button" aria-pressed="true">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
           <span>Azul</span>
         </button>
-        <button class="nav-game" data-game="7 Wonders" type="button">
-          <span class="nav-icon nav-icon-wonders" aria-hidden="true">
-            <svg viewBox="0 0 20 20" width="14" height="14">
-              <path d="M3 16h14M5 16V9M8.3 16V9M11.7 16V9M15 16V9M2.5 9L10 4L17.5 9Z" fill="none" stroke="#e4bc68" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
-            </svg>
-          </span>
+        <button class="nav-game" data-game="7 Wonders" type="button" aria-pressed="false">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V10"/><path d="M9 21V10"/><path d="M15 21V10"/><path d="M19 21V10"/><path d="M2 10l10-7 10 7z"/></svg>
           <span>7 Wonders</span>
         </button>
       </nav>
 
       <div class="top-actions">
-        <button class="quiet-button" id="export-button" type="button" title="Baixar uma cópia atualizada dos dados">Exportar dados</button>
-        <button class="quiet-button" id="admin-button" type="button">Área do administrador</button>
-        <button class="add-button hidden" id="open-form" type="button">＋ <span>Nova partida</span></button>
+        <button class="quiet-button" id="export-button" type="button" title="Exportar dados em JSON" aria-label="Exportar dados">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="btn-label">Exportar</span>
+        </button>
+        <button class="quiet-button" id="admin-button" type="button" title="Área do administrador" aria-label="Área do administrador">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span class="btn-label" id="admin-button-label">Admin</span>
+        </button>
+        <button class="add-button header-add-btn hidden" id="open-form" type="button">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Nova partida</span>
+        </button>
       </div>
     </header>
+  </div>
 
+  <!-- Mobile Floating Action Button (FAB) for "+ Nova partida" -->
+  <button class="mobile-fab hidden" id="open-form-fab" type="button" aria-label="Registrar nova partida" title="Nova partida">
+    <svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </button>
+
+  <div class="shell">
     <main id="inicio">
+      <!-- 2. COMPACT HERO (<= 40vh on mobile) -->
       <section class="hero" id="hero">
         <div class="hero-backdrop" aria-hidden="true">
           <div class="hero-bg hero-bg-azul"></div>
           <div class="hero-bg hero-bg-wonders"></div>
           <div class="hero-scrim"></div>
-          <div class="hero-frame-line"></div>
-          <div class="embers" aria-hidden="true">
-            <span class="ember"></span><span class="ember"></span><span class="ember"></span>
-            <span class="ember"></span><span class="ember"></span><span class="ember"></span>
-            <span class="ember"></span><span class="ember"></span><span class="ember"></span>
-          </div>
         </div>
 
         <div class="hero-copy">
-          <p class="eyebrow" id="hero-eyebrow">PALÁCIO REAL DE ÉVORA <span>•</span> DESDE 2020</p>
+          <p class="eyebrow" id="hero-eyebrow">PALÁCIO REAL DE ÉVORA • DESDE 2020</p>
           <div class="hero-title-wrap">
-            <img src="./assets/logo_azul.png" alt="Azul — A Game by Michael Kiesling" class="hero-logo-azul" width="234" height="160">
-            <img src="./assets/logo_7wonders.png" alt="7 Wonders" class="hero-logo-wonders" width="380" height="117">
-            <h1 id="hero-title">Azul</h1>
+            <img src="./assets/logo_azul.png" alt="Azul — A Game by Michael Kiesling" class="hero-logo-azul" width="164" height="112" decoding="async">
+            <img src="./assets/logo_7wonders.png" alt="7 Wonders" class="hero-logo-wonders" width="273" height="84" loading="lazy" decoding="async">
+            <h1 id="hero-title" class="sr-only">Azul</h1>
           </div>
-          <p class="hero-subtitle" id="hero-subtitle">Cada azulejo colocado no muro deixa sua marca na história da mesa.</p>
-
-          <div class="hero-theme-strip" aria-hidden="true">
-            <div class="azul-wall-strip">
-              <span class="mini-tile mt-cobalt" title="Azulejo Cobalto"></span>
-              <span class="mini-tile mt-yellow" title="Azulejo Sol"></span>
-              <span class="mini-tile mt-red" title="Azulejo Carmim"></span>
-              <span class="mini-tile mt-black" title="Azulejo Obsidiana"></span>
-              <span class="mini-tile mt-cyan" title="Azulejo Turquesa"></span>
-            </div>
-            <div class="wonders-era-strip">
-              <span class="era-badge">ERA I</span>
-              <span class="era-sep">✦</span>
-              <span class="era-badge">ERA II</span>
-              <span class="era-sep">✦</span>
-              <span class="era-badge">ERA III</span>
-            </div>
-          </div>
-
+          <p class="hero-subtitle" id="hero-subtitle">Azulejos do Palácio Real de Évora — cada partida deixa sua marca no muro.</p>
           <div class="hero-meta">
-            <span class="live-dot"></span>
-            <span id="hero-meta-text">Carregando o histórico integrado…</span>
-            <span class="meta-divider">/</span>
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="hero-meta-text">Carregando histórico…</span>
+            <span class="meta-divider" aria-hidden="true">/</span>
             <span id="hero-players">Azul e 7 Wonders</span>
           </div>
         </div>
 
-        <div class="hero-stage" id="hero-stage" aria-hidden="true">
-          <!-- AZUL INTERACTIVE CERAMIC MOSAIC STAGE -->
-          <div class="stage-layer azul-stage">
-            <div class="azul-orbit-ring"></div>
-            <div class="azul-factory-disc">
-              <img src="./assets/emblem-azul.jpg" alt="" class="medallion-img">
-            </div>
-
-            <div class="ceramic-tile tile-cobalt" data-depth="1.2">
-              <svg viewBox="0 0 80 80" class="tile-svg">
-                <rect width="80" height="80" rx="10" fill="#0f4c81"/>
-                <rect x="6" y="6" width="68" height="68" rx="6" fill="none" stroke="#6ec6e6" stroke-width="1.6" opacity=".75"/>
-                <g transform="translate(40 40)" fill="#f4f1e8" opacity=".92">
-                  <path d="M0-24 L5-8 L24 0 L5 8 L0 24 L-5 8 L-24 0 L-5-8 Z"/>
-                  <circle r="6" fill="#1769aa" stroke="#f4f1e8" stroke-width="2"/>
-                </g>
-              </svg>
-            </div>
-
-            <div class="ceramic-tile tile-yellow" data-depth="1.6">
-              <svg viewBox="0 0 80 80" class="tile-svg">
-                <rect width="80" height="80" rx="10" fill="#e09a24"/>
-                <rect x="6" y="6" width="68" height="68" rx="6" fill="none" stroke="#fff2c2" stroke-width="1.6" opacity=".8"/>
-                <g transform="translate(40 40)">
-                  <circle r="21" fill="#f7cf63" opacity=".32"/>
-                  <path d="M0-22 L4.5-6 L22 0 L4.5 6 L0 22 L-4.5 6 L-22 0 L-4.5-6 Z" fill="#fff7dd"/>
-                  <path d="M-15-15 L-3-3 M15-15 L3-3 M15 15 L3 3 M-15 15 L-3 3" stroke="#9d580a" stroke-width="2.4" stroke-linecap="round"/>
-                  <circle r="6" fill="#0f4c81" stroke="#fff7dd" stroke-width="1.8"/>
-                </g>
-              </svg>
-            </div>
-
-            <div class="ceramic-tile tile-red" data-depth="1.4">
-              <svg viewBox="0 0 80 80" class="tile-svg">
-                <rect width="80" height="80" rx="10" fill="#bc3428"/>
-                <rect x="6" y="6" width="68" height="68" rx="6" fill="none" stroke="#f6c4a8" stroke-width="1.5" opacity=".75"/>
-                <g transform="translate(40 40)">
-                  <rect x="-15" y="-15" width="30" height="30" rx="3" transform="rotate(45)" fill="none" stroke="#fde8d6" stroke-width="2.4"/>
-                  <circle r="9" fill="#fde8d6"/>
-                  <circle r="4.2" fill="#992117"/>
-                </g>
-              </svg>
-            </div>
-
-            <div class="ceramic-tile tile-black" data-depth="1.8">
-              <svg viewBox="0 0 80 80" class="tile-svg">
-                <rect width="80" height="80" rx="10" fill="#18212b"/>
-                <rect x="6" y="6" width="68" height="68" rx="6" fill="none" stroke="#45b5c4" stroke-width="1.5" opacity=".75"/>
-                <g transform="translate(40 40)" stroke="#4cc3d2" stroke-width="2.2" fill="none">
-                  <path d="M0-22V22M-22 0H22M-15-15L15 15M15-15L-15 15"/>
-                  <circle r="8" fill="#18212b" stroke="#f2eee4" stroke-width="2"/>
-                  <circle r="3" fill="#4cc3d2" stroke="none"/>
-                </g>
-              </svg>
-            </div>
-
-            <div class="ceramic-tile tile-cyan" data-depth="1.5">
-              <svg viewBox="0 0 80 80" class="tile-svg">
-                <rect width="80" height="80" rx="10" fill="#eaf6f8"/>
-                <rect x="5" y="5" width="70" height="70" rx="7" fill="none" stroke="#1f92a8" stroke-width="2"/>
-                <g transform="translate(40 40)" stroke="#18879e" stroke-width="2.4" stroke-linecap="round" fill="none">
-                  <path d="M0-24V24M-24 0H24M-17-17L17 17M17-17L-17 17"/>
-                  <path d="M-6-18L0-12L6-18M-6 18L0 12L6 18M-18-6L-12 0L-18 6M18-6L12 0L18 6"/>
-                  <circle r="6" fill="#18879e" stroke="#eaf6f8" stroke-width="2"/>
-                </g>
-              </svg>
-            </div>
+        <div class="hero-emblem-showcase" aria-hidden="true">
+          <div class="hero-medallion hero-medallion-azul">
+            <img src="./assets/emblem-azul.jpg" alt="" width="112" height="112" loading="lazy" decoding="async">
           </div>
-
-          <!-- 7 WONDERS INTERACTIVE DRAFTING & MEDALLION STAGE -->
-          <div class="stage-layer wonders-stage">
-            <div class="wonders-halo"></div>
-
-            <div class="wonder-card wc-military" data-depth="1.2">
-              <div class="wc-top">ERA III</div>
-              <div class="wc-glyph">
-                <svg viewBox="0 0 48 48" width="32" height="32">
-                  <path d="M24 6L38 12V24C38 33 31.5 39.5 24 42C16.5 39.5 10 33 10 24V12L24 6Z" fill="rgba(255,224,182,.15)" stroke="#f5d28c" stroke-width="2.2"/>
-                  <path d="M18 30L30 18M30 30L18 18" stroke="#f5d28c" stroke-width="2.4" stroke-linecap="round"/>
-                </svg>
-              </div>
-              <div class="wc-label">MILITAR</div>
-            </div>
-
-            <div class="wonder-card wc-science" data-depth="1.5">
-              <div class="wc-top">ERA II</div>
-              <div class="wc-glyph">
-                <svg viewBox="0 0 48 48" width="32" height="32">
-                  <circle cx="24" cy="24" r="14" fill="rgba(255,224,182,.12)" stroke="#f5d28c" stroke-width="2"/>
-                  <path d="M24 11L27.5 20.5L37 24L27.5 27.5L24 37L20.5 27.5L11 24L20.5 20.5Z" fill="#f5d28c"/>
-                </svg>
-              </div>
-              <div class="wc-label">CIÊNCIA</div>
-            </div>
-
-            <div class="wonder-card wc-civilian" data-depth="1.3">
-              <div class="wc-top">ERA I</div>
-              <div class="wc-glyph">
-                <svg viewBox="0 0 48 48" width="32" height="32">
-                  <path d="M14 33C9 27 9 17 16 11M34 33C39 27 39 17 32 11" fill="none" stroke="#f5d28c" stroke-width="2.2" stroke-linecap="round"/>
-                  <path d="M17 36H31M24 14L27 21H34L28.5 25.5L30.5 32L24 28L17.5 32L19.5 25.5L14 21H21Z" fill="#f5d28c"/>
-                </svg>
-              </div>
-              <div class="wc-label">CIVIL</div>
-            </div>
-
-            <div class="wonders-medallion">
-              <img src="./assets/emblem-7wonders.jpg" alt="" class="medallion-img">
-            </div>
+          <div class="hero-medallion hero-medallion-wonders">
+            <img src="./assets/emblem-7wonders.jpg" alt="" width="112" height="112" loading="lazy" decoding="async">
           </div>
         </div>
-
-        <div class="hero-caption" id="hero-caption">AZULEJOS DO PALÁCIO · EDIÇÃO DA CASA</div>
       </section>
 
-      <section class="filters-row reveal">
-        <div>
-          <p class="eyebrow section-kicker" id="overview-kicker">MURAL DA TEMPORADA</p>
-          <h2 id="overview-title">O placar da temporada</h2>
-          <p class="private-note">Histórico integrado para todos os visitantes.</p>
-        </div>
-        <div class="filters">
-          <label>Jogador
-            <select id="player-filter"><option value="all">Todos os jogadores</option></select>
+      <!-- 3. STICKY FILTER BAR -->
+      <section class="filter-bar-wrap" aria-label="Filtros globais">
+        <div class="filter-bar">
+          <label class="filter-chip-group">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>Jogador</span>
+            <select id="player-filter" aria-label="Filtrar por jogador"><option value="all">Todos</option></select>
           </label>
-          <label>Período
-            <select id="period-filter">
+
+          <label class="filter-chip-group">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Período</span>
+            <select id="period-filter" aria-label="Filtrar por período">
               <option value="all">Todo o histórico</option>
               <option value="year">Este ano</option>
-              <option value="recent">Últimas 10 partidas</option>
+              <option value="recent">Últimas 10</option>
             </select>
           </label>
+
+          <label class="filter-chip-group">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span id="variant-filter-label">Modo</span>
+            <select id="variant-filter" aria-label="Filtrar por modo ou lado"><option value="all">Todos</option></select>
+          </label>
+
+          <label class="filter-chip-group">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>Local</span>
+            <select id="venue-filter" aria-label="Filtrar por local"><option value="all">Todos</option></select>
+          </label>
+        </div>
+
+        <div class="filter-status-row hidden" id="filter-status-row">
+          <div class="active-filters-chips" id="active-filters-chips"></div>
+          <button type="button" class="clear-filters-btn" id="clear-filters-btn">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <span>Limpar</span>
+          </button>
         </div>
       </section>
 
-      <section class="stats-grid" id="stats-grid" aria-label="Indicadores principais"></section>
+      <!-- 4. EXECUTIVE KPI ROW (5 CARDS + SPARKLINES + SKELETON) -->
+      <section class="stats-grid" id="stats-grid" aria-label="Indicadores principais">
+        <article class="stat-card"><div class="skeleton" style="height:12px;width:55%"></div><div class="skeleton" style="height:32px;width:45%"></div><div class="skeleton" style="height:12px;width:75%"></div></article>
+        <article class="stat-card"><div class="skeleton" style="height:12px;width:55%"></div><div class="skeleton" style="height:32px;width:65%"></div><div class="skeleton" style="height:12px;width:70%"></div></article>
+        <article class="stat-card"><div class="skeleton" style="height:12px;width:55%"></div><div class="skeleton" style="height:32px;width:40%"></div><div class="skeleton" style="height:12px;width:75%"></div></article>
+        <article class="stat-card"><div class="skeleton" style="height:12px;width:55%"></div><div class="skeleton" style="height:32px;width:45%"></div><div class="skeleton" style="height:12px;width:75%"></div></article>
+        <article class="stat-card"><div class="skeleton" style="height:12px;width:55%"></div><div class="skeleton" style="height:32px;width:60%"></div><div class="skeleton" style="height:12px;width:70%"></div></article>
+      </section>
 
-      <!-- BLOCO 1: Vitórias & Partidas + Ranking Taxa de Aproveitamento -->
-      <section class="charts-grid split-charts reveal">
-        <article class="panel chart-panel ranking-panel">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow">DESEMPENHO INDIVIDUAL</p>
-              <h3>Vitórias e partidas por jogador</h3>
-            </div>
-            <span class="panel-icon" aria-hidden="true">♛</span>
-          </div>
-          <div class="chart-wrap tall-chart"><canvas id="ranking-chart" aria-label="Vitórias e partidas por jogador"></canvas></div>
-          <p class="panel-note">Ordenado por vitórias e total de partidas disputadas</p>
-        </article>
+      <!-- 5. TABBED ANALYTICS NAVIGATION -->
+      <div class="tabs-bar-wrap">
+        <div class="tabs-bar" role="tablist" aria-label="Seções de análise">
+          <button type="button" class="dash-tab" role="tab" id="tab-btn-overview" aria-selected="true" aria-controls="panel-overview" data-tab="overview">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span>Visão geral</span>
+          </button>
+          <button type="button" class="dash-tab" role="tab" id="tab-btn-performance" aria-selected="false" aria-controls="panel-performance" data-tab="performance" tabindex="-1">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span>Desempenho</span>
+          </button>
+          <button type="button" class="dash-tab" role="tab" id="tab-btn-table" aria-selected="false" aria-controls="panel-table" data-tab="table" tabindex="-1">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Mesa</span>
+          </button>
+          <button type="button" class="dash-tab" role="tab" id="tab-btn-duels" aria-selected="false" aria-controls="panel-duels" data-tab="duels" tabindex="-1">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/></svg>
+            <span>Confrontos</span>
+          </button>
+          <button type="button" class="dash-tab" role="tab" id="tab-btn-locations" aria-selected="false" aria-controls="panel-locations" data-tab="locations" tabindex="-1">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>Locais</span>
+          </button>
+        </div>
+      </div>
 
-        <article class="panel chart-panel winrate-panel">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow">RANKING DE EFICIÊNCIA</p>
-              <h3>Ranking — Taxa de aproveitamento</h3>
-            </div>
-            <div class="panel-controls">
-              <div class="segmented-toggle" role="group" aria-label="Filtro mínimo de partidas para aproveitamento">
-                <button type="button" class="seg-btn active" data-winrate-min="1">Todos</button>
-                <button type="button" class="seg-btn" data-winrate-min="5">≥ 5 jogos</button>
+      <!-- TAB 1: VISÃO GERAL -->
+      <section class="tab-panel" role="tabpanel" id="panel-overview" aria-labelledby="tab-btn-overview">
+        <div class="charts-grid">
+          <article class="panel">
+            <div class="panel-heading">
+              <div class="panel-title-group">
+                <p class="eyebrow">RANKING DE VITÓRIAS</p>
+                <h3>Vitórias e partidas por jogador</h3>
+                <p class="panel-subtitle">Medalha destaca o líder; cores consistentes por jogador</p>
               </div>
-              <span class="panel-icon" aria-hidden="true">%</span>
+              <span class="panel-badge" id="wins-leader-badge"></span>
             </div>
-          </div>
-          <div class="chart-wrap tall-chart"><canvas id="winrate-chart" aria-label="Ranking de taxa de aproveitamento por jogador"></canvas></div>
-          <p class="panel-note" id="winrate-note">Percentual de vitórias sobre partidas disputadas (vitórias / partidas)</p>
-        </article>
-      </section>
+            <div class="chart-wrap chart-wrap-tall"><canvas id="ranking-chart" role="img" aria-label="Vitórias e partidas por jogador"></canvas></div>
+          </article>
 
-      <!-- BLOCO 2: Ranking Pontuação (Faixa Dumbbell / Barras) + Evolução em Área -->
-      <section class="charts-grid score-trend-grid reveal">
-        <article class="panel chart-panel score-panel">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow">RANKING DE PONTOS</p>
-              <h3 id="score-chart-title">Faixa de pontuação (Mín · Média · Máx)</h3>
-            </div>
-            <div class="panel-controls">
-              <div class="segmented-toggle" role="group" aria-label="Modo de visualização da pontuação">
-                <button type="button" class="seg-btn active" data-score-mode="dumbbell">Faixa</button>
-                <button type="button" class="seg-btn" data-score-mode="avg">Média</button>
-                <button type="button" class="seg-btn" data-score-mode="both">Média × Máx</button>
+          <article class="panel">
+            <div class="panel-heading">
+              <div class="panel-title-group">
+                <p class="eyebrow">EFICIÊNCIA</p>
+                <h3>Taxa de aproveitamento</h3>
+                <p class="panel-subtitle" id="winrate-subtitle">Percentual de vitórias sobre partidas jogadas</p>
               </div>
-              <span class="panel-icon" aria-hidden="true">✦</span>
-            </div>
-          </div>
-          <div class="chart-wrap tall-chart"><canvas id="score-chart" aria-label="Ranking de pontuação por jogador"></canvas></div>
-          <p class="panel-note" id="score-note">Cada linha liga a menor pontuação ao recorde, destacando a média de cada jogador</p>
-        </article>
-
-        <article class="panel chart-panel trend-panel">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow">AO LONGO DO TEMPO</p>
-              <h3>Evolução das pontuações</h3>
-            </div>
-            <div class="panel-controls">
-              <div class="segmented-toggle" role="group" aria-label="Janela de partidas na evolução">
-                <button type="button" class="seg-btn active" data-trend-window="20">Últimas 20</button>
-                <button type="button" class="seg-btn" data-trend-window="all">Todas</button>
+              <div class="panel-controls">
+                <span class="panel-badge" id="winrate-min-badge">mín. 5 jogos</span>
+                <div class="segmented-toggle" role="group" aria-label="Filtro mínimo de partidas">
+                  <button type="button" class="seg-btn active" data-winrate-min="5">≥ 5 jogos</button>
+                  <button type="button" class="seg-btn" data-winrate-min="1">Todos</button>
+                </div>
               </div>
-              <span class="panel-icon" aria-hidden="true">↗</span>
             </div>
-          </div>
-          <div class="chart-wrap tall-chart"><canvas id="trend-chart" aria-label="Evolução da pontuação"></canvas></div>
-          <div class="chart-foot"><span class="legend-dot"></span> Curvas suaves com média móvel em área <span class="foot-note" id="trend-foot-note">Últimas 20 partidas</span></div>
-        </article>
-      </section>
+            <div class="progress-stack" id="winrate-bars"></div>
+            <p class="panel-note" id="winrate-note"></p>
+          </article>
 
-      <!-- BLOCO 3: Quadrante de Desempenho (Bolhas) + Atividade e Evolução por Temporada -->
-      <section class="charts-grid split-charts reveal">
-        <article class="panel chart-panel">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow">MATRIZ DE DESEMPENHO</p>
-              <h3>Quadrante — Volume × Eficiência</h3>
-            </div>
-            <span class="panel-icon" aria-hidden="true">◎</span>
-          </div>
-          <div class="chart-wrap tall-chart"><canvas id="bubble-chart" aria-label="Gráfico de bolhas de partidas por aproveitamento e pontuação média"></canvas></div>
-          <p class="panel-note">Eixo horizontal: partidas · Vertical: aproveitamento (%) · Tamanho da bolha: pontuação média</p>
-        </article>
-
-        <article class="panel chart-panel">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow">LINHA DO TEMPO</p>
-              <h3 id="timeline-title">Atividade e média por temporada</h3>
-            </div>
-            <span class="panel-icon" aria-hidden="true">▤</span>
-          </div>
-          <div class="chart-wrap tall-chart"><canvas id="timeline-chart" aria-label="Partidas e pontuação média por temporada"></canvas></div>
-          <p class="panel-note" id="timeline-note">Barras indicam o volume de partidas; linha acompanha a pontuação média por temporada</p>
-        </article>
-      </section>
-
-      <!-- BLOCO 4: Gráficos específicos do jogo (Polar/Rosca + Radar/Barras) -->
-      <section class="charts-grid split-charts reveal">
-        <article class="panel chart-panel">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow" id="share-kicker">FATIAS DA VITÓRIA</p>
-              <h3 id="share-title">Vitórias por jogador</h3>
-            </div>
-            <div class="panel-controls">
-              <div class="segmented-toggle" id="share-mode-toggle" role="group" aria-label="Modo do gráfico de distribuição">
-                <button type="button" class="seg-btn active" data-share-mode="primary" id="share-btn-primary">Eficiência (%)</button>
-                <button type="button" class="seg-btn" data-share-mode="secondary" id="share-btn-secondary">Total</button>
+          <article class="panel span-full">
+            <div class="panel-heading">
+              <div class="panel-title-group">
+                <p class="eyebrow">HISTÓRICO DE PONTOS</p>
+                <h3>Evolução das pontuações</h3>
+                <p class="panel-subtitle" id="trend-subtitle">Curvas suaves com média móvel pontilhada; toque nos chips para ocultar/mostrar</p>
               </div>
-              <span class="panel-icon" aria-hidden="true">◉</span>
-            </div>
-          </div>
-          <div class="chart-wrap donut-wrap"><canvas id="win-share-chart" aria-label="Gráfico de vitórias"></canvas></div>
-          <p class="panel-note" id="share-note"></p>
-        </article>
-
-        <article class="panel chart-panel">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow" id="breakdown-kicker">DISTRIBUIÇÃO</p>
-              <h3 id="breakdown-title">Partidas por modo</h3>
-            </div>
-            <div class="panel-controls">
-              <div class="segmented-toggle hidden" id="wonders-radar-toggle" role="group" aria-label="Modo do gráfico de categorias">
-                <button type="button" class="seg-btn active" data-radar-mode="radar">Radar</button>
-                <button type="button" class="seg-btn" data-radar-mode="bar">Barras</button>
+              <div class="panel-controls">
+                <div class="segmented-toggle" role="group" aria-label="Janela de partidas na evolução">
+                  <button type="button" class="seg-btn active" data-trend-window="20">Últimas 20</button>
+                  <button type="button" class="seg-btn" data-trend-window="all">Todas</button>
+                </div>
               </div>
-              <span class="panel-icon" aria-hidden="true">◈</span>
             </div>
-          </div>
-          <div class="chart-wrap donut-wrap"><canvas id="score-share-chart" aria-label="Partidas por modo ou pontos por categoria"></canvas></div>
-          <p class="panel-note" id="breakdown-note"></p>
-        </article>
-      </section>
+            <div class="chart-scroll">
+              <div class="chart-wrap chart-wrap-wide"><canvas id="trend-chart" role="img" aria-label="Evolução das pontuações"></canvas></div>
+            </div>
+            <div class="chip-legend" id="trend-legend" aria-label="Legenda interativa de jogadores"></div>
+          </article>
 
-      <!-- BLOCO 5: Desempenho por Tamanho da Mesa + Sequências & Pódio -->
-      <section class="charts-grid split-charts reveal">
-        <article class="panel chart-panel">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow">DINÂMICA DA MESA</p>
-              <h3>Desempenho por nº de jogadores</h3>
-            </div>
-            <span class="panel-icon" aria-hidden="true">◫</span>
-          </div>
-          <div class="chart-wrap medium-chart"><canvas id="table-size-chart" aria-label="Partidas e pontuação média por tamanho de mesa"></canvas></div>
-          <p class="panel-note">Compara a frequência e a pontuação média conforme o tamanho da mesa</p>
-        </article>
-
-        <article class="panel insight-panel streaks-panel">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow">CONSISTÊNCIA COMPETITIVA</p>
-              <h3>Sequências e taxa de pódio (Top 2)</h3>
-            </div>
-            <span class="panel-icon" aria-hidden="true">★</span>
-          </div>
-          <div class="streak-highlights" id="streak-highlights"></div>
-          <div class="podium-bars" id="podium-bars"></div>
-          <p class="panel-note">Taxa de vezes em 1º ou 2º lugar e maior sequência de vitórias consecutivas</p>
-        </article>
-      </section>
-
-      <!-- BLOCO 6: Localização das Partidas (Ranking por local + Mapa Interativo estilo Google Maps) -->
-      <section class="charts-grid location-map-grid reveal" id="mapa-section">
-        <article class="panel chart-panel location-rank-panel">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow">ONDE JOGAMOS</p>
-              <h3>Partidas por local</h3>
-            </div>
-            <span class="panel-icon" aria-hidden="true">⌖</span>
-          </div>
-          <div class="chart-wrap location-bar-wrap"><canvas id="location-chart" aria-label="Partidas por local"></canvas></div>
-          <p class="panel-note">Clique em uma barra ou nos atalhos ao lado para aproximar o mapa</p>
-        </article>
-
-        <article class="panel map-panel">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow">GEOGRAFIA DA MESA</p>
-              <h3>Mapa interativo das partidas</h3>
-              <p class="map-subtitle">Use o zoom, arraste ou alterne entre ruas e satélite para ver exatamente onde jogamos.</p>
-            </div>
-            <div class="panel-controls">
-              <div class="segmented-toggle" role="group" aria-label="Estilo do mapa">
-                <button type="button" class="seg-btn active" data-map-layer="streets">Ruas</button>
-                <button type="button" class="seg-btn" data-map-layer="classic">Clássico</button>
-                <button type="button" class="seg-btn" data-map-layer="satellite">Satélite</button>
+          <article class="panel">
+            <div class="panel-heading">
+              <div class="panel-title-group">
+                <p class="eyebrow" id="share-kicker">FATIAS DA VITÓRIA</p>
+                <h3 id="share-title">Vitórias por jogador</h3>
+                <p class="panel-subtitle" id="share-subtitle">Participação proporcional nas vitórias</p>
               </div>
-              <button type="button" class="quiet-button map-reset-btn" id="map-reset-btn" title="Mostrar todos os locais">Centralizar</button>
+              <div class="panel-controls">
+                <div class="segmented-toggle" role="group" aria-label="Modo de exibição das fatias">
+                  <button type="button" class="seg-btn active" data-share-mode="primary" id="share-btn-primary">Total</button>
+                  <button type="button" class="seg-btn" data-share-mode="secondary" id="share-btn-secondary">Eficiência</button>
+                </div>
+              </div>
             </div>
-          </div>
-          <div class="map-quick-bar" id="map-quick-bar" aria-label="Atalhos para locais no mapa"></div>
-          <div id="location-map" class="location-map" aria-label="Mapa interativo das partidas registradas"></div>
-          <div class="map-footer">
-            <span><i class="map-marker-key"></i> Clique no marcador para detalhes ou abrir no Google Maps</span>
-            <span id="map-summary"></span>
-          </div>
-        </article>
+            <div class="chart-wrap chart-wrap-donut"><canvas id="win-share-chart" role="img" aria-label="Distribuição de vitórias"></canvas></div>
+            <div class="chip-legend" id="share-legend"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div class="panel-title-group">
+                <p class="eyebrow">MATRIZ DE DESEMPENHO</p>
+                <h3>Quadrante — Volume × Eficiência</h3>
+                <p class="panel-subtitle">Linhas pontilhadas marcam as medianas; bolha = pontuação média</p>
+              </div>
+            </div>
+            <div class="chart-scroll">
+              <div class="chart-wrap chart-wrap-wide"><canvas id="bubble-chart" role="img" aria-label="Quadrante de volume por eficiência"></canvas></div>
+            </div>
+          </article>
+        </div>
       </section>
 
-      <!-- BLOCO 7: Destaques, Comparativo por Modo/Categoria, Regularidade e Duelos -->
-      <section class="insights-grid reveal">
-        <article class="panel insight-panel highlight-panel">
-          <div class="panel-heading">
-            <div><p class="eyebrow">DESTAQUE DA MESA</p><h3 id="highlight-title">Recorde pessoal</h3></div>
-            <span class="panel-icon" aria-hidden="true">★</span>
-          </div>
-          <div id="highlight-content" class="highlight-content"></div>
-        </article>
+      <!-- TAB 2: DESEMPENHO -->
+      <section class="tab-panel" role="tabpanel" id="panel-performance" aria-labelledby="tab-btn-performance" hidden>
+        <div class="charts-grid">
+          <article class="panel">
+            <div class="panel-heading">
+              <div class="panel-title-group">
+                <p class="eyebrow">AMPLITUDE DE PONTOS</p>
+                <h3>Faixa de pontuação (Mín · Média · Máx)</h3>
+                <p class="panel-subtitle">Linha liga a menor marca ao recorde, com destaque na média</p>
+              </div>
+              <div class="panel-controls">
+                <div class="segmented-toggle" role="group" aria-label="Modo da faixa de pontuação">
+                  <button type="button" class="seg-btn active" data-score-mode="dumbbell">Faixa</button>
+                  <button type="button" class="seg-btn" data-score-mode="avg">Média</button>
+                </div>
+              </div>
+            </div>
+            <div class="chart-wrap chart-wrap-tall"><canvas id="score-chart" role="img" aria-label="Faixa de pontuação por jogador"></canvas></div>
+            <p class="panel-note" id="score-note"></p>
+          </article>
 
-        <article class="panel insight-panel game-insight">
-          <div class="panel-heading">
-            <div><p class="eyebrow" id="game-insight-kicker">LEITURA DE JOGO</p><h3 id="game-insight-title">Pontuação por categoria</h3></div>
-            <span class="panel-icon" aria-hidden="true">❖</span>
-          </div>
-          <div class="category-list" id="category-list"></div>
-        </article>
+          <article class="panel">
+            <div class="panel-heading">
+              <div class="panel-title-group">
+                <p class="eyebrow">ESTABILIDADE</p>
+                <h3>Regularidade (desvio-padrão)</h3>
+                <p class="panel-subtitle" id="consistency-subtitle">Verde indica maior estabilidade entre partidas</p>
+              </div>
+              <span class="panel-badge" id="consistency-min-badge">mín. 5 jogos</span>
+            </div>
+            <div class="progress-stack" id="consistency-list"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div class="panel-title-group">
+                <p class="eyebrow" id="breakdown-kicker">LEITURA DE JOGO</p>
+                <h3 id="breakdown-title">Pontuação por categoria</h3>
+                <p class="panel-subtitle" id="breakdown-subtitle">Distribuição dos pontos por estratégia</p>
+              </div>
+              <div class="panel-controls">
+                <div class="segmented-toggle hidden" id="wonders-radar-toggle" role="group" aria-label="Modo de visualização de categorias">
+                  <button type="button" class="seg-btn active" data-radar-mode="radar">Radar</button>
+                  <button type="button" class="seg-btn" data-radar-mode="bar">Barras</button>
+                </div>
+              </div>
+            </div>
+            <div class="chart-wrap chart-wrap-donut"><canvas id="score-share-chart" role="img" aria-label="Pontuação por categoria ou modo"></canvas></div>
+            <div class="chip-legend" id="breakdown-legend"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div class="panel-title-group">
+                <p class="eyebrow">DESTAQUE DA MESA</p>
+                <h3 id="highlight-title">Recorde pessoal</h3>
+                <p class="panel-subtitle">Maior pontuação registrada no filtro atual</p>
+              </div>
+            </div>
+            <div id="highlight-content" class="highlight-content"></div>
+            <div class="progress-stack" id="category-list" style="margin-top:16px"></div>
+          </article>
+        </div>
       </section>
 
-      <section class="insights-grid extended-insights reveal">
-        <article class="panel insight-panel">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow">CONSISTÊNCIA</p>
-              <h3>Regularidade de pontuação</h3>
+      <!-- TAB 3: MESA -->
+      <section class="tab-panel" role="tabpanel" id="panel-table" aria-labelledby="tab-btn-table" hidden>
+        <div class="charts-grid">
+          <article class="panel">
+            <div class="panel-heading">
+              <div class="panel-title-group">
+                <p class="eyebrow">MODOS DE TABULEIRO</p>
+                <h3 id="mode-chart-title">Partidas por modo</h3>
+                <p class="panel-subtitle" id="mode-chart-subtitle">Proporção e média de pontos por modo de jogo</p>
+              </div>
             </div>
-            <span class="panel-icon" aria-hidden="true">≈</span>
-          </div>
-          <div class="consistency-stack" id="consistency-list"></div>
-          <p class="panel-note" id="consistency-note">Menor desvio-padrão indica resultados mais estáveis (jogadores com ≥ 5 partidas).</p>
-        </article>
+            <div class="chart-wrap chart-wrap-donut"><canvas id="mode-chart" role="img" aria-label="Partidas por modo"></canvas></div>
+            <div class="chip-legend" id="mode-legend"></div>
+          </article>
 
-        <article class="panel insight-panel">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow">CONFRONTOS DIRETOS</p>
-              <h3>Duelo entre jogadores</h3>
+          <article class="panel">
+            <div class="panel-heading">
+              <div class="panel-title-group">
+                <p class="eyebrow">DINÂMICA DA MESA</p>
+                <h3>Desempenho por nº de jogadores</h3>
+                <p class="panel-subtitle">Partidas (barras) e pontuação média (linha) conforme a mesa</p>
+              </div>
             </div>
-            <span class="panel-icon" aria-hidden="true">⚔</span>
-          </div>
-          <div class="duel-stack" id="duel-list"></div>
-          <p class="panel-note">Vezes em que cada um pontuou mais nas partidas em que jogaram juntos (empates no centro).</p>
-        </article>
+            <div class="chart-wrap"><canvas id="table-size-chart" role="img" aria-label="Desempenho por número de jogadores"></canvas></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div class="panel-title-group">
+                <p class="eyebrow">TEMPORADAS</p>
+                <h3 id="timeline-title">Atividade por temporada</h3>
+                <p class="panel-subtitle">Volume de partidas e evolução da pontuação média</p>
+              </div>
+            </div>
+            <div class="chart-wrap"><canvas id="timeline-chart" role="img" aria-label="Atividade por temporada"></canvas></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div class="panel-title-group">
+                <p class="eyebrow">PÓDIO & SEQUÊNCIAS</p>
+                <h3>Sequências e taxa de pódio (1º e 2º)</h3>
+                <p class="panel-subtitle">Barras empilhadas: 1º lugar (sólido) + 2º lugar (suave)</p>
+              </div>
+            </div>
+            <div class="streak-highlights" id="streak-highlights"></div>
+            <div class="progress-stack" id="podium-bars"></div>
+          </article>
+        </div>
       </section>
 
-      <!-- BLOCO 8: Tabela Geral de Todas as Partidas (com busca, ordenação, paginação e modo rolagem) -->
-      <section class="history-section reveal">
+      <!-- TAB 4: CONFRONTOS -->
+      <section class="tab-panel" role="tabpanel" id="panel-duels" aria-labelledby="tab-btn-duels" hidden>
+        <div class="charts-grid">
+          <article class="panel">
+            <div class="panel-heading">
+              <div class="panel-title-group">
+                <p class="eyebrow">RIVALIDADES</p>
+                <h3>Duelo entre jogadores</h3>
+                <p class="panel-subtitle">Vezes em que cada um pontuou mais nos jogos juntos (empates no centro)</p>
+              </div>
+            </div>
+            <div class="duel-stack" id="duel-list"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div class="panel-title-group">
+                <p class="eyebrow">MATRIZ HEAD-TO-HEAD</p>
+                <h3>Saldo de confrontos diretos</h3>
+                <p class="panel-subtitle">Leia na horizontal: vitórias da linha contra cada coluna</p>
+              </div>
+            </div>
+            <div class="h2h-matrix-wrap" id="h2h-matrix-wrap"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 5: LOCAIS -->
+      <section class="tab-panel" role="tabpanel" id="panel-locations" aria-labelledby="tab-btn-locations" hidden>
+        <div class="charts-grid charts-grid-locations" id="mapa-section">
+          <article class="panel">
+            <div class="panel-heading">
+              <div class="panel-title-group">
+                <p class="eyebrow">ONDE JOGAMOS</p>
+                <h3>Partidas por local</h3>
+                <p class="panel-subtitle">Clique em uma barra para aproximar o mapa</p>
+              </div>
+            </div>
+            <div class="chart-wrap chart-wrap-tall"><canvas id="location-chart" role="img" aria-label="Partidas por local"></canvas></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div class="panel-title-group">
+                <p class="eyebrow">GEOGRAFIA DA MESA</p>
+                <h3>Mapa interativo das partidas</h3>
+                <p class="panel-subtitle">Ative o mapa para dar zoom ou arrastar sem travar a rolagem da página</p>
+              </div>
+              <div class="panel-controls">
+                <div class="segmented-toggle" role="group" aria-label="Camada do mapa">
+                  <button type="button" class="seg-btn active" data-map-layer="streets">Ruas</button>
+                  <button type="button" class="seg-btn" data-map-layer="classic">Clássico</button>
+                  <button type="button" class="seg-btn" data-map-layer="satellite">Satélite</button>
+                </div>
+                <button type="button" class="quiet-button" id="map-reset-btn">
+                  <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4"/><path d="M12 18v4"/><path d="M2 12h4"/><path d="M18 12h4"/></svg>
+                  <span>Centralizar</span>
+                </button>
+              </div>
+            </div>
+            <div class="map-quick-bar" id="map-quick-bar" aria-label="Atalhos de locais"></div>
+            <div class="map-stage">
+              <div id="location-map" class="location-map" aria-label="Mapa das partidas registradas"></div>
+              <div class="map-gesture-shield" id="map-gesture-shield">
+                <button type="button" class="map-unlock-btn" id="map-unlock-btn">
+                  <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+                  <span>Toque para interagir com o mapa</span>
+                </button>
+              </div>
+              <button type="button" class="map-lock-btn hidden" id="map-lock-btn">
+                <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span>Bloquear mapa</span>
+              </button>
+            </div>
+            <div class="map-footer">
+              <span>Clique nos pinos para ver detalhes e abrir no Google Maps</span>
+              <span id="map-summary"></span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 6. GENERAL MATCH HISTORY (CARDS ON MOBILE + ZEBRA TABLE ON DESKTOP) -->
+      <section class="history-section" aria-label="Tabela geral de partidas">
         <div class="history-heading">
           <div>
-            <p class="eyebrow section-kicker">ARQUIVO COMPLETO DA MESA</p>
+            <p class="eyebrow">ARQUIVO COMPLETO</p>
             <h2>Tabela geral de partidas</h2>
           </div>
           <span class="history-count" id="history-count"></span>
@@ -508,29 +476,28 @@
         <div class="history-toolbar">
           <label class="history-search-wrap">
             <span class="sr-only">Buscar na tabela</span>
-            <input type="search" id="history-search" placeholder="Buscar por jogador, local, cidade, data ou maravilha…">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="history-search" placeholder="Buscar por jogador, local, data ou maravilha…">
           </label>
           <div class="history-toolbar-right">
-            <label class="toolbar-select">
-              <span>Ordenar</span>
-              <select id="history-sort">
-                <option value="date-desc">Mais recentes</option>
-                <option value="date-asc">Mais antigas</option>
-                <option value="score-desc">Maior pontuação</option>
-              </select>
-            </label>
-            <label class="toolbar-select">
-              <span>Exibição</span>
-              <select id="history-page-size">
-                <option value="10">10 por página</option>
-                <option value="20" selected>20 por página</option>
-                <option value="50">50 por página</option>
-                <option value="all">Todas (rolagem)</option>
-              </select>
-            </label>
+            <select id="history-sort" aria-label="Ordenar partidas">
+              <option value="date-desc">Mais recentes</option>
+              <option value="date-asc">Mais antigas</option>
+              <option value="score-desc">Maior pontuação</option>
+            </select>
+            <select id="history-page-size" aria-label="Quantidade por página">
+              <option value="10">10 / pág</option>
+              <option value="20" selected>20 / pág</option>
+              <option value="50">50 / pág</option>
+              <option value="all">Todas (rolar)</option>
+            </select>
           </div>
         </div>
 
+        <!-- Mobile Stacked Cards (< 768px) -->
+        <div class="mobile-match-cards" id="mobile-match-cards"></div>
+
+        <!-- Desktop Zebra Sticky Table (>= 768px) -->
         <div class="table-wrap" id="history-table-wrap">
           <table>
             <thead id="history-head"></thead>
@@ -541,23 +508,31 @@
         <div class="pagination-bar" id="history-pagination" aria-label="Paginação da tabela de partidas"></div>
       </section>
 
+      <!-- 7. COMPACT FOOTER -->
       <footer>
         <span class="footer-brand">MESA DE JOGOS</span>
-        <span>Azulejos de Évora & Maravilhas da Antiguidade — feito para guardar boas partidas.</span>
+        <span>Azul & 7 Wonders — histórico compartilhado da mesa.</span>
         <button id="reset-button" class="text-button" type="button">Apagar dados deste navegador</button>
       </footer>
     </main>
   </div>
 
-  <dialog id="admin-dialog" class="match-dialog">
+  <!-- ADMIN MODAL (Bottom sheet on mobile, centered on desktop) -->
+  <dialog id="admin-dialog" class="match-dialog" aria-labelledby="admin-dialog-title">
     <form id="admin-form" method="dialog">
+      <div class="dialog-handle" aria-hidden="true"></div>
       <div class="dialog-top">
-        <div><p class="eyebrow">ACESSO RESTRITO</p><h2>Área do administrador</h2></div>
-        <button type="button" class="close-button" id="close-admin" aria-label="Fechar">×</button>
+        <div>
+          <p class="eyebrow">ACESSO RESTRITO</p>
+          <h2 id="admin-dialog-title">Área do administrador</h2>
+        </div>
+        <button type="button" class="close-button" id="close-admin" aria-label="Fechar">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
-      <p class="admin-copy">Entre com o e-mail autorizado para receber um link de acesso.</p>
+      <p class="admin-copy">Informe o e-mail autorizado para receber um link de acesso mágico e registrar novas partidas.</p>
       <label class="admin-email-label">E-mail
-        <input id="admin-email" type="email" autocomplete="email" required placeholder="seu e-mail">
+        <input id="admin-email" type="email" autocomplete="email" inputmode="email" required placeholder="seu@email.com">
       </label>
       <div class="dialog-actions">
         <p id="admin-message" role="status"></p>
@@ -567,25 +542,32 @@
     </form>
   </dialog>
 
-  <dialog id="match-dialog" class="match-dialog">
+  <!-- NEW MATCH MODAL (Bottom sheet on mobile, centered on desktop) -->
+  <dialog id="match-dialog" class="match-dialog" aria-labelledby="match-dialog-title">
     <form id="match-form" method="dialog">
+      <div class="dialog-handle" aria-hidden="true"></div>
       <div class="dialog-top">
-        <div><p class="eyebrow">REGISTRAR NA CRÔNICA</p><h2>Nova partida</h2></div>
-        <button type="button" class="close-button" id="close-form" aria-label="Fechar">×</button>
+        <div>
+          <p class="eyebrow">NOVO REGISTRO</p>
+          <h2 id="match-dialog-title">Nova partida</h2>
+        </div>
+        <button type="button" class="close-button" id="close-form" aria-label="Fechar">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
       <div class="form-grid">
         <label>Jogo<select id="form-game"><option>Azul</option><option>7 Wonders</option></select></label>
         <label>Data<input id="form-date" type="date" required></label>
         <label>Local<input id="form-venue" type="text" placeholder="Ex.: Casa da Sogra"></label>
         <label>Cidade<input id="form-city" type="text" placeholder="Ex.: João Pessoa"></label>
-        <label>Latitude<input id="form-latitude" type="number" step="any" placeholder="Opcional"></label>
-        <label>Longitude<input id="form-longitude" type="number" step="any" placeholder="Opcional"></label>
+        <label>Latitude<input id="form-latitude" type="number" step="any" inputmode="decimal" placeholder="Opcional"></label>
+        <label>Longitude<input id="form-longitude" type="number" step="any" inputmode="decimal" placeholder="Opcional"></label>
         <label id="variant-label">Modo<select id="form-variant"><option>Padrão</option><option>Aleatório</option></select></label>
         <label id="side-label" class="hidden">Lado<select id="form-side"><option>A</option><option>B</option></select></label>
       </div>
       <div class="player-entry-heading">
         <h3>Jogadores e pontuação</h3>
-        <button type="button" class="text-button" id="add-player">＋ Adicionar jogador</button>
+        <button type="button" class="text-button" id="add-player">+ Adicionar jogador</button>
       </div>
       <div id="player-entries" class="player-entries"></div>
       <div class="dialog-actions">
@@ -596,6 +578,6 @@
     </form>
   </dialog>
 
-  <div class="toast" id="toast" role="status"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
