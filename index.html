@@ -28,8 +28,14 @@
     <header class="topbar">
       <a class="brand" href="#inicio" aria-label="Mesa de Jogos, início">
         <span class="brand-mark">
-          <img src="./assets/emblem-azul.jpg" alt="" width="34" height="34" decoding="async" class="brand-emblem brand-emblem-azul">
-          <img src="./assets/emblem-7wonders.jpg" alt="" width="34" height="34" loading="lazy" decoding="async" class="brand-emblem brand-emblem-wonders">
+          <picture>
+            <source srcset="./assets/emblem-azul.webp" type="image/webp">
+            <img src="./assets/emblem-azul.jpg" alt="" width="34" height="34" decoding="async" class="brand-emblem brand-emblem-azul">
+          </picture>
+          <picture>
+            <source srcset="./assets/emblem-7wonders.webp" type="image/webp">
+            <img src="./assets/emblem-7wonders.jpg" alt="" width="34" height="34" loading="lazy" decoding="async" class="brand-emblem brand-emblem-wonders">
+          </picture>
         </span>
         <span class="brand-text">MESA<span class="brand-light"> DE JOGOS</span></span>
       </a>
@@ -47,6 +53,11 @@
       </nav>
 
       <div class="top-actions">
+        <button class="quiet-button" id="theme-mode-toggle" type="button" title="Alternar modo claro/escuro" aria-label="Alternar modo claro/escuro">
+          <svg class="ico mode-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <svg class="ico mode-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <span class="btn-label" id="theme-mode-label">Escuro</span>
+        </button>
         <button class="quiet-button" id="export-button" type="button" title="Exportar dados em JSON" aria-label="Exportar dados">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           <span class="btn-label">Exportar</span>
@@ -81,8 +92,14 @@
         <div class="hero-copy">
           <p class="eyebrow" id="hero-eyebrow">PALÁCIO REAL DE ÉVORA • DESDE 2020</p>
           <div class="hero-title-wrap">
-            <img src="./assets/logo_azul.png" alt="Azul — A Game by Michael Kiesling" class="hero-logo-azul" width="164" height="112" decoding="async">
-            <img src="./assets/logo_7wonders.png" alt="7 Wonders" class="hero-logo-wonders" width="273" height="84" loading="lazy" decoding="async">
+            <picture class="hero-logo-wrap-azul">
+              <source srcset="./assets/logo_azul.webp" type="image/webp">
+              <img src="./assets/logo_azul.png" alt="Azul — A Game by Michael Kiesling" class="hero-logo-azul" width="164" height="112" decoding="async">
+            </picture>
+            <picture class="hero-logo-wrap-wonders">
+              <source srcset="./assets/logo_7wonders.webp" type="image/webp">
+              <img src="./assets/logo_7wonders.png" alt="7 Wonders" class="hero-logo-wonders" width="273" height="84" loading="lazy" decoding="async">
+            </picture>
             <h1 id="hero-title" class="sr-only">Azul</h1>
           </div>
           <p class="hero-subtitle" id="hero-subtitle">Azulejos do Palácio Real de Évora — cada partida deixa sua marca no muro.</p>
@@ -96,10 +113,16 @@
 
         <div class="hero-emblem-showcase" aria-hidden="true">
           <div class="hero-medallion hero-medallion-azul">
-            <img src="./assets/emblem-azul.jpg" alt="" width="112" height="112" loading="lazy" decoding="async">
+            <picture>
+              <source srcset="./assets/emblem-azul.webp" type="image/webp">
+              <img src="./assets/emblem-azul.jpg" alt="" width="112" height="112" loading="lazy" decoding="async">
+            </picture>
           </div>
           <div class="hero-medallion hero-medallion-wonders">
-            <img src="./assets/emblem-7wonders.jpg" alt="" width="112" height="112" loading="lazy" decoding="async">
+            <picture>
+              <source srcset="./assets/emblem-7wonders.webp" type="image/webp">
+              <img src="./assets/emblem-7wonders.jpg" alt="" width="112" height="112" loading="lazy" decoding="async">
+            </picture>
           </div>
         </div>
       </section>

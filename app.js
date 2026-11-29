@@ -10,6 +10,7 @@
     : null;
   const STORE_KEY = 'boardgames-dashboard.local-matches.v2';
   const LEGACY_STORE_KEY = 'boardgames-dashboard.matches.v1';
+  const COLOR_MODE_KEY = 'boardgames-dashboard.color-mode.v1';
 
   // Color-blind-safe harmonized palettes (Okabe-Ito inspired, 8 distinct hues)
   const AZUL_PALETTE = ['#0f4c81', '#e69f00', '#009e73', '#d55e00', '#56b4e9', '#cc79a7', '#3b5b92', '#8c6d46'];
@@ -46,7 +47,12 @@
   const formatDecimal = (value, digits = 1) => Number(value || 0).toFixed(digits).replace('.', ',');
   const finiteCoordinate = (value) => value !== null && value !== '' && Number.isFinite(Number(value)) ? Number(value) : null;
   const isCompactViewport = () => window.innerWidth < 560;
-  const prefersDark = () => window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const savedColorMode = () => {
+    try {
+      const m = localStorage.getItem(COLOR_MODE_KEY);
+      return m === 'light' || m === 'dark' ? m : null;
+    } catch (_) { return null; }
+  };
 
   const state = {
     seedMatches: [],
@@ -54,6 +60,7 @@
     allMatches: [],
     currentMatches: [],
     activeGame: 'Azul',
+    colorMode: savedColorMode(), // null = iconic default per game (Azul light, 7 Wonders dark)
     activeTab: 'overview',
     renderedTabs: new Set(),
     adminUser: null,
@@ -95,10 +102,12 @@
   BG.gameMatches = () => state.allMatches.filter((m) => m.game === state.activeGame);
   BG.uniquePlayers = (matches) => [...new Set(matches.flatMap((m) => m.players.map((p) => p.name).filter(Boolean)))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
+  BG.getEffectiveMode = () => state.colorMode || (state.activeGame === 'Azul' ? 'light' : 'dark');
+
   BG.getThemeConfig = () => {
     const isAzul = state.activeGame === 'Azul';
-    const darkAzul = isAzul && prefersDark();
-    if (!isAzul) {
+    const isDark = BG.getEffectiveMode() === 'dark';
+    if (!isAzul && isDark) {
       return {
         isAzul: false,
         isDark: true,
@@ -132,7 +141,41 @@
         dumbbellMax: '#4cb274'
       };
     }
-    if (darkAzul) {
+    if (!isAzul && !isDark) {
+      return {
+        isAzul: false,
+        isDark: false,
+        palette: ['#9a6417', '#247249', '#2563a6', '#b8322a', '#7c4da0', '#c26d1f', '#1d7a74', '#6b583e'],
+        text: '#2c2114',
+        muted: '#69563c',
+        grid: 'rgba(154, 100, 23, 0.11)',
+        surface: '#fffdf8',
+        track: '#e8decb',
+        tooltipBg: '#23190d',
+        tooltipTitle: '#f7db94',
+        tooltipBody: '#efe4d0',
+        tooltipBorder: '#b8832c',
+        centerNumber: '#8a5710',
+        centerLabel: '#69563c',
+        barPrimary: '#9a6417',
+        barPrimaryEnd: '#c9861f',
+        barSecondary: '#247249',
+        barLocation: '#9a6417',
+        refLine: 'rgba(184, 50, 42, 0.72)',
+        refBg: '#b8322a',
+        refText: '#ffffff',
+        areaTop: 'rgba(154, 100, 23, 0.20)',
+        areaBottom: 'rgba(154, 100, 23, 0.0)',
+        radarPrimary: '#9a6417',
+        radarPrimaryFill: 'rgba(154, 100, 23, 0.22)',
+        radarSecondary: '#247249',
+        radarSecondaryFill: 'rgba(36, 114, 73, 0.14)',
+        dumbbellTrack: 'rgba(154, 100, 23, 0.24)',
+        dumbbellMin: '#7e694d',
+        dumbbellMax: '#247249'
+      };
+    }
+    if (isDark) {
       return {
         isAzul: true,
         isDark: true,
@@ -287,9 +330,25 @@
 
   BG.applyTheme = (triggerFlash = false) => {
     const isAzul = state.activeGame === 'Azul';
+    const mode = BG.getEffectiveMode();
     document.body.dataset.theme = isAzul ? 'azul' : 'seven-wonders';
+    document.body.dataset.mode = mode;
+
     const meta = $('#theme-color-meta');
-    if (meta) meta.setAttribute('content', isAzul ? (prefersDark() ? '#0b1522' : '#0f4c81') : '#120f0b');
+    if (meta) {
+      meta.setAttribute('content', isAzul ? (mode === 'dark' ? '#0b1522' : '#0f4c81') : (mode === 'dark' ? '#120f0b' : '#f8f3e8'));
+    }
+
+    const modeBtn = $('#theme-mode-toggle');
+    const modeLbl = $('#theme-mode-label');
+    const nextAction = mode === 'dark' ? 'Alternar para modo claro' : 'Alternar para modo escuro';
+    if (modeBtn) {
+      modeBtn.setAttribute('aria-label', nextAction);
+      modeBtn.setAttribute('title', nextAction);
+      modeBtn.setAttribute('aria-pressed', String(mode === 'dark'));
+    }
+    if (modeLbl) modeLbl.textContent = mode === 'dark' ? 'Claro' : 'Escuro';
+
     if (triggerFlash) {
       const veil = $('#theme-veil');
       if (veil) {
@@ -725,12 +784,13 @@
     });
     $('#clear-filters-btn')?.addEventListener('click', BG.clearFilters);
 
-    // Re-render charts on OS dark-mode toggle or viewport breakpoint crossing
-    window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => {
-      if (state.activeGame === 'Azul') {
-        BG.applyTheme(false);
-        BG.render();
-      }
+    // Manual Light / Dark mode toggle (persists preference)
+    $('#theme-mode-toggle')?.addEventListener('click', () => {
+      const nextMode = BG.getEffectiveMode() === 'dark' ? 'light' : 'dark';
+      state.colorMode = nextMode;
+      try { localStorage.setItem(COLOR_MODE_KEY, nextMode); } catch (_) {}
+      BG.applyTheme(false);
+      BG.render();
     });
 
     let resizeTimer;

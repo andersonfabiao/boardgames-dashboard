@@ -75,47 +75,45 @@
   --map-bg: #dbeff2;
 }
 
-/* Optional Dark Mode for Azul via system preference (AA Contrast) */
-@media (prefers-color-scheme: dark) {
-  body[data-theme="azul"] {
-    --bg: #0b1522;
-    --bg-elevated: #111f31;
-    --surface: #122134;
-    --surface-soft: #192c43;
-    --surface-hover: #203753;
-    --surface-glass: rgba(11, 21, 34, 0.88);
-    --ink: #e2ecf6;
-    --ink-strong: #f8fbff;
-    --muted: #9eb3c8;
-    --muted-soft: #859db6;
-    --border: rgba(125, 196, 232, 0.14);
-    --border-strong: rgba(125, 196, 232, 0.3);
-    --accent: #4aa3e3;
-    --accent-2: #2dd4bf;
-    --accent-warm: #f2b441;
-    --accent-crimson: #f87171;
-    --accent-emerald: #4ade80;
-    --pill-bg: rgba(74, 163, 227, 0.18);
-    --pill-ink: #93d2fc;
-    --winner-ink: #7cc4fa;
-    --button-bg: linear-gradient(135deg, #1a6cb2, #1989a8);
-    --button-ink: #ffffff;
-    --button-hover: linear-gradient(135deg, #217cc9, #209dbf);
-    --nav-track: rgba(125, 196, 232, 0.1);
-    --nav-pill: #1b314b;
-    --nav-ink: #9db4cb;
-    --nav-active-ink: #f0f8ff;
-    --zebra: rgba(125, 196, 232, 0.04);
-    --track: rgba(125, 196, 232, 0.14);
-    --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
-    --shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
-    --shadow-hover: 0 18px 42px rgba(0, 0, 0, 0.45);
-    --focus-ring: 0 0 0 3px rgba(74, 163, 227, 0.45);
-    --map-bg: #132538;
-  }
+/* Manual Dark Mode for Azul (AA Contrast) */
+body[data-theme="azul"][data-mode="dark"] {
+  --bg: #0b1522;
+  --bg-elevated: #111f31;
+  --surface: #122134;
+  --surface-soft: #192c43;
+  --surface-hover: #203753;
+  --surface-glass: rgba(11, 21, 34, 0.88);
+  --ink: #e2ecf6;
+  --ink-strong: #f8fbff;
+  --muted: #9eb3c8;
+  --muted-soft: #859db6;
+  --border: rgba(125, 196, 232, 0.14);
+  --border-strong: rgba(125, 196, 232, 0.3);
+  --accent: #4aa3e3;
+  --accent-2: #2dd4bf;
+  --accent-warm: #f2b441;
+  --accent-crimson: #f87171;
+  --accent-emerald: #4ade80;
+  --pill-bg: rgba(74, 163, 227, 0.18);
+  --pill-ink: #93d2fc;
+  --winner-ink: #7cc4fa;
+  --button-bg: linear-gradient(135deg, #1a6cb2, #1989a8);
+  --button-ink: #ffffff;
+  --button-hover: linear-gradient(135deg, #217cc9, #209dbf);
+  --nav-track: rgba(125, 196, 232, 0.1);
+  --nav-pill: #1b314b;
+  --nav-ink: #9db4cb;
+  --nav-active-ink: #f0f8ff;
+  --zebra: rgba(125, 196, 232, 0.04);
+  --track: rgba(125, 196, 232, 0.14);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+  --shadow-hover: 0 18px 42px rgba(0, 0, 0, 0.45);
+  --focus-ring: 0 0 0 3px rgba(74, 163, 227, 0.45);
+  --map-bg: #132538;
 }
 
-/* Theme 2: 7 WONDERS — Obsidian, Carved Sandstone & Gilded Bronze */
+/* Theme 2: 7 WONDERS — Dark (Obsidian & Gilded Bronze) */
 body[data-theme="seven-wonders"] {
   --bg: #120f0b;
   --bg-elevated: #1b1610;
@@ -153,6 +151,48 @@ body[data-theme="seven-wonders"] {
   --font-heading: 'Cinzel', Georgia, serif;
   --map-bg: #2a2319;
 }
+
+/* Manual Light Mode for 7 Wonders (Warm Papyrus & Carved Sandstone — AA Contrast) */
+body[data-theme="seven-wonders"][data-mode="light"] {
+  --bg: #f8f3e8;
+  --bg-elevated: #fffdf8;
+  --surface: #fffdf8;
+  --surface-soft: #f2ead9;
+  --surface-hover: #eadfcb;
+  --surface-glass: rgba(255, 253, 248, 0.9);
+  --ink: #2c2114;
+  --ink-strong: #1a1209;
+  --muted: #69563c;
+  --muted-soft: #7e694d;
+  --border: rgba(154, 100, 23, 0.18);
+  --border-strong: rgba(154, 100, 23, 0.36);
+  --accent: #9a6417;
+  --accent-2: #247249;
+  --accent-warm: #c9861f;
+  --accent-crimson: #b8322a;
+  --accent-emerald: #1f6e43;
+  --pill-bg: rgba(154, 100, 23, 0.12);
+  --pill-ink: #7d4e0d;
+  --winner-ink: #8a5710;
+  --button-bg: linear-gradient(135deg, #9a6417, #c2872b);
+  --button-ink: #ffffff;
+  --button-hover: linear-gradient(135deg, #825210, #ab7420);
+  --nav-track: rgba(154, 100, 23, 0.1);
+  --nav-pill: #ffffff;
+  --nav-ink: #6e5a3e;
+  --nav-active-ink: #7d4e0d;
+  --zebra: rgba(154, 100, 23, 0.04);
+  --track: #e8decb;
+  --shadow-sm: 0 2px 8px rgba(44, 33, 20, 0.06);
+  --shadow: 0 8px 26px rgba(44, 33, 20, 0.075), 0 1px 3px rgba(44, 33, 20, 0.04);
+  --shadow-hover: 0 14px 36px rgba(154, 100, 23, 0.14);
+  --focus-ring: 0 0 0 3px rgba(154, 100, 23, 0.32);
+  --map-bg: #ebe3d0;
+}
+
+/* Mode Toggle Icon Visibility */
+body[data-mode="light"] .mode-icon-sun { display: none; }
+body[data-mode="dark"] .mode-icon-moon { display: none; }
 
 /* ==========================================================================
    BASE RESET & ACCESSIBILITY
@@ -438,8 +478,16 @@ body[data-theme="seven-wonders"] .nav-slider {
 }
 
 .top-actions .quiet-button {
-  min-width: 40px;
-  padding: 0 10px;
+  min-width: 38px;
+  padding: 0 9px;
+}
+
+@media (max-width: 430px) {
+  .topbar { padding: var(--sp-2) var(--sp-3); gap: 6px; }
+  .nav-game { padding: 0 6px; gap: 4px; font-size: 0.7rem; }
+  .nav-game .ico { width: 12px; height: 12px; }
+  .top-actions { gap: 4px; }
+  .top-actions .quiet-button { min-width: 36px; padding: 0 7px; }
 }
 
 .top-actions .btn-label {
@@ -532,11 +580,13 @@ body[data-theme="seven-wonders"] .nav-slider {
 
 .hero-bg-azul {
   background-image: url('./assets/hero-azul.jpg');
+  background-image: image-set(url('./assets/hero-azul.webp') type('image/webp'), url('./assets/hero-azul.jpg') type('image/jpeg'));
   opacity: 1;
 }
 
 .hero-bg-wonders {
   background-image: url('./assets/hero-7wonders.jpg');
+  background-image: image-set(url('./assets/hero-7wonders.webp') type('image/webp'), url('./assets/hero-7wonders.jpg') type('image/jpeg'));
   opacity: 0;
 }
 
@@ -587,6 +637,11 @@ body[data-theme="seven-wonders"] .hero .eyebrow {
   align-items: center;
 }
 
+.hero-logo-wrap-azul { display: block; }
+.hero-logo-wrap-wonders { display: none; }
+body[data-theme="seven-wonders"] .hero-logo-wrap-azul { display: none; }
+body[data-theme="seven-wonders"] .hero-logo-wrap-wonders { display: block; }
+
 .hero-logo-azul {
   display: block;
   height: clamp(62px, 11vw, 112px);
@@ -598,7 +653,7 @@ body[data-theme="seven-wonders"] .hero .eyebrow {
 }
 
 .hero-logo-wonders {
-  display: none;
+  display: block;
   height: clamp(46px, 8vw, 84px);
   max-width: min(100%, 300px);
   width: auto;
@@ -606,9 +661,6 @@ body[data-theme="seven-wonders"] .hero .eyebrow {
   margin-left: -4px;
   filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.78));
 }
-
-body[data-theme="seven-wonders"] .hero-logo-azul { display: none; }
-body[data-theme="seven-wonders"] .hero-logo-wonders { display: block; }
 
 .hero-subtitle {
   margin: 0;
@@ -1996,10 +2048,16 @@ body[data-theme="seven-wonders"] .panel-heading h3 {
   white-space: nowrap;
 }
 
-body[data-theme="seven-wonders"] .wonder-pill {
+body[data-theme="seven-wonders"][data-mode="dark"] .wonder-pill {
   background: rgba(224, 175, 82, 0.14);
   border-color: rgba(224, 175, 82, 0.34);
   color: #f3d285;
+}
+
+body[data-theme="seven-wonders"][data-mode="light"] .wonder-pill {
+  background: rgba(154, 100, 23, 0.12);
+  border-color: rgba(154, 100, 23, 0.28);
+  color: #7d4e0d;
 }
 
 .rank-list {
