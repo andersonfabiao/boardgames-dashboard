@@ -1186,14 +1186,47 @@ body[data-theme="seven-wonders"] .stat-glyph {
   transform: rotate(12deg) scale(1.08);
 }
 
+.stat-main {
+  margin-top: 10px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
 .stat-value {
-  margin-top: 12px;
+  margin-top: 0;
   font-family: var(--font-display);
   font-size: 34px;
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.02em;
   color: var(--ink-strong);
+}
+
+.stat-micro {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+}
+
+.kpi-gauge {
+  width: 68px;
+  height: 40px;
+  display: block;
+  color: var(--ink);
+}
+
+.kpi-sparkline {
+  width: 96px;
+  height: 32px;
+  display: block;
+}
+
+.kpi-minibars {
+  width: 82px;
+  height: 28px;
+  display: block;
 }
 
 body[data-theme="azul"] .stat-value {
@@ -1384,12 +1417,16 @@ body[data-theme="seven-wonders"] .panel-icon {
   height: 292px;
 }
 
+.medium-chart {
+  height: 274px;
+}
+
 .location-bar-wrap {
   height: 360px;
 }
 
 .donut-wrap {
-  height: 252px;
+  height: 286px;
 }
 
 .chart-foot {
@@ -1769,6 +1806,204 @@ body[data-theme="azul"] .highlight-number {
   margin-left: auto;
   font-weight: 700;
   color: var(--ink-strong);
+  white-space: nowrap;
+}
+
+.mode-compare-item {
+  grid-column: span 3;
+}
+
+/* ==========================================================================
+   STREAKS, PODIUM, CONSISTENCY METERS & TUG-OF-WAR DUELS
+   ========================================================================== */
+
+.extended-insights {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.streak-highlights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.streak-chip {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.streak-chip-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.streak-chip strong {
+  font-size: 13px;
+  color: var(--ink-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.podium-bars,
+.consistency-stack,
+.duel-stack {
+  margin-top: 16px;
+  display: grid;
+  gap: 11px;
+}
+
+.podium-row,
+.consistency-row,
+.duel-row {
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.podium-row:hover,
+.consistency-row:hover,
+.duel-row:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+.podium-row-head,
+.consistency-row-head,
+.duel-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  margin-bottom: 7px;
+}
+
+.podium-name,
+.consistency-name {
+  font-weight: 600;
+  color: var(--ink-strong);
+}
+
+.podium-name small,
+.consistency-name small {
+  font-weight: 500;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.rank-index {
+  display: inline-block;
+  min-width: 22px;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.podium-meta,
+.consistency-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.podium-meta strong,
+.consistency-value strong {
+  color: var(--ink-strong);
+  font-size: 12.5px;
+}
+
+.streak-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--pill-bg);
+  color: var(--pill-ink);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.meter-track {
+  height: 7px;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.duel-side {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.duel-side strong {
+  font-size: 13px;
+  color: var(--ink);
+  margin: 0 3px;
+}
+
+.duel-side.is-leading {
+  color: var(--ink-strong);
+}
+
+.duel-side.is-leading strong {
+  color: var(--accent);
+}
+
+.duel-center {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted-soft);
+  white-space: nowrap;
+}
+
+.tug-bar {
+  display: flex;
+  height: 9px;
+  width: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--border);
+  gap: 2px;
+}
+
+.tug-a {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  border-radius: 999px 0 0 999px;
+  transition: width 0.55s ease;
+}
+
+.tug-tie {
+  background: var(--muted-soft);
+  opacity: 0.6;
+}
+
+.tug-b {
+  background: linear-gradient(90deg, var(--accent-warm), #d47c45);
+  border-radius: 0 999px 999px 0;
+  transition: width 0.55s ease;
 }
 
 /* ==========================================================================
@@ -2460,9 +2695,12 @@ body[data-theme="seven-wonders"] .toast {
   .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .charts-grid,
   .insights-grid,
+  .extended-insights,
   .score-trend-grid,
   .location-map-grid,
   .score-location-grid { grid-template-columns: 1fr; }
+  .streak-highlights { grid-template-columns: 1fr; }
+  .mode-compare-item { grid-column: span 2; }
   .location-bar-wrap { height: 240px; }
   .category-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

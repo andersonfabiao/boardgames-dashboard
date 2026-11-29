@@ -277,24 +277,25 @@
         </article>
       </section>
 
-      <!-- BLOCO 2: Ranking Pontuação Média + Evolução das Pontuações -->
+      <!-- BLOCO 2: Ranking Pontuação (Faixa Dumbbell / Barras) + Evolução em Área -->
       <section class="charts-grid score-trend-grid reveal">
         <article class="panel chart-panel score-panel">
           <div class="panel-heading">
             <div>
               <p class="eyebrow">RANKING DE PONTOS</p>
-              <h3 id="score-chart-title">Ranking — Pontuação média</h3>
+              <h3 id="score-chart-title">Faixa de pontuação (Mín · Média · Máx)</h3>
             </div>
             <div class="panel-controls">
               <div class="segmented-toggle" role="group" aria-label="Modo de visualização da pontuação">
-                <button type="button" class="seg-btn active" data-score-mode="avg">Média</button>
-                <button type="button" class="seg-btn" data-score-mode="both">Média × Recorde</button>
+                <button type="button" class="seg-btn active" data-score-mode="dumbbell">Faixa</button>
+                <button type="button" class="seg-btn" data-score-mode="avg">Média</button>
+                <button type="button" class="seg-btn" data-score-mode="both">Média × Máx</button>
               </div>
               <span class="panel-icon" aria-hidden="true">✦</span>
             </div>
           </div>
-          <div class="chart-wrap tall-chart"><canvas id="score-chart" aria-label="Ranking de pontuação média por jogador"></canvas></div>
-          <p class="panel-note" id="score-note">Linha tracejada indica a média geral da mesa; passe o cursor para recorde e mínima</p>
+          <div class="chart-wrap tall-chart"><canvas id="score-chart" aria-label="Ranking de pontuação por jogador"></canvas></div>
+          <p class="panel-note" id="score-note">Cada linha liga a menor pontuação ao recorde, destacando a média de cada jogador</p>
         </article>
 
         <article class="panel chart-panel trend-panel">
@@ -312,30 +313,105 @@
             </div>
           </div>
           <div class="chart-wrap tall-chart"><canvas id="trend-chart" aria-label="Evolução da pontuação"></canvas></div>
-          <div class="chart-foot"><span class="legend-dot"></span> Pontuação por partida <span class="foot-note" id="trend-foot-note">Últimas 20 partidas</span></div>
+          <div class="chart-foot"><span class="legend-dot"></span> Curvas suaves com média móvel em área <span class="foot-note" id="trend-foot-note">Últimas 20 partidas</span></div>
         </article>
       </section>
 
-      <!-- BLOCO 3: Rosca / Categorias específicas do jogo -->
+      <!-- BLOCO 3: Quadrante de Desempenho (Bolhas) + Atividade e Evolução por Temporada -->
       <section class="charts-grid split-charts reveal">
         <article class="panel chart-panel">
           <div class="panel-heading">
-            <div><p class="eyebrow" id="share-kicker">FATIAS DA VITÓRIA</p><h3 id="share-title">Vitórias por jogador</h3></div>
-            <span class="panel-icon" aria-hidden="true">◉</span>
+            <div>
+              <p class="eyebrow">MATRIZ DE DESEMPENHO</p>
+              <h3>Quadrante — Volume × Eficiência</h3>
+            </div>
+            <span class="panel-icon" aria-hidden="true">◎</span>
           </div>
-          <div class="chart-wrap donut-wrap"><canvas id="win-share-chart" aria-label="Gráfico de rosca de vitórias"></canvas></div>
+          <div class="chart-wrap tall-chart"><canvas id="bubble-chart" aria-label="Gráfico de bolhas de partidas por aproveitamento e pontuação média"></canvas></div>
+          <p class="panel-note">Eixo horizontal: partidas · Vertical: aproveitamento (%) · Tamanho da bolha: pontuação média</p>
         </article>
 
         <article class="panel chart-panel">
           <div class="panel-heading">
-            <div><p class="eyebrow" id="breakdown-kicker">DISTRIBUIÇÃO</p><h3 id="breakdown-title">Partidas por modo</h3></div>
-            <span class="panel-icon" aria-hidden="true">◈</span>
+            <div>
+              <p class="eyebrow">LINHA DO TEMPO</p>
+              <h3 id="timeline-title">Atividade e média por temporada</h3>
+            </div>
+            <span class="panel-icon" aria-hidden="true">▤</span>
           </div>
-          <div class="chart-wrap donut-wrap"><canvas id="score-share-chart" aria-label="Partidas por modo ou pontos por categoria"></canvas></div>
+          <div class="chart-wrap tall-chart"><canvas id="timeline-chart" aria-label="Partidas e pontuação média por temporada"></canvas></div>
+          <p class="panel-note" id="timeline-note">Barras indicam o volume de partidas; linha acompanha a pontuação média por temporada</p>
         </article>
       </section>
 
-      <!-- BLOCO 4: Localização das Partidas (Ranking por local + Mapa Interativo estilo Google Maps) -->
+      <!-- BLOCO 4: Gráficos específicos do jogo (Polar/Rosca + Radar/Barras) -->
+      <section class="charts-grid split-charts reveal">
+        <article class="panel chart-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow" id="share-kicker">FATIAS DA VITÓRIA</p>
+              <h3 id="share-title">Vitórias por jogador</h3>
+            </div>
+            <div class="panel-controls">
+              <div class="segmented-toggle" id="share-mode-toggle" role="group" aria-label="Modo do gráfico de distribuição">
+                <button type="button" class="seg-btn active" data-share-mode="primary" id="share-btn-primary">Eficiência (%)</button>
+                <button type="button" class="seg-btn" data-share-mode="secondary" id="share-btn-secondary">Total</button>
+              </div>
+              <span class="panel-icon" aria-hidden="true">◉</span>
+            </div>
+          </div>
+          <div class="chart-wrap donut-wrap"><canvas id="win-share-chart" aria-label="Gráfico de vitórias"></canvas></div>
+          <p class="panel-note" id="share-note"></p>
+        </article>
+
+        <article class="panel chart-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow" id="breakdown-kicker">DISTRIBUIÇÃO</p>
+              <h3 id="breakdown-title">Partidas por modo</h3>
+            </div>
+            <div class="panel-controls">
+              <div class="segmented-toggle hidden" id="wonders-radar-toggle" role="group" aria-label="Modo do gráfico de categorias">
+                <button type="button" class="seg-btn active" data-radar-mode="radar">Radar</button>
+                <button type="button" class="seg-btn" data-radar-mode="bar">Barras</button>
+              </div>
+              <span class="panel-icon" aria-hidden="true">◈</span>
+            </div>
+          </div>
+          <div class="chart-wrap donut-wrap"><canvas id="score-share-chart" aria-label="Partidas por modo ou pontos por categoria"></canvas></div>
+          <p class="panel-note" id="breakdown-note"></p>
+        </article>
+      </section>
+
+      <!-- BLOCO 5: Desempenho por Tamanho da Mesa + Sequências & Pódio -->
+      <section class="charts-grid split-charts reveal">
+        <article class="panel chart-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">DINÂMICA DA MESA</p>
+              <h3>Desempenho por nº de jogadores</h3>
+            </div>
+            <span class="panel-icon" aria-hidden="true">◫</span>
+          </div>
+          <div class="chart-wrap medium-chart"><canvas id="table-size-chart" aria-label="Partidas e pontuação média por tamanho de mesa"></canvas></div>
+          <p class="panel-note">Compara a frequência e a pontuação média conforme o tamanho da mesa</p>
+        </article>
+
+        <article class="panel insight-panel streaks-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">CONSISTÊNCIA COMPETITIVA</p>
+              <h3>Sequências e taxa de pódio (Top 2)</h3>
+            </div>
+            <span class="panel-icon" aria-hidden="true">★</span>
+          </div>
+          <div class="streak-highlights" id="streak-highlights"></div>
+          <div class="podium-bars" id="podium-bars"></div>
+          <p class="panel-note">Taxa de vezes em 1º ou 2º lugar e maior sequência de vitórias consecutivas</p>
+        </article>
+      </section>
+
+      <!-- BLOCO 6: Localização das Partidas (Ranking por local + Mapa Interativo estilo Google Maps) -->
       <section class="charts-grid location-map-grid reveal" id="mapa-section">
         <article class="panel chart-panel location-rank-panel">
           <div class="panel-heading">
@@ -374,7 +450,7 @@
         </article>
       </section>
 
-      <!-- BLOCO 5: Destaques e Categorias -->
+      <!-- BLOCO 7: Destaques, Comparativo por Modo/Categoria, Regularidade e Duelos -->
       <section class="insights-grid reveal">
         <article class="panel insight-panel highlight-panel">
           <div class="panel-heading">
@@ -393,7 +469,33 @@
         </article>
       </section>
 
-      <!-- BLOCO 6: Tabela Geral de Todas as Partidas (com busca, ordenação, paginação e modo rolagem) -->
+      <section class="insights-grid extended-insights reveal">
+        <article class="panel insight-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">CONSISTÊNCIA</p>
+              <h3>Regularidade de pontuação</h3>
+            </div>
+            <span class="panel-icon" aria-hidden="true">≈</span>
+          </div>
+          <div class="consistency-stack" id="consistency-list"></div>
+          <p class="panel-note" id="consistency-note">Menor desvio-padrão indica resultados mais estáveis (jogadores com ≥ 5 partidas).</p>
+        </article>
+
+        <article class="panel insight-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">CONFRONTOS DIRETOS</p>
+              <h3>Duelo entre jogadores</h3>
+            </div>
+            <span class="panel-icon" aria-hidden="true">⚔</span>
+          </div>
+          <div class="duel-stack" id="duel-list"></div>
+          <p class="panel-note">Vezes em que cada um pontuou mais nas partidas em que jogaram juntos (empates no centro).</p>
+        </article>
+      </section>
+
+      <!-- BLOCO 8: Tabela Geral de Todas as Partidas (com busca, ordenação, paginação e modo rolagem) -->
       <section class="history-section reveal">
         <div class="history-heading">
           <div>

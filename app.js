@@ -35,8 +35,10 @@ let toastTimer;
 
 // Interactive UI state
 let winrateMinGames = 1;
-let scoreViewMode = 'avg'; // 'avg' | 'both'
-let trendWindow = '20';    // '20' | 'all'
+let scoreViewMode = 'dumbbell'; // 'dumbbell' | 'avg' | 'both'
+let trendWindow = '20';         // '20' | 'all'
+let shareViewMode = 'primary';  // 'primary' | 'secondary'
+let wondersRadarMode = 'radar'; // 'radar' | 'bar'
 let historyPage = 1;
 let historyPageSize = '20';
 let historySearch = '';
@@ -75,19 +77,31 @@ function getThemeConfig() {
     centerLabel: '#586e82',
     displayFont: '"Yeseva One", "Cormorant Garamond", Georgia, serif',
     barPrimary: '#14599d',
+    barPrimaryEnd: '#1f92a8',
     barSecondary: '#e09a24',
+    barSecondaryEnd: '#f0b84c',
     barTertiary: '#1f92a8',
     barLocation: '#1b7a99',
     refLine: 'rgba(188, 52, 40, 0.72)',
     refBg: '#bc3428',
     refText: '#ffffff',
+    areaTop: 'rgba(20, 89, 157, 0.24)',
+    areaBottom: 'rgba(20, 89, 157, 0.01)',
+    radarPrimary: '#14599d',
+    radarPrimaryFill: 'rgba(20, 89, 157, 0.24)',
+    radarSecondary: '#e09a24',
+    radarSecondaryFill: 'rgba(224, 154, 36, 0.18)',
+    dumbbellTrack: 'rgba(20, 89, 157, 0.24)',
+    dumbbellMin: '#6b869e',
+    dumbbellAvg: '#14599d',
+    dumbbellMax: '#e09a24',
     rankColors: ['#e09a24', '#14599d', '#1f92a8', '#4f8dc2']
   } : {
     isAzul: false,
     palette: WONDERS_COLORS,
     text: '#f2e8d5',
     muted: '#b5a180',
-    grid: 'rgba(217, 167, 74, 0.13)',
+    grid: 'rgba(217, 167, 74, 0.14)',
     surface: '#1f1913',
     tooltipBg: '#17110a',
     tooltipTitle: '#f6d98f',
@@ -97,13 +111,47 @@ function getThemeConfig() {
     centerLabel: '#b5a180',
     displayFont: '"Cinzel", Georgia, serif',
     barPrimary: '#8c724d',
+    barPrimaryEnd: '#b8945e',
     barSecondary: '#d9a74a',
+    barSecondaryEnd: '#f1cc76',
     barTertiary: '#3b945e',
     barLocation: '#b8843b',
-    refLine: 'rgba(230, 190, 103, 0.8)',
+    refLine: 'rgba(230, 190, 103, 0.82)',
     refBg: '#c99235',
     refText: '#1a1309',
+    areaTop: 'rgba(230, 190, 103, 0.28)',
+    areaBottom: 'rgba(230, 190, 103, 0.01)',
+    radarPrimary: '#e6be67',
+    radarPrimaryFill: 'rgba(230, 190, 103, 0.28)',
+    radarSecondary: '#58b880',
+    radarSecondaryFill: 'rgba(59, 148, 94, 0.16)',
+    dumbbellTrack: 'rgba(230, 190, 103, 0.28)',
+    dumbbellMin: '#8f7d60',
+    dumbbellAvg: '#e6be67',
+    dumbbellMax: '#58b880',
     rankColors: ['#e6be67', '#3b945e', '#347ab8', '#9e7f52']
+  };
+}
+
+function makeHorizontalGradient(startColor, endColor) {
+  return (context) => {
+    const { ctx, chartArea } = context.chart;
+    if (!chartArea) return startColor;
+    const grad = ctx.createLinearGradient(chartArea.left, 0, chartArea.right, 0);
+    grad.addColorStop(0, startColor);
+    grad.addColorStop(1, endColor);
+    return grad;
+  };
+}
+
+function makeVerticalGradient(topColor, bottomColor) {
+  return (context) => {
+    const { ctx, chartArea } = context.chart;
+    if (!chartArea) return topColor;
+    const grad = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+    grad.addColorStop(0, topColor);
+    grad.addColorStop(1, bottomColor);
+    return grad;
   };
 }
 
@@ -290,6 +338,7 @@ function render() {
 
   renderStats(matches, person);
   renderCharts(matches, person);
+  renderStreaksAndPodium(matches, person);
   renderMap(matches);
   renderInsights(matches, person);
   renderHistory(matches);
@@ -312,6 +361,68 @@ function animateCounter(el, target, decimals = 0, suffix = '') {
   requestAnimationFrame(step);
 }
 
+// ==========================================================================
+// KPI CARDS WITH INLINE SVG MICRO-VISUALS (GAUGE & SPARKLINES)
+// ==========================================================================
+
+function buildRadialGaugeSvg(percent, color) {
+  const clamped = Math.max(0, Math.min(100, percent));
+  const arcLen = 94.25; // pi * r (r=30)
+  const dashOffset = (arcLen * (1 - clamped / 100)).toFixed(2);
+  return `
+    <svg class="kpi-gauge" viewBox="0 0 74 44" aria-hidden="true">
+      <path d="M 7 38 A 30 30 0 0 1 67 38" fill="none" stroke="currentColor" stroke-opacity="0.14" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M 7 38 A 30 30 0 0 1 67 38" fill="none" stroke="${color}" stroke-width="6.5" stroke-linecap="round"
+            stroke-dasharray="${arcLen}" stroke-dashoffset="${dashOffset}"/>
+    </svg>
+  `;
+}
+
+function buildSparklineAreaSvg(values, color, idSuffix) {
+  if (values.length < 2) return '';
+  const w = 104, h = 34, pad = 3;
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = max - min || 1;
+  const coords = values.map((v, i) => [
+    pad + (i / (values.length - 1)) * (w - pad * 2),
+    h - pad - ((v - min) / span) * (h - pad * 2)
+  ]);
+  const linePath = coords.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+  const areaPath = `${linePath} L${coords[coords.length - 1][0].toFixed(1)},${h} L${coords[0][0].toFixed(1)},${h} Z`;
+  const last = coords[coords.length - 1];
+  const gradId = `spark-grad-${idSuffix}`;
+  return `
+    <svg class="kpi-sparkline" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${color}" stop-opacity="0.34"/>
+          <stop offset="100%" stop-color="${color}" stop-opacity="0.0"/>
+        </linearGradient>
+      </defs>
+      <path d="${areaPath}" fill="url(#${gradId})"/>
+      <path d="${linePath}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.8" fill="${color}"/>
+    </svg>
+  `;
+}
+
+function buildMiniBarsSvg(counts, color) {
+  if (!counts.length) return '';
+  const w = 96, h = 30;
+  const max = Math.max(...counts, 1);
+  const gap = 3;
+  const bw = Math.max(4, (w - gap * (counts.length - 1)) / counts.length);
+  const rects = counts.map((c, i) => {
+    const bh = Math.max(4, (c / max) * (h - 2));
+    const x = i * (bw + gap);
+    const y = h - bh;
+    const opacity = (0.45 + 0.55 * (c / max)).toFixed(2);
+    return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="2.5" fill="${color}" fill-opacity="${opacity}"/>`;
+  }).join('');
+  return `<svg class="kpi-minibars" viewBox="0 0 ${w} ${h}" aria-hidden="true">${rects}</svg>`;
+}
+
 function renderStats(matches, person) {
   const rounds = matches.length;
   const rows = matches.flatMap((m) => m.players);
@@ -330,15 +441,79 @@ function renderStats(matches, person) {
   const theme = getThemeConfig();
   const glyphs = theme.isAzul ? KPI_GLYPHS_AZUL : KPI_GLYPHS_WONDERS;
 
+  // Prepare micro-visual series
+  const yearCountsMap = new Map();
+  for (const m of matches) {
+    const y = (m.date || '').slice(0, 4) || '—';
+    yearCountsMap.set(y, (yearCountsMap.get(y) || 0) + 1);
+  }
+  const yearCounts = [...yearCountsMap.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([, c]) => c);
+
+  const recentMeans = matches.slice(-14).map((m) => {
+    const list = person === 'all' ? m.players : m.players.filter((p) => p.name === person);
+    return list.length ? list.reduce((s, p) => s + p.score, 0) / list.length : null;
+  }).filter((v) => v !== null);
+
   const cards = [
-    { label: 'PARTIDAS', value: rounds, decimals: 0, suffix: '', detail: `${visibleRows.length} participações` },
-    { label: 'VITÓRIAS', value: wins, decimals: 0, suffix: '', detail: person === 'all' ? 'somadas entre os jogadores' : `de ${escapeHtml(person)}` },
-    { label: 'APROVEITAMENTO', value: winRate, decimals: 1, suffix: '%', detail: 'vitórias / participações' },
-    { label: 'JOGADORES', value: uniquePlayers(matches).length, decimals: 0, suffix: '', detail: 'na seleção atual' },
-    { label: 'PONTUAÇÃO MÉDIA', value: mean, decimals: 1, suffix: '', detail: 'por jogador / partida' },
-    { label: 'RECORDE', value: best, decimals: 0, suffix: '', detail: person === 'all' ? 'maior pontuação' : 'recorde pessoal' },
-    { label: 'MENOR PONTUAÇÃO', value: worst, decimals: 0, suffix: '', detail: person === 'all' ? 'menor resultado' : 'resultado pessoal' },
-    { label: 'DISTÂNCIA MÉDIA', value: averageGap, decimals: 1, suffix: '', detail: 'pontos entre 1º e 2º' }
+    {
+      label: 'PARTIDAS',
+      value: rounds,
+      decimals: 0,
+      suffix: '',
+      detail: `${visibleRows.length} participações`,
+      visual: buildMiniBarsSvg(yearCounts, theme.palette[0])
+    },
+    {
+      label: 'VITÓRIAS',
+      value: wins,
+      decimals: 0,
+      suffix: '',
+      detail: person === 'all' ? 'somadas entre os jogadores' : `de ${escapeHtml(person)}`
+    },
+    {
+      label: 'APROVEITAMENTO',
+      value: winRate,
+      decimals: 1,
+      suffix: '%',
+      detail: 'vitórias / participações',
+      visual: buildRadialGaugeSvg(winRate, theme.palette[2])
+    },
+    {
+      label: 'JOGADORES',
+      value: uniquePlayers(matches).length,
+      decimals: 0,
+      suffix: '',
+      detail: 'na seleção atual'
+    },
+    {
+      label: 'PONTUAÇÃO MÉDIA',
+      value: mean,
+      decimals: 1,
+      suffix: '',
+      detail: 'por jogador / partida',
+      visual: buildSparklineAreaSvg(recentMeans, theme.barPrimary, 'mean')
+    },
+    {
+      label: 'RECORDE',
+      value: best,
+      decimals: 0,
+      suffix: '',
+      detail: person === 'all' ? 'maior pontuação' : 'recorde pessoal'
+    },
+    {
+      label: 'MENOR PONTUAÇÃO',
+      value: worst,
+      decimals: 0,
+      suffix: '',
+      detail: person === 'all' ? 'menor resultado' : 'resultado pessoal'
+    },
+    {
+      label: 'DISTÂNCIA MÉDIA',
+      value: averageGap,
+      decimals: 1,
+      suffix: '',
+      detail: 'pontos entre 1º e 2º'
+    }
   ];
 
   const grid = $('#stats-grid');
@@ -351,7 +526,10 @@ function renderStats(matches, person) {
           <div class="stat-label">${card.label}</div>
           <span class="stat-glyph" aria-hidden="true">${glyphs[i]}</span>
         </div>
-        <div class="stat-value" data-target="${card.value}" data-decimals="${card.decimals}" data-suffix="${card.suffix}">0</div>
+        <div class="stat-main">
+          <div class="stat-value" data-target="${card.value}" data-decimals="${card.decimals}" data-suffix="${card.suffix}">0</div>
+          ${card.visual ? `<div class="stat-micro">${card.visual}</div>` : ''}
+        </div>
         <div class="stat-detail">${card.detail}</div>
       </article>
     `;
@@ -361,6 +539,10 @@ function renderStats(matches, person) {
     animateCounter(el, Number(el.dataset.target), Number(el.dataset.decimals), el.dataset.suffix || '');
   });
 }
+
+// ==========================================================================
+// CHART.JS CUSTOM PLUGINS
+// ==========================================================================
 
 function drawChart(id, type, data, options, plugins = []) {
   const canvas = $(`#${id}`);
@@ -419,7 +601,6 @@ const centerLabelPlugin = {
   }
 };
 
-// Draws crisp value labels next to horizontal bars (Looker Studio style)
 const barValueLabelPlugin = {
   id: 'barValueLabel',
   afterDatasetsDraw(chart, args, opts) {
@@ -453,7 +634,28 @@ const barValueLabelPlugin = {
   }
 };
 
-// Draws a dashed vertical reference line (e.g., table average) on horizontal bar charts
+const verticalBarValuePlugin = {
+  id: 'verticalBarValue',
+  afterDatasetsDraw(chart, args, opts) {
+    if (!opts?.enabled) return;
+    const { ctx } = chart;
+    const meta = chart.getDatasetMeta(opts.datasetIndex ?? 0);
+    if (!meta || meta.hidden) return;
+    ctx.save();
+    ctx.font = '700 10.5px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillStyle = opts.color || '#0f253a';
+    meta.data.forEach((bar, idx) => {
+      const val = chart.data.datasets[opts.datasetIndex ?? 0].data[idx];
+      if (val === null || val === undefined) return;
+      const text = opts.formatter ? opts.formatter(val, idx) : String(val);
+      ctx.fillText(text, bar.x, bar.y - 5);
+    });
+    ctx.restore();
+  }
+};
+
 const referenceLinePlugin = {
   id: 'referenceLine',
   afterDatasetsDraw(chart, args, opts) {
@@ -486,11 +688,8 @@ const referenceLinePlugin = {
 
       ctx.fillStyle = opts.badgeBg || '#bc3428';
       ctx.beginPath();
-      if (ctx.roundRect) {
-        ctx.roundRect(boxX, boxY, boxW, boxH, 4);
-      } else {
-        ctx.rect(boxX, boxY, boxW, boxH);
-      }
+      if (ctx.roundRect) ctx.roundRect(boxX, boxY, boxW, boxH, 4);
+      else ctx.rect(boxX, boxY, boxW, boxH);
       ctx.fill();
 
       ctx.fillStyle = opts.badgeText || '#ffffff';
@@ -502,13 +701,162 @@ const referenceLinePlugin = {
   }
 };
 
+// Draws Min / Avg / Max lollipop nodes on top of horizontal floating range bars
+const dumbbellDotsPlugin = {
+  id: 'dumbbellDots',
+  afterDatasetsDraw(chart, args, opts) {
+    if (!opts?.enabled || !Array.isArray(opts.items)) return;
+    const { ctx, scales } = chart;
+    const xScale = scales.x;
+    const meta = chart.getDatasetMeta(0);
+    if (!xScale || !meta) return;
+
+    ctx.save();
+    opts.items.forEach((p, idx) => {
+      const bar = meta.data[idx];
+      if (!bar) return;
+      const y = bar.y;
+      const xMin = xScale.getPixelForValue(p.worst);
+      const xAvg = xScale.getPixelForValue(p.average);
+      const xMax = xScale.getPixelForValue(p.best);
+
+      // Min hollow node
+      ctx.beginPath();
+      ctx.arc(xMin, y, 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = opts.surface || '#ffffff';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = opts.minColor || '#6b869e';
+      ctx.stroke();
+
+      // Max bright node
+      ctx.beginPath();
+      ctx.arc(xMax, y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = opts.maxColor || '#e09a24';
+      ctx.fill();
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = opts.surface || '#ffffff';
+      ctx.stroke();
+
+      // Avg prominent ring node
+      ctx.beginPath();
+      ctx.arc(xAvg, y, 6.2, 0, Math.PI * 2);
+      ctx.fillStyle = opts.avgColor || '#14599d';
+      ctx.fill();
+      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = opts.surface || '#ffffff';
+      ctx.stroke();
+
+      // Right label: "69,7 (44–125)"
+      ctx.font = '700 10px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = opts.textColor || '#0f253a';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${formatDecimal(p.average, 1)}`, xMax + 9, y);
+    });
+    ctx.restore();
+  }
+};
+
+// Draws quadrant crosshairs, corner tags, and player labels on bubble chart
+const quadrantBubblePlugin = {
+  id: 'quadrantBubble',
+  beforeDatasetsDraw(chart, args, opts) {
+    if (!opts?.enabled) return;
+    const { ctx, chartArea, scales } = chart;
+    if (!chartArea || !scales.x || !scales.y) return;
+    const cx = scales.x.getPixelForValue(opts.midX);
+    const cy = scales.y.getPixelForValue(opts.midY);
+
+    ctx.save();
+    ctx.strokeStyle = opts.lineColor || 'rgba(128,128,128,0.28)';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([4, 4]);
+    if (cx >= chartArea.left && cx <= chartArea.right) {
+      ctx.beginPath();
+      ctx.moveTo(cx, chartArea.top);
+      ctx.lineTo(cx, chartArea.bottom);
+      ctx.stroke();
+    }
+    if (cy >= chartArea.top && cy <= chartArea.bottom) {
+      ctx.beginPath();
+      ctx.moveTo(chartArea.left, cy);
+      ctx.lineTo(chartArea.right, cy);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    ctx.font = '700 9px "Plus Jakarta Sans", sans-serif';
+    ctx.fillStyle = opts.labelColor || 'rgba(120,120,120,0.65)';
+    ctx.textBaseline = 'top';
+    ctx.textAlign = 'right';
+    ctx.fillText('VETERANOS DOMINANTES', chartArea.right - 6, chartArea.top + 6);
+    ctx.textAlign = 'left';
+    ctx.fillText('ALTA EFICIÊNCIA', chartArea.left + 6, chartArea.top + 6);
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('ESPORÁDICOS', chartArea.left + 6, chartArea.bottom - 6);
+    ctx.textAlign = 'right';
+    ctx.fillText('FREQUENTES', chartArea.right - 6, chartArea.bottom - 6);
+    ctx.restore();
+  },
+  afterDatasetsDraw(chart, args, opts) {
+    if (!opts?.enabled || !Array.isArray(opts.items)) return;
+    const { ctx, chartArea } = chart;
+    const meta = chart.getDatasetMeta(0);
+    if (!meta || !chartArea) return;
+    ctx.save();
+    ctx.font = '700 10px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const placed = [];
+
+    meta.data.forEach((pt, idx) => {
+      const item = opts.items[idx];
+      if (!item) return;
+      const r = pt.options?.radius || 10;
+      const textW = ctx.measureText(item.name).width + 6;
+      const textH = 13;
+      const candidates = [
+        [pt.x, pt.y - r - 9],
+        [pt.x, pt.y + r + 9],
+        [pt.x + r + textW / 2 + 4, pt.y],
+        [pt.x - r - textW / 2 - 4, pt.y],
+        [pt.x, pt.y - r - 22],
+        [pt.x, pt.y + r + 22]
+      ];
+      let chosen = candidates[0];
+      for (const [cx, cy] of candidates) {
+        const clampedX = Math.max(chartArea.left + textW / 2 + 2, Math.min(chartArea.right - textW / 2 - 2, cx));
+        const clampedY = Math.max(chartArea.top + 8, Math.min(chartArea.bottom - 8, cy));
+        const overlaps = placed.some((b) => Math.abs(b.x - clampedX) < (b.w + textW) / 2 && Math.abs(b.y - clampedY) < (b.h + textH) / 2);
+        if (!overlaps) {
+          chosen = [clampedX, clampedY];
+          break;
+        }
+      }
+      const lx = Math.max(chartArea.left + textW / 2 + 2, Math.min(chartArea.right - textW / 2 - 2, chosen[0]));
+      const ly = Math.max(chartArea.top + 8, Math.min(chartArea.bottom - 8, chosen[1]));
+      placed.push({ x: lx, y: ly, w: textW, h: textH });
+
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = opts.surface || '#ffffff';
+      ctx.lineJoin = 'round';
+      ctx.strokeText(item.name, lx, ly);
+      ctx.fillStyle = opts.textColor || '#0f253a';
+      ctx.fillText(item.name, lx, ly);
+    });
+    ctx.restore();
+  }
+};
+
 function playerSummary(matches) {
   const result = new Map();
   for (const match of matches) {
     for (const p of match.players) {
-      const current = result.get(p.name) || { name: p.name, played: 0, wins: 0, scores: [] };
+      const current = result.get(p.name) || { name: p.name, played: 0, wins: 0, podiums: 0, scores: [] };
       current.played++;
       current.wins += p.won ? 1 : 0;
+      if (p.won || (p.rank > 0 && p.rank <= 2)) current.podiums++;
       current.scores.push(p.score);
       result.set(p.name, current);
     }
@@ -518,6 +866,7 @@ function playerSummary(matches) {
     return {
       ...p,
       winRate: p.played ? (p.wins / p.played) * 100 : 0,
+      podiumRate: p.played ? (p.podiums / p.played) * 100 : 0,
       average: p.scores.length ? sum / p.scores.length : 0,
       best: Math.max(...p.scores),
       worst: Math.min(...p.scores)
@@ -553,7 +902,7 @@ function makeDoughnut(id, labels, values, colors, total, label, theme, styles) {
           callbacks: {
             label(ctx) {
               const v = ctx.parsed;
-              const pct = sum ? ((v / sum) * 100).toFixed(1).replace('.', ',') : '0,0';
+              const pct = sum ? formatDecimal((v / sum) * 100, 1) : '0,0';
               return ` ${ctx.label}: ${v} (${pct}%)`;
             }
           }
@@ -571,6 +920,10 @@ function makeDoughnut(id, labels, values, colors, total, label, theme, styles) {
   );
 }
 
+// ==========================================================================
+// MAIN CHARTS RENDERER (BOTH AZUL & 7 WONDERS)
+// ==========================================================================
+
 function renderCharts(matches, person) {
   const theme = getThemeConfig();
   const styles = makeChartStyles(theme);
@@ -579,11 +932,16 @@ function renderCharts(matches, person) {
   const overallAvgScore = allRows.length ? allRows.reduce((s, p) => s + p.score, 0) / allRows.length : 0;
   const overallWinRate = allRows.length ? (allRows.filter((p) => p.won).length / allRows.length) * 100 : 0;
 
+  const setRankHeight = (id, count, base = 292) => {
+    const canvas = $(`#${id}`);
+    if (canvas?.parentElement) canvas.parentElement.style.height = `${Math.max(base, count * 31)}px`;
+  };
+
   // 1. Vitórias e partidas por jogador
   const rankingList = allSummaries
     .slice()
-    .sort((a, b) => b.wins - a.wins || b.played - a.played || b.average - a.average)
-    .slice(0, 12);
+    .sort((a, b) => b.wins - a.wins || b.played - a.played || b.average - a.average);
+  setRankHeight('ranking-chart', rankingList.length);
 
   drawChart(
     'ranking-chart',
@@ -591,15 +949,29 @@ function renderCharts(matches, person) {
     {
       labels: rankingList.map((p) => p.name),
       datasets: [
-        { label: 'Partidas', data: rankingList.map((p) => p.played), backgroundColor: theme.barPrimary, borderRadius: 5, barPercentage: 0.82, categoryPercentage: 0.78 },
-        { label: 'Vitórias', data: rankingList.map((p) => p.wins), backgroundColor: theme.barSecondary, borderRadius: 5, barPercentage: 0.82, categoryPercentage: 0.78 }
+        {
+          label: 'Partidas',
+          data: rankingList.map((p) => p.played),
+          backgroundColor: makeHorizontalGradient(theme.barPrimary, theme.barPrimaryEnd),
+          borderRadius: 6,
+          barPercentage: 0.82,
+          categoryPercentage: 0.78
+        },
+        {
+          label: 'Vitórias',
+          data: rankingList.map((p) => p.wins),
+          backgroundColor: makeHorizontalGradient(theme.barSecondary, theme.barSecondaryEnd),
+          borderRadius: 6,
+          barPercentage: 0.82,
+          categoryPercentage: 0.78
+        }
       ]
     },
     {
       indexAxis: 'y',
       responsive: true,
       maintainAspectRatio: false,
-      layout: { padding: { right: 34, top: 4 } },
+      layout: { padding: { right: 36, top: 4 } },
       animation: { duration: 650 },
       plugins: {
         legend: { ...styles.legend },
@@ -607,22 +979,16 @@ function renderCharts(matches, person) {
           ...styles.tooltip,
           callbacks: {
             afterBody(items) {
-              const idx = items[0]?.dataIndex;
-              const p = rankingList[idx];
+              const p = rankingList[items[0]?.dataIndex];
               if (!p) return '';
               return [
-                `Aproveitamento: ${formatDecimal(p.winRate, 1)}%`,
+                `Aproveitamento: ${formatDecimal(p.winRate, 1)}% · Pódio (Top 2): ${formatDecimal(p.podiumRate, 1)}%`,
                 `Pontuação média: ${formatDecimal(p.average, 1)} pts (Rec: ${p.best})`
               ];
             }
           }
         },
-        barValueLabel: {
-          enabled: true,
-          color: theme.text,
-          offset: 6,
-          formatter: (val) => String(val)
-        }
+        barValueLabel: { enabled: true, color: theme.text, offset: 6, formatter: (val) => String(val) }
       },
       scales: {
         x: { beginAtZero: true, ticks: { precision: 0, ...styles.xTicks }, grid: { color: theme.grid }, border: { display: false } },
@@ -636,9 +1002,8 @@ function renderCharts(matches, person) {
   let winrateList = allSummaries.filter((p) => p.played >= winrateMinGames);
   const fellBackWinrate = winrateList.length === 0 && allSummaries.length > 0;
   if (fellBackWinrate) winrateList = allSummaries.slice();
-  winrateList = winrateList
-    .sort((a, b) => b.winRate - a.winRate || b.wins - a.wins || b.played - a.played)
-    .slice(0, 12);
+  winrateList = winrateList.sort((a, b) => b.winRate - a.winRate || b.wins - a.wins || b.played - a.played);
+  setRankHeight('winrate-chart', winrateList.length);
 
   const winrateNote = $('#winrate-note');
   if (winrateNote) {
@@ -665,7 +1030,7 @@ function renderCharts(matches, person) {
       indexAxis: 'y',
       responsive: true,
       maintainAspectRatio: false,
-      layout: { padding: { right: 94, top: 24 } },
+      layout: { padding: { right: 98, top: 24 } },
       animation: { duration: 650 },
       plugins: {
         legend: { display: false },
@@ -680,7 +1045,7 @@ function renderCharts(matches, person) {
               const p = winrateList[ctx.dataIndex];
               return [
                 ` Vitórias: ${p.wins} de ${p.played} partidas`,
-                ` Média de pontos: ${formatDecimal(p.average, 1)} pts`
+                ` Pódio (Top 2): ${formatDecimal(p.podiumRate, 1)}% · Média: ${formatDecimal(p.average, 1)} pts`
               ];
             }
           }
@@ -717,15 +1082,84 @@ function renderCharts(matches, person) {
     [barValueLabelPlugin, referenceLinePlugin]
   );
 
-  // 3. Ranking — Pontuação média (com alternador para Média × Recorde)
-  const scoreList = allSummaries
-    .slice()
-    .sort((a, b) => b.average - a.average || b.best - a.best)
-    .slice(0, 12);
+  // 3. Ranking — Pontuação (Faixa Dumbbell / Média / Média × Recorde)
+  const scoreList = allSummaries.slice().sort((a, b) => b.average - a.average || b.best - a.best);
+  setRankHeight('score-chart', scoreList.length);
 
   const scoreTitleEl = $('#score-chart-title');
   const scoreNoteEl = $('#score-note');
-  if (scoreViewMode === 'avg') {
+
+  if (scoreViewMode === 'dumbbell') {
+    if (scoreTitleEl) scoreTitleEl.textContent = 'Faixa de pontuação (Mín · Média · Máx)';
+    if (scoreNoteEl) scoreNoteEl.textContent = `Círculo vazio: mínima · Ponto central: média · Ponta destacada: recorde · Tracejado: média geral (${formatDecimal(overallAvgScore, 1)} pts)`;
+
+    const minFloor = scoreList.length ? Math.max(0, Math.floor((Math.min(...scoreList.map((p) => p.worst)) - 6) / 10) * 10) : 0;
+    const maxCeil = scoreList.length ? Math.ceil((Math.max(...scoreList.map((p) => p.best)) + 10) / 10) * 10 : 100;
+
+    drawChart(
+      'score-chart',
+      'bar',
+      {
+        labels: scoreList.map((p, i) => `${i + 1}º ${p.name}`),
+        datasets: [{
+          label: 'Amplitude (Mín – Máx)',
+          data: scoreList.map((p) => [p.worst, p.best]),
+          backgroundColor: theme.dumbbellTrack,
+          borderRadius: 99,
+          borderSkipped: false,
+          barThickness: 6
+        }]
+      },
+      {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: { padding: { right: 54, top: 24 } },
+        animation: { duration: 650 },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            ...styles.tooltip,
+            callbacks: {
+              label(ctx) {
+                const p = scoreList[ctx.dataIndex];
+                return ` Média: ${formatDecimal(p.average, 1)} pts`;
+              },
+              afterLabel(ctx) {
+                const p = scoreList[ctx.dataIndex];
+                return [
+                  ` Mínima: ${p.worst} pts · Recorde: ${p.best} pts`,
+                  ` Amplitude: ${p.best - p.worst} pts · ${p.played} partidas`
+                ];
+              }
+            }
+          },
+          dumbbellDots: {
+            enabled: true,
+            items: scoreList,
+            surface: theme.surface,
+            minColor: theme.dumbbellMin,
+            avgColor: theme.dumbbellAvg,
+            maxColor: theme.dumbbellMax,
+            textColor: theme.text
+          },
+          referenceLine: {
+            enabled: allRows.length > 0,
+            value: overallAvgScore,
+            label: `Média ${formatDecimal(overallAvgScore, 1)}`,
+            lineColor: theme.refLine,
+            badgeBg: theme.refBg,
+            badgeText: theme.refText
+          }
+        },
+        scales: {
+          x: { min: minFloor, suggestedMax: maxCeil, ticks: { ...styles.xTicks }, grid: { color: theme.grid }, border: { display: false } },
+          y: { ticks: { ...styles.yTicks }, grid: { display: false }, border: { display: false } }
+        }
+      },
+      [dumbbellDotsPlugin, referenceLinePlugin]
+    );
+  } else if (scoreViewMode === 'avg') {
     if (scoreTitleEl) scoreTitleEl.textContent = 'Ranking — Pontuação média';
     if (scoreNoteEl) scoreNoteEl.textContent = `Média de pontos por jogador · Linha tracejada: média geral (${formatDecimal(overallAvgScore, 1)} pts)`;
 
@@ -839,7 +1273,7 @@ function renderCharts(matches, person) {
     );
   }
 
-  // 4. Evolução das pontuações
+  // 4. Evolução das pontuações (Area Spline com gradiente + média móvel da mesa)
   const ordered = trendWindow === 'all' ? matches.slice() : matches.slice(-20);
   const footNote = $('#trend-foot-note');
   if (footNote) {
@@ -850,21 +1284,50 @@ function renderCharts(matches, person) {
   const activeRankedPlayers = allSummaries.slice().sort((a, b) => b.played - a.played).map((p) => p.name);
   const people = person === 'all' ? activeRankedPlayers.slice(0, 6) : [person];
   const labels = ordered.map((m) => m.date ? new Date(`${m.date}T12:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }) : '—');
+
+  const singlePlayerMode = people.length === 1;
   const trendSets = people
-    .map((name, i) => ({
-      label: name,
-      data: ordered.map((m) => m.players.find((p) => p.name === name)?.score ?? null),
-      borderColor: theme.palette[i % theme.palette.length],
-      backgroundColor: theme.palette[i % theme.palette.length] + '22',
-      pointRadius: ordered.length > 30 ? 2 : 3.2,
-      pointHoverRadius: 6,
-      pointBackgroundColor: theme.surface,
-      pointBorderWidth: 2,
-      borderWidth: 2.2,
-      tension: 0.32,
-      spanGaps: true
-    }))
+    .map((name, i) => {
+      const series = ordered.map((m) => m.players.find((p) => p.name === name)?.score ?? null);
+      const peak = Math.max(...series.filter((v) => v !== null), -Infinity);
+      const color = theme.palette[i % theme.palette.length];
+      return {
+        label: name,
+        data: series,
+        borderColor: color,
+        backgroundColor: singlePlayerMode ? makeVerticalGradient(theme.areaTop, theme.areaBottom) : `${color}22`,
+        fill: singlePlayerMode ? 'origin' : false,
+        pointRadius: series.map((v) => (v !== null && v === peak && ordered.length <= 35) ? 5.5 : (ordered.length > 30 ? 1.8 : 2.8)),
+        pointHoverRadius: 6,
+        pointBackgroundColor: series.map((v) => (v !== null && v === peak && ordered.length <= 35) ? color : theme.surface),
+        pointBorderWidth: 2,
+        borderWidth: singlePlayerMode ? 2.8 : 2.1,
+        tension: 0.36,
+        spanGaps: true
+      };
+    })
     .filter((dataset) => dataset.data.some((value) => value !== null));
+
+  if (ordered.length > 0) {
+    const averageTrend = ordered.map((match, index) => {
+      const windowMatches = ordered.slice(Math.max(0, index - 4), index + 1);
+      const scores = windowMatches.flatMap((item) => item.players.map((p) => p.score));
+      return scores.length ? Number((scores.reduce((sum, score) => sum + score, 0) / scores.length).toFixed(1)) : null;
+    });
+    trendSets.push({
+      label: 'Média móvel da mesa (5 partidas)',
+      data: averageTrend,
+      borderColor: theme.text,
+      backgroundColor: singlePlayerMode ? 'transparent' : makeVerticalGradient(theme.areaTop, theme.areaBottom),
+      fill: singlePlayerMode ? false : 'origin',
+      borderWidth: 2.6,
+      borderDash: [6, 4],
+      pointRadius: 0,
+      pointHoverRadius: 4.5,
+      tension: 0.34,
+      spanGaps: true
+    });
+  }
 
   drawChart('trend-chart', 'line', { labels, datasets: trendSets }, {
     responsive: true,
@@ -891,111 +1354,458 @@ function renderCharts(matches, person) {
     }
   });
 
-  // 5 & 6. Rosca de vitórias + Distribuição por modo / categorias
+  // 5. Quadrante de Desempenho — Gráfico de Bolhas (Volume × Eficiência × Média)
+  const bubbleItems = allSummaries.slice().sort((a, b) => b.played - a.played);
+  const avgPlayed = bubbleItems.length ? bubbleItems.reduce((s, p) => s + p.played, 0) / bubbleItems.length : 0;
+  const minAvg = bubbleItems.length ? Math.min(...bubbleItems.map((p) => p.average)) : 0;
+  const maxAvg = bubbleItems.length ? Math.max(...bubbleItems.map((p) => p.average)) : 1;
+  const avgSpan = maxAvg - minAvg || 1;
+  const maxPlayedX = bubbleItems.length ? Math.max(...bubbleItems.map((p) => p.played)) : 10;
+  const maxRateY = bubbleItems.length ? Math.max(45, ...bubbleItems.map((p) => p.winRate)) : 50;
+
+  drawChart(
+    'bubble-chart',
+    'bubble',
+    {
+      datasets: [{
+        label: 'Jogadores',
+        data: bubbleItems.map((p) => ({
+          x: p.played,
+          y: Number(p.winRate.toFixed(1)),
+          r: Math.round(9 + ((p.average - minAvg) / avgSpan) * 13)
+        })),
+        backgroundColor: bubbleItems.map((_, i) => `${theme.palette[i % theme.palette.length]}cc`),
+        borderColor: theme.surface,
+        borderWidth: 2,
+        hoverBorderWidth: 3
+      }]
+    },
+    {
+      responsive: true,
+      maintainAspectRatio: false,
+      layout: { padding: { top: 18, right: 20, left: 6 } },
+      animation: { duration: 700 },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          ...styles.tooltip,
+          callbacks: {
+            title(items) {
+              return bubbleItems[items[0]?.dataIndex]?.name || '';
+            },
+            label(ctx) {
+              const p = bubbleItems[ctx.dataIndex];
+              if (!p) return '';
+              return [
+                ` Partidas: ${p.played} · Vitórias: ${p.wins}`,
+                ` Aproveitamento: ${formatDecimal(p.winRate, 1)}%`,
+                ` Pontuação média: ${formatDecimal(p.average, 1)} pts (Rec: ${p.best})`
+              ];
+            }
+          }
+        },
+        quadrantBubble: {
+          enabled: bubbleItems.length > 0,
+          midX: avgPlayed,
+          midY: overallWinRate,
+          items: bubbleItems,
+          surface: theme.surface,
+          lineColor: theme.grid.replace('0.10', '0.35').replace('0.14', '0.38'),
+          labelColor: theme.muted,
+          textColor: theme.text
+        }
+      },
+      scales: {
+        x: {
+          beginAtZero: true,
+          suggestedMax: Math.ceil((maxPlayedX + 6) / 5) * 5,
+          title: { display: true, text: 'Partidas jogadas', color: theme.muted, font: { family: 'Plus Jakarta Sans', size: 10.5, weight: '600' } },
+          ticks: { precision: 0, ...styles.xTicks },
+          grid: { color: theme.grid },
+          border: { display: false }
+        },
+        y: {
+          beginAtZero: true,
+          suggestedMax: Math.min(100, Math.ceil((maxRateY + 10) / 10) * 10),
+          title: { display: true, text: 'Aproveitamento (%)', color: theme.muted, font: { family: 'Plus Jakarta Sans', size: 10.5, weight: '600' } },
+          ticks: { ...styles.xTicks, callback: (v) => `${v}%` },
+          grid: { color: theme.grid },
+          border: { display: false }
+        }
+      }
+    },
+    [quadrantBubblePlugin]
+  );
+
+  // 6. Atividade e Evolução por Temporada (Anual ou Mensal se só houver 1 ano)
+  const yearsPresent = new Set(matches.map((m) => (m.date || '').slice(0, 4)).filter(Boolean));
+  const useMonthly = yearsPresent.size <= 1;
+  const buckets = new Map();
+  for (const m of matches) {
+    if (!m.date) continue;
+    const key = useMonthly ? m.date.slice(0, 7) : m.date.slice(0, 4);
+    const b = buckets.get(key) || { key, count: 0, scoreSum: 0, scoreCount: 0, wins: 0 };
+    b.count++;
+    const list = person === 'all' ? m.players : m.players.filter((p) => p.name === person);
+    for (const p of list) {
+      b.scoreSum += p.score;
+      b.scoreCount++;
+      if (p.won) b.wins++;
+    }
+    buckets.set(key, b);
+  }
+  const timelineRows = [...buckets.values()].sort((a, b) => a.key.localeCompare(b.key));
+  const timelineLabels = timelineRows.map((r) => useMonthly
+    ? new Date(`${r.key}-15T12:00:00`).toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' })
+    : r.key
+  );
+  const timelineTitleEl = $('#timeline-title');
+  if (timelineTitleEl) {
+    timelineTitleEl.textContent = useMonthly ? 'Atividade e média por mês' : 'Atividade e média por temporada';
+  }
+
+  drawChart(
+    'timeline-chart',
+    'bar',
+    {
+      labels: timelineLabels,
+      datasets: [
+        {
+          type: 'bar',
+          label: 'Partidas',
+          data: timelineRows.map((r) => r.count),
+          backgroundColor: makeVerticalGradient(theme.barPrimary, theme.barPrimaryEnd),
+          borderRadius: 7,
+          maxBarThickness: 42,
+          yAxisID: 'y'
+        },
+        {
+          type: 'line',
+          label: 'Pontuação média',
+          data: timelineRows.map((r) => r.scoreCount ? Number((r.scoreSum / r.scoreCount).toFixed(1)) : null),
+          borderColor: theme.barSecondary,
+          backgroundColor: theme.barSecondary,
+          pointRadius: 4.5,
+          pointHoverRadius: 7,
+          pointBackgroundColor: theme.surface,
+          pointBorderWidth: 2.5,
+          borderWidth: 2.6,
+          tension: 0.34,
+          yAxisID: 'y1'
+        }
+      ]
+    },
+    {
+      responsive: true,
+      maintainAspectRatio: false,
+      layout: { padding: { top: 18 } },
+      animation: { duration: 650 },
+      plugins: {
+        legend: { ...styles.legend },
+        tooltip: {
+          ...styles.tooltip,
+          callbacks: {
+            afterBody(items) {
+              const r = timelineRows[items[0]?.dataIndex];
+              if (!r || person === 'all') return '';
+              return `Vitórias de ${person}: ${r.wins} (${r.count ? formatDecimal((r.wins / r.count) * 100, 1) : '0,0'}%)`;
+            }
+          }
+        },
+        verticalBarValue: { enabled: true, datasetIndex: 0, color: theme.text }
+      },
+      scales: {
+        x: { ticks: { ...styles.yTicks }, grid: { display: false }, border: { display: false } },
+        y: { beginAtZero: true, grace: '24%', position: 'left', ticks: { precision: 0, ...styles.xTicks }, grid: { color: theme.grid }, border: { display: false } },
+        y1: { beginAtZero: true, grace: '14%', position: 'right', ticks: { ...styles.xTicks }, grid: { drawOnChartArea: false }, border: { display: false } }
+      }
+    },
+    [verticalBarValuePlugin]
+  );
+
+  // 7 & 8. Gráficos específicos do jogo (Polar/Rosca + Radar/Barras)
   const winsByName = new Map();
-  const winsByWonder = new Map();
+  const wonderStats = new Map();
   const matchesByMode = new Map();
   const categoryTotals = new Map(CATEGORY_META.map(([key]) => [key, 0]));
   const categoryCounts = new Map(CATEGORY_META.map(([key]) => [key, 0]));
+  const winnerCatTotals = new Map(CATEGORY_META.map(([key]) => [key, 0]));
+  const winnerCatCounts = new Map(CATEGORY_META.map(([key]) => [key, 0]));
+  const personCatTotals = new Map(CATEGORY_META.map(([key]) => [key, 0]));
+  const personCatCounts = new Map(CATEGORY_META.map(([key]) => [key, 0]));
 
   for (const match of matches) {
     matchesByMode.set(match.variant || 'Não informado', (matchesByMode.get(match.variant || 'Não informado') || 0) + 1);
     for (const p of match.players) {
+      if (p.wonder) {
+        const ws = wonderStats.get(p.wonder) || { name: p.wonder, played: 0, wins: 0, scoreSum: 0 };
+        ws.played++;
+        if (p.won) ws.wins++;
+        ws.scoreSum += p.score;
+        wonderStats.set(p.wonder, ws);
+      }
       for (const [key] of CATEGORY_META) {
         if (p.categories[key] !== undefined && p.categories[key] !== null) {
-          categoryTotals.set(key, categoryTotals.get(key) + number(p.categories[key]));
+          const val = number(p.categories[key]);
+          categoryTotals.set(key, categoryTotals.get(key) + val);
           categoryCounts.set(key, categoryCounts.get(key) + 1);
+          if (p.won) {
+            winnerCatTotals.set(key, winnerCatTotals.get(key) + val);
+            winnerCatCounts.set(key, winnerCatCounts.get(key) + 1);
+          }
+          if (person !== 'all' && p.name === person) {
+            personCatTotals.set(key, personCatTotals.get(key) + val);
+            personCatCounts.set(key, personCatCounts.get(key) + 1);
+          }
         }
       }
     }
     for (const winner of match.players.filter((p) => p.won)) {
       winsByName.set(winner.name, (winsByName.get(winner.name) || 0) + 1);
-      const wonder = winner.wonder || 'Não informada';
-      winsByWonder.set(wonder, (winsByWonder.get(wonder) || 0) + 1);
     }
   }
 
   const winsTotal = [...winsByName.values()].reduce((a, b) => a + b, 0);
+  const wondersRadarToggle = $('#wonders-radar-toggle');
+  const shareBtnPrimary = $('#share-btn-primary');
+  const shareBtnSecondary = $('#share-btn-secondary');
+  const shareNoteEl = $('#share-note');
+  const breakdownNoteEl = $('#breakdown-note');
+
   if (activeGame === '7 Wonders') {
-    $('#share-kicker').textContent = 'MARAVILHAS CAMPEÃS';
-    $('#share-title').textContent = 'Vitórias por maravilha';
-    $('#breakdown-kicker').textContent = 'DNA DA CIVILIZAÇÃO';
-    $('#breakdown-title').textContent = 'Pontos por categoria';
+    wondersRadarToggle?.classList.remove('hidden');
+    if (shareBtnPrimary) shareBtnPrimary.textContent = 'Eficiência (%)';
+    if (shareBtnSecondary) shareBtnSecondary.textContent = 'Vitórias';
 
-    const wonderEntries = [...winsByWonder].sort((a, b) => b[1] - a[1]);
-    makeDoughnut(
-      'win-share-chart',
-      wonderEntries.map(([name]) => name),
-      wonderEntries.map(([, count]) => count),
-      wonderEntries.map((_, i) => theme.palette[i % theme.palette.length]),
-      winsTotal,
-      'vitórias',
-      theme,
-      styles
-    );
+    const wonderList = [...wonderStats.values()]
+      .map((w) => ({ ...w, winRate: w.played ? (w.wins / w.played) * 100 : 0, avg: w.played ? w.scoreSum / w.played : 0 }))
+      .sort((a, b) => b.winRate - a.winRate || b.wins - a.wins);
 
-    const categoryRows = CATEGORY_META.map(([key, label, color]) => ({
-      label,
-      color,
-      value: categoryTotals.get(key),
-      avg: categoryCounts.get(key) ? categoryTotals.get(key) / categoryCounts.get(key) : 0
-    })).sort((a, b) => b.value - a.value);
+    if (shareViewMode === 'primary') {
+      $('#share-kicker').textContent = 'MARAVILHAS CAMPEÃS';
+      $('#share-title').textContent = 'Eficiência das maravilhas (%)';
+      if (shareNoteEl) shareNoteEl.textContent = 'Área polar proporcional à taxa de vitória real de cada maravilha (vitórias / vezes jogadas)';
 
-    drawChart(
-      'score-share-chart',
-      'bar',
-      {
-        labels: categoryRows.map((c) => c.label),
-        datasets: [{ label: 'Pontos', data: categoryRows.map((c) => c.value), backgroundColor: categoryRows.map((c) => c.color), borderRadius: 5, barThickness: 16 }]
-      },
-      {
-        indexAxis: 'y',
-        responsive: true,
-        maintainAspectRatio: false,
-        layout: { padding: { right: 56 } },
-        animation: { duration: 650 },
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            ...styles.tooltip,
-            callbacks: {
-              label(ctx) {
-                const c = categoryRows[ctx.dataIndex];
-                return ` Total: ${c.value} pts (média ${formatDecimal(c.avg, 1)} / jogador)`;
-              }
+      drawChart(
+        'win-share-chart',
+        'polarArea',
+        {
+          labels: wonderList.map((w) => w.name),
+          datasets: [{
+            label: 'Taxa de vitória (%)',
+            data: wonderList.map((w) => Number(w.winRate.toFixed(1))),
+            backgroundColor: wonderList.map((_, i) => `${theme.palette[i % theme.palette.length]}cc`),
+            borderColor: theme.surface,
+            borderWidth: 2
+          }]
+        },
+        {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 700 },
+          scales: {
+            r: {
+              beginAtZero: true,
+              grid: { color: theme.grid },
+              angleLines: { color: theme.grid },
+              ticks: { display: false }
             }
           },
-          barValueLabel: {
-            enabled: true,
-            color: theme.text,
-            offset: 6,
-            formatter: (val) => `${val} pts`
+          plugins: {
+            legend: { ...styles.legend },
+            tooltip: {
+              ...styles.tooltip,
+              callbacks: {
+                label(ctx) {
+                  const w = wonderList[ctx.dataIndex];
+                  return [
+                    ` Taxa de vitória: ${formatDecimal(w.winRate, 1)}% (${w.wins}/${w.played})`,
+                    ` Pontuação média: ${formatDecimal(w.avg, 1)} pts`
+                  ];
+                }
+              }
+            }
+          }
+        }
+      );
+    } else {
+      $('#share-kicker').textContent = 'MARAVILHAS CAMPEÃS';
+      $('#share-title').textContent = 'Total de vitórias por maravilha';
+      if (shareNoteEl) shareNoteEl.textContent = 'Distribuição do número absoluto de vitórias por maravilha';
+      const byWins = wonderList.slice().sort((a, b) => b.wins - a.wins);
+      makeDoughnut(
+        'win-share-chart',
+        byWins.map((w) => w.name),
+        byWins.map((w) => w.wins),
+        byWins.map((_, i) => theme.palette[i % theme.palette.length]),
+        winsTotal,
+        'vitórias',
+        theme,
+        styles
+      );
+    }
+
+    // 7 Wonders DNA da Civilização: Radar (default) vs Barras
+    $('#breakdown-kicker').textContent = 'DNA DA CIVILIZAÇÃO';
+    if (wondersRadarMode === 'radar') {
+      $('#breakdown-title').textContent = person === 'all' ? 'Perfil estratégico — Vencedores × Mesa' : `Perfil estratégico — ${person} × Mesa`;
+      if (breakdownNoteEl) {
+        breakdownNoteEl.textContent = person === 'all'
+          ? 'Média de pontos por categoria: compara como os vencedores pontuam frente à média geral'
+          : `Média de pontos por categoria de ${person} comparada à média geral da mesa`;
+      }
+
+      const radarLabels = CATEGORY_META.map(([, label]) => label);
+      const tableAvgData = CATEGORY_META.map(([key]) => categoryCounts.get(key) ? Number((categoryTotals.get(key) / categoryCounts.get(key)).toFixed(1)) : 0);
+      const focusData = person === 'all'
+        ? CATEGORY_META.map(([key]) => winnerCatCounts.get(key) ? Number((winnerCatTotals.get(key) / winnerCatCounts.get(key)).toFixed(1)) : 0)
+        : CATEGORY_META.map(([key]) => personCatCounts.get(key) ? Number((personCatTotals.get(key) / personCatCounts.get(key)).toFixed(1)) : 0);
+
+      drawChart(
+        'score-share-chart',
+        'radar',
+        {
+          labels: radarLabels,
+          datasets: [
+            {
+              label: person === 'all' ? 'Média dos vencedores' : `Média de ${person}`,
+              data: focusData,
+              borderColor: theme.radarPrimary,
+              backgroundColor: theme.radarPrimaryFill,
+              borderWidth: 2.4,
+              pointRadius: 3.5,
+              pointBackgroundColor: theme.radarPrimary
+            },
+            {
+              label: 'Média geral da mesa',
+              data: tableAvgData,
+              borderColor: theme.radarSecondary,
+              backgroundColor: theme.radarSecondaryFill,
+              borderWidth: 1.8,
+              borderDash: [4, 4],
+              pointRadius: 2.5,
+              pointBackgroundColor: theme.radarSecondary
+            }
+          ]
+        },
+        {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 700 },
+          scales: {
+            r: {
+              beginAtZero: true,
+              grid: { color: theme.grid },
+              angleLines: { color: theme.grid },
+              pointLabels: { color: theme.text, font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' } },
+              ticks: { display: false }
+            }
+          },
+          plugins: {
+            legend: { ...styles.legend },
+            tooltip: {
+              ...styles.tooltip,
+              callbacks: {
+                label(ctx) {
+                  return ` ${ctx.dataset.label}: ${formatDecimal(ctx.parsed.r, 1)} pts/jogo`;
+                }
+              }
+            }
+          }
+        }
+      );
+    } else {
+      $('#breakdown-title').textContent = 'Pontos totais por categoria';
+      if (breakdownNoteEl) breakdownNoteEl.textContent = 'Soma acumulada de pontos em cada categoria no filtro atual';
+      const categoryRows = CATEGORY_META.map(([key, label, color]) => ({
+        label,
+        color,
+        value: categoryTotals.get(key),
+        avg: categoryCounts.get(key) ? categoryTotals.get(key) / categoryCounts.get(key) : 0
+      })).sort((a, b) => b.value - a.value);
+
+      drawChart(
+        'score-share-chart',
+        'bar',
+        {
+          labels: categoryRows.map((c) => c.label),
+          datasets: [{ label: 'Pontos', data: categoryRows.map((c) => c.value), backgroundColor: categoryRows.map((c) => c.color), borderRadius: 5, barThickness: 16 }]
+        },
+        {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { right: 56 } },
+          animation: { duration: 650 },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              ...styles.tooltip,
+              callbacks: {
+                label(ctx) {
+                  const c = categoryRows[ctx.dataIndex];
+                  return ` Total: ${c.value} pts (média ${formatDecimal(c.avg, 1)} / jogador)`;
+                }
+              }
+            },
+            barValueLabel: { enabled: true, color: theme.text, offset: 6, formatter: (val) => `${val} pts` }
+          },
+          scales: {
+            x: { ticks: { ...styles.xTicks }, grid: { color: theme.grid }, border: { display: false } },
+            y: { ticks: { ...styles.yTicks }, grid: { display: false }, border: { display: false } }
           }
         },
-        scales: {
-          x: { ticks: { ...styles.xTicks }, grid: { color: theme.grid }, border: { display: false } },
-          y: { ticks: { ...styles.yTicks }, grid: { display: false }, border: { display: false } }
-        }
-      },
-      [barValueLabelPlugin]
-    );
+        [barValueLabelPlugin]
+      );
+    }
   } else {
+    wondersRadarToggle?.classList.add('hidden');
+    if (shareBtnPrimary) shareBtnPrimary.textContent = 'Rosca';
+    if (shareBtnSecondary) shareBtnSecondary.textContent = 'Polar';
+
     $('#share-kicker').textContent = 'FATIAS DA VITÓRIA';
     $('#share-title').textContent = 'Vitórias por jogador';
     $('#breakdown-kicker').textContent = 'DISTRIBUIÇÃO DE PARTIDAS';
-    $('#breakdown-title').textContent = 'Partidas por modo';
+    $('#breakdown-title').textContent = 'Partidas por modo (Padrão × Aleatório)';
+    if (breakdownNoteEl) breakdownNoteEl.textContent = 'Proporção de partidas jogadas no tabuleiro Padrão vs. Aleatório';
 
     const winEntries = [...winsByName].sort((a, b) => b[1] - a[1]);
-    makeDoughnut(
-      'win-share-chart',
-      winEntries.map(([name]) => name),
-      winEntries.map(([, count]) => count),
-      winEntries.map((_, i) => theme.palette[i % theme.palette.length]),
-      winsTotal,
-      'vitórias',
-      theme,
-      styles
-    );
+    if (shareViewMode === 'primary') {
+      if (shareNoteEl) shareNoteEl.textContent = 'Participação de cada jogador no total de vitórias';
+      makeDoughnut(
+        'win-share-chart',
+        winEntries.map(([name]) => name),
+        winEntries.map(([, count]) => count),
+        winEntries.map((_, i) => theme.palette[i % theme.palette.length]),
+        winsTotal,
+        'vitórias',
+        theme,
+        styles
+      );
+    } else {
+      if (shareNoteEl) shareNoteEl.textContent = 'Visão polar proporcional ao volume de vitórias por jogador';
+      drawChart(
+        'win-share-chart',
+        'polarArea',
+        {
+          labels: winEntries.map(([name]) => name),
+          datasets: [{
+            label: 'Vitórias',
+            data: winEntries.map(([, count]) => count),
+            backgroundColor: winEntries.map((_, i) => `${theme.palette[i % theme.palette.length]}cc`),
+            borderColor: theme.surface,
+            borderWidth: 2
+          }]
+        },
+        {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 700 },
+          scales: { r: { beginAtZero: true, grid: { color: theme.grid }, angleLines: { color: theme.grid }, ticks: { display: false } } },
+          plugins: { legend: { ...styles.legend }, tooltip: { ...styles.tooltip } }
+        }
+      );
+    }
 
     const modes = [...matchesByMode].sort((a, b) => b[1] - a[1]);
     makeDoughnut(
@@ -1010,19 +1820,110 @@ function renderCharts(matches, person) {
     );
   }
 
-  // 7. Partidas por local (clicável para dar zoom no mapa!)
+  // 9. Desempenho por tamanho da mesa (nº de jogadores)
+  const sizeMap = new Map();
+  for (const m of matches) {
+    const n = m.players.length;
+    if (!n) continue;
+    const row = sizeMap.get(n) || { size: n, count: 0, scoreSum: 0, scoreCount: 0, winScoreSum: 0 };
+    row.count++;
+    const scores = m.players.map((p) => p.score);
+    row.winScoreSum += Math.max(...scores);
+    for (const s of scores) {
+      row.scoreSum += s;
+      row.scoreCount++;
+    }
+    sizeMap.set(n, row);
+  }
+  const sizeRows = [...sizeMap.values()].sort((a, b) => a.size - b.size);
+
+  drawChart(
+    'table-size-chart',
+    'bar',
+    {
+      labels: sizeRows.map((r) => `${r.size} jogadores`),
+      datasets: [
+        {
+          type: 'bar',
+          label: 'Partidas',
+          data: sizeRows.map((r) => r.count),
+          backgroundColor: makeVerticalGradient(theme.barTertiary, theme.barPrimary),
+          borderRadius: 7,
+          maxBarThickness: 48,
+          yAxisID: 'y'
+        },
+        {
+          type: 'line',
+          label: 'Pontuação média',
+          data: sizeRows.map((r) => r.scoreCount ? Number((r.scoreSum / r.scoreCount).toFixed(1)) : null),
+          borderColor: theme.barSecondary,
+          backgroundColor: theme.barSecondary,
+          pointRadius: 4.5,
+          pointHoverRadius: 7,
+          pointBackgroundColor: theme.surface,
+          pointBorderWidth: 2.5,
+          borderWidth: 2.5,
+          tension: 0.3,
+          yAxisID: 'y1'
+        }
+      ]
+    },
+    {
+      responsive: true,
+      maintainAspectRatio: false,
+      layout: { padding: { top: 18 } },
+      animation: { duration: 650 },
+      plugins: {
+        legend: { ...styles.legend },
+        tooltip: {
+          ...styles.tooltip,
+          callbacks: {
+            afterBody(items) {
+              const r = sizeRows[items[0]?.dataIndex];
+              if (!r) return '';
+              return `Média do vencedor: ${formatDecimal(r.winScoreSum / r.count, 1)} pts`;
+            }
+          }
+        },
+        verticalBarValue: { enabled: true, datasetIndex: 0, color: theme.text }
+      },
+      scales: {
+        x: { ticks: { ...styles.yTicks }, grid: { display: false }, border: { display: false } },
+        y: { beginAtZero: true, grace: '24%', position: 'left', ticks: { precision: 0, ...styles.xTicks }, grid: { color: theme.grid }, border: { display: false } },
+        y1: { beginAtZero: true, grace: '14%', position: 'right', ticks: { ...styles.xTicks }, grid: { drawOnChartArea: false }, border: { display: false } }
+      }
+    },
+    [verticalBarValuePlugin]
+  );
+
+  // 10. Partidas por local (altura dinâmica + tooltip enriquecido + clique no mapa)
   const places = new Map();
   for (const match of matches) {
     const name = match.venue || match.city || 'Local não informado';
-    places.set(name, (places.get(name) || 0) + 1);
+    const row = places.get(name) || { count: 0, wins: new Map(), scoreTotal: 0, scoreCount: 0 };
+    row.count++;
+    for (const player of match.players) {
+      row.scoreTotal += player.score;
+      row.scoreCount++;
+      if (player.won) row.wins.set(player.name, (row.wins.get(player.name) || 0) + 1);
+    }
+    places.set(name, row);
   }
-  const placeRows = [...places].sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const placeRows = [...places].sort((a, b) => b[1].count - a[1].count);
+  setRankHeight('location-chart', placeRows.length, 360);
+
   drawChart(
     'location-chart',
     'bar',
     {
       labels: placeRows.map(([name]) => name),
-      datasets: [{ label: 'Partidas', data: placeRows.map(([, count]) => count), backgroundColor: theme.barLocation, borderRadius: 6, maxBarThickness: 22 }]
+      datasets: [{
+        label: 'Partidas',
+        data: placeRows.map(([, row]) => row.count),
+        backgroundColor: makeHorizontalGradient(theme.barLocation, theme.barPrimaryEnd),
+        borderRadius: 6,
+        maxBarThickness: 22
+      }]
     },
     {
       indexAxis: 'y',
@@ -1044,18 +1945,19 @@ function renderCharts(matches, person) {
           ...styles.tooltip,
           callbacks: {
             label(ctx) {
-              const count = ctx.parsed.x;
+              const [, row] = placeRows[ctx.dataIndex];
+              const count = row.count;
               const pct = matches.length ? formatDecimal((count / matches.length) * 100, 1) : '0,0';
-              return ` ${count} ${count === 1 ? 'partida' : 'partidas'} (${pct}%)`;
+              const favorite = [...row.wins].sort((a, b) => b[1] - a[1])[0];
+              return [
+                ` ${count} ${count === 1 ? 'partida' : 'partidas'} (${pct}%)`,
+                ` Média: ${formatDecimal(row.scoreCount ? row.scoreTotal / row.scoreCount : 0, 1)} pts por jogador`,
+                favorite ? ` Mais vitórias: ${favorite[0]} (${favorite[1]})` : ''
+              ].filter(Boolean);
             }
           }
         },
-        barValueLabel: {
-          enabled: true,
-          color: theme.text,
-          offset: 7,
-          formatter: (val) => `${val}`
-        }
+        barValueLabel: { enabled: true, color: theme.text, offset: 7, formatter: (val) => `${val}` }
       },
       scales: {
         x: { beginAtZero: true, ticks: { precision: 0, ...styles.xTicks }, grid: { color: theme.grid }, border: { display: false } },
@@ -1064,6 +1966,106 @@ function renderCharts(matches, person) {
     },
     [barValueLabelPlugin]
   );
+}
+
+// ==========================================================================
+// STREAKS & PODIUM (TOP 2) PANEL
+// ==========================================================================
+
+function renderStreaksAndPodium(matches, person) {
+  const highlightsEl = $('#streak-highlights');
+  const barsEl = $('#podium-bars');
+  if (!highlightsEl || !barsEl) return;
+
+  if (!matches.length) {
+    highlightsEl.innerHTML = '<span class="highlight-description">Sem partidas neste filtro.</span>';
+    barsEl.innerHTML = '';
+    return;
+  }
+
+  // Chronological order for accurate streak calculation
+  const chrono = matches.slice().sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+  const streakMap = new Map();
+
+  for (const m of chrono) {
+    for (const p of m.players) {
+      const s = streakMap.get(p.name) || { name: p.name, played: 0, wins: 0, podiums: 0, curWin: 0, bestWin: 0, curPodium: 0, bestPodium: 0 };
+      s.played++;
+      if (p.won) {
+        s.wins++;
+        s.curWin++;
+        if (s.curWin > s.bestWin) s.bestWin = s.curWin;
+      } else {
+        s.curWin = 0;
+      }
+      if (p.won || (p.rank > 0 && p.rank <= 2)) {
+        s.podiums++;
+        s.curPodium++;
+        if (s.curPodium > s.bestPodium) s.bestPodium = s.curPodium;
+      } else {
+        s.curPodium = 0;
+      }
+      streakMap.set(p.name, s);
+    }
+  }
+
+  const allStats = [...streakMap.values()].map((s) => ({
+    ...s,
+    podiumRate: s.played ? (s.podiums / s.played) * 100 : 0
+  }));
+
+  const scoped = person === 'all' ? allStats : allStats.filter((s) => s.name === person);
+  const topStreak = scoped.slice().sort((a, b) => b.bestWin - a.bestWin || b.wins - a.wins)[0];
+
+  // Active table winning streak (who won the latest match(es))
+  const latestMatch = chrono[chrono.length - 1];
+  const latestWinners = latestMatch.players.filter((p) => p.won).map((p) => p.name);
+  const activeWinnerName = latestWinners[0] || '';
+  const activeStreakPlayer = streakMap.get(activeWinnerName);
+
+  const podiumCandidates = scoped.filter((s) => s.played >= 5);
+  const topPodium = (podiumCandidates.length ? podiumCandidates : scoped)
+    .slice()
+    .sort((a, b) => b.podiumRate - a.podiumRate || b.podiums - a.podiums)[0];
+
+  highlightsEl.innerHTML = `
+    <div class="streak-chip">
+      <span class="streak-chip-label">Maior sequência</span>
+      <strong>${topStreak ? `${escapeHtml(topStreak.name)} · ${topStreak.bestWin}×` : '—'}</strong>
+    </div>
+    <div class="streak-chip">
+      <span class="streak-chip-label">Sequência atual</span>
+      <strong>${activeStreakPlayer ? `${escapeHtml(activeStreakPlayer.name)} · ${activeStreakPlayer.curWin}×` : '—'}</strong>
+    </div>
+    <div class="streak-chip">
+      <span class="streak-chip-label">Líder de pódio</span>
+      <strong>${topPodium ? `${escapeHtml(topPodium.name)} · ${formatDecimal(topPodium.podiumRate, 0)}%` : '—'}</strong>
+    </div>
+  `;
+
+  const theme = getThemeConfig();
+  const displayList = (scoped.filter((s) => s.played >= 3).length ? scoped.filter((s) => s.played >= 3) : scoped)
+    .slice()
+    .sort((a, b) => b.podiumRate - a.podiumRate || b.podiums - a.podiums)
+    .slice(0, 6);
+
+  barsEl.innerHTML = displayList.map((s, i) => {
+    const color = theme.palette[i % theme.palette.length];
+    return `
+      <div class="podium-row">
+        <div class="podium-row-head">
+          <span class="podium-name">${escapeHtml(s.name)} <small>(${s.podiums}/${s.played} jogos)</small></span>
+          <span class="podium-meta">
+            ${s.bestWin > 1 ? `<span class="streak-pill" title="Maior sequência de vitórias">🔥 ${s.bestWin}×</span>` : ''}
+            <strong>${formatDecimal(s.podiumRate, 1)}%</strong>
+          </span>
+        </div>
+        <div class="meter-track">
+          <div class="meter-fill" style="width:${Math.min(100, s.podiumRate).toFixed(1)}%; background:${color}"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
 // ==========================================================================
@@ -1285,7 +2287,7 @@ function renderMap(matches) {
 }
 
 // ==========================================================================
-// INSIGHTS & FULL PAGINATED / SCROLLABLE HISTORY TABLE
+// INSIGHTS, REGULARIDADE & DUELOS (CABO DE GUERRA)
 // ==========================================================================
 
 function renderInsights(matches, person) {
@@ -1309,6 +2311,108 @@ function renderInsights(matches, person) {
     `
     : '<span class="highlight-description">Sem partidas neste filtro.</span>';
 
+  // Regularidade de pontuação (com mínimo >= 5 jogos, fallback >= 2, média + barra de estabilidade)
+  const playerScores = new Map();
+  for (const match of matches) {
+    for (const player of match.players) {
+      if (person !== 'all' && player.name !== person) continue;
+      if (!playerScores.has(player.name)) playerScores.set(player.name, []);
+      playerScores.get(player.name).push(player.score);
+    }
+  }
+  const allConsistency = [...playerScores].map(([name, values]) => {
+    const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+    const deviation = Math.sqrt(values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / values.length);
+    return { name, count: values.length, mean, deviation };
+  });
+
+  let consistency = allConsistency.filter((row) => row.count >= 5);
+  let usedMin = 5;
+  if (!consistency.length) {
+    consistency = allConsistency.filter((row) => row.count >= 2);
+    usedMin = 2;
+  }
+  consistency = consistency.sort((a, b) => a.deviation - b.deviation || b.mean - a.mean).slice(0, 6);
+
+  const consistencyNoteEl = $('#consistency-note');
+  if (consistencyNoteEl) {
+    consistencyNoteEl.textContent = `Menor desvio-padrão indica resultados mais estáveis (mínimo de ${usedMin} partidas).`;
+  }
+  const maxDev = consistency.length ? Math.max(...consistency.map((r) => r.deviation), 1) : 1;
+
+  $('#consistency-list').innerHTML = consistency.length
+    ? consistency.map((row, i) => {
+        const color = theme.palette[i % theme.palette.length];
+        const stabilityPct = Math.max(18, Math.round((1 - row.deviation / (maxDev * 1.25)) * 100));
+        return `
+          <div class="consistency-row">
+            <div class="consistency-row-head">
+              <span class="consistency-name">
+                <span class="rank-index">${i + 1}º</span>
+                ${escapeHtml(row.name)} <small>(${row.count} jogos)</small>
+              </span>
+              <span class="consistency-value">Média ${formatDecimal(row.mean, 1)} · <strong>±${formatDecimal(row.deviation, 1)} pts</strong></span>
+            </div>
+            <div class="meter-track">
+              <div class="meter-fill" style="width:${stabilityPct}%; background:${color}"></div>
+            </div>
+          </div>
+        `;
+      }).join('')
+    : '<span class="highlight-description">São necessárias pelo menos duas partidas por jogador.</span>';
+
+  // Duelo entre jogadores — Barras proporcionais de "Cabo de Guerra" (incluindo empates)
+  const duels = new Map();
+  for (const match of matches) {
+    const participants = match.players;
+    for (let i = 0; i < participants.length; i++) {
+      for (let j = i + 1; j < participants.length; j++) {
+        const a = participants[i];
+        const b = participants[j];
+        if (person !== 'all' && a.name !== person && b.name !== person) continue;
+        const pair = person !== 'all'
+          ? (a.name === person ? [a.name, b.name] : [b.name, a.name])
+          : [a.name, b.name].sort((x, y) => x.localeCompare(y, 'pt-BR'));
+        const key = `${pair[0]}|||${pair[1]}`;
+        const duel = duels.get(key) || { a: pair[0], b: pair[1], games: 0, winsA: 0, winsB: 0, ties: 0 };
+        duel.games++;
+        if (a.score > b.score) duel[a.name === duel.a ? 'winsA' : 'winsB']++;
+        else if (b.score > a.score) duel[b.name === duel.a ? 'winsA' : 'winsB']++;
+        else duel.ties++;
+        duels.set(key, duel);
+      }
+    }
+  }
+  const topDuels = [...duels.values()]
+    .filter((duel) => duel.games >= 2)
+    .sort((a, b) => b.games - a.games || Math.abs(b.winsA - b.winsB) - Math.abs(a.winsA - a.winsB))
+    .slice(0, 6);
+
+  $('#duel-list').innerHTML = topDuels.length
+    ? topDuels.map((duel) => {
+        const pctA = (duel.winsA / duel.games) * 100;
+        const pctT = (duel.ties / duel.games) * 100;
+        const pctB = (duel.winsB / duel.games) * 100;
+        const aLeads = duel.winsA > duel.winsB;
+        const bLeads = duel.winsB > duel.winsA;
+        return `
+          <div class="duel-row">
+            <div class="duel-row-head">
+              <span class="duel-side ${aLeads ? 'is-leading' : ''}">${escapeHtml(duel.a)} <strong>${duel.winsA}</strong></span>
+              <span class="duel-center">${duel.ties ? `${duel.ties}E · ` : ''}${duel.games} jogos</span>
+              <span class="duel-side duel-side-right ${bLeads ? 'is-leading' : ''}"><strong>${duel.winsB}</strong> ${escapeHtml(duel.b)}</span>
+            </div>
+            <div class="tug-bar" role="img" aria-label="${escapeHtml(duel.a)} ${duel.winsA} contra ${duel.winsB} de ${escapeHtml(duel.b)}${duel.ties ? `, ${duel.ties} empates` : ''}">
+              <span class="tug-a" style="width:${pctA.toFixed(1)}%"></span>
+              ${duel.ties ? `<span class="tug-tie" style="width:${pctT.toFixed(1)}%"></span>` : ''}
+              <span class="tug-b" style="width:${pctB.toFixed(1)}%"></span>
+            </div>
+          </div>
+        `;
+      }).join('')
+    : '<span class="highlight-description">Ainda não há confrontos repetidos neste filtro.</span>';
+
+  // Painel específico do jogo (7 Wonders: Média por categoria | Azul: Comparativo Padrão × Aleatório real)
   if (activeGame === '7 Wonders') {
     $('#game-insight-kicker').textContent = 'DNA DA CIVILIZAÇÃO';
     $('#game-insight-title').textContent = 'Média por categoria';
@@ -1327,27 +2431,47 @@ function renderInsights(matches, person) {
       </div>
     `).join('');
   } else {
-    $('#game-insight-kicker').textContent = 'TENDÊNCIA DO TABULEIRO';
-    $('#game-insight-title').textContent = 'Vitórias por modo';
+    $('#game-insight-kicker').textContent = 'COMPARATIVO DE TABULEIRO';
+    $('#game-insight-title').textContent = person === 'all' ? 'Desempenho por modo (Padrão × Aleatório)' : `Desempenho de ${person} por modo`;
     const modes = {};
     for (const m of matches) {
       const mode = m.variant || 'Padrão';
-      modes[mode] ??= { played: 0, wins: 0 };
+      modes[mode] ??= { played: 0, wins: 0, scoreSum: 0, scoreCount: 0, gapSum: 0, gapCount: 0 };
       modes[mode].played++;
-      if (m.players.some((p) => p.won && (person === 'all' || p.name === person))) modes[mode].wins++;
+      const list = person === 'all' ? m.players : m.players.filter((p) => p.name === person);
+      for (const p of list) {
+        modes[mode].scoreSum += p.score;
+        modes[mode].scoreCount++;
+        if (p.won) modes[mode].wins++;
+      }
+      const sortedScores = m.players.map((p) => p.score).sort((a, b) => b - a);
+      if (sortedScores.length > 1) {
+        modes[mode].gapSum += sortedScores[0] - sortedScores[1];
+        modes[mode].gapCount++;
+      }
     }
     const entries = Object.entries(modes).sort((a, b) => b[1].played - a[1].played);
     $('#category-list').innerHTML = entries.length
-      ? entries.map(([label, v], i) => `
-          <div class="category-item">
-            <span class="category-swatch" style="background:${theme.palette[i % theme.palette.length]}"></span>
-            <span>${escapeHtml(label)}</span>
-            <span class="category-value">${v.played} · ${v.played ? (v.wins / v.played * 100).toFixed(0) : 0}%</span>
-          </div>
-        `).join('')
+      ? entries.map(([label, v], i) => {
+          const avg = v.scoreCount ? formatDecimal(v.scoreSum / v.scoreCount, 1) : '—';
+          const metric = person === 'all'
+            ? `${v.played} jogos · Méd ${avg} · Δ ${v.gapCount ? formatDecimal(v.gapSum / v.gapCount, 1) : '—'}`
+            : `${v.played} jogos · ${formatDecimal((v.wins / v.played) * 100, 0)}% vit · Méd ${avg}`;
+          return `
+            <div class="category-item mode-compare-item">
+              <span class="category-swatch" style="background:${theme.palette[i % theme.palette.length]}"></span>
+              <span>${escapeHtml(label)}</span>
+              <span class="category-value">${metric}</span>
+            </div>
+          `;
+        }).join('')
       : '<span class="highlight-description">Sem partidas neste filtro.</span>';
   }
 }
+
+// ==========================================================================
+// FULL PAGINATED / SCROLLABLE HISTORY TABLE
+// ==========================================================================
 
 function getMatchTopScore(match) {
   return match.players.length ? Math.max(...match.players.map((p) => p.score)) : 0;
@@ -1371,7 +2495,6 @@ function renderHistory(matches) {
   const paginationEl = $('#history-pagination');
   const wonders = activeGame === '7 Wonders';
 
-  // Apply search filter
   const query = historySearch.trim().toLowerCase();
   let list = matches.slice();
   if (query) {
@@ -1390,7 +2513,6 @@ function renderHistory(matches) {
     });
   }
 
-  // Apply sort
   list.sort((a, b) => {
     if (historySort === 'date-asc') return a.date.localeCompare(b.date) || a.id.localeCompare(b.id);
     if (historySort === 'score-desc') return getMatchTopScore(b) - getMatchTopScore(a) || b.date.localeCompare(a.date);
@@ -1452,12 +2574,10 @@ function renderHistory(matches) {
       }).join('')
     : `<tr><td colspan="7" class="empty-row">Nenhuma partida encontrada para os filtros escolhidos.</td></tr>`;
 
-  // Bind click-to-map links in table
   body.querySelectorAll('[data-focus-venue]').forEach((btn) => {
     btn.addEventListener('click', () => focusMapLocation(btn.dataset.focusVenue, true));
   });
 
-  // Render pagination controls
   if (!paginationEl) return;
   if (!total) {
     paginationEl.innerHTML = '';
@@ -1581,6 +2701,8 @@ document.querySelectorAll('.nav-game').forEach((button) => button.addEventListen
   if (activeGame === button.dataset.game) return;
   activeGame = button.dataset.game;
   historyPage = 1;
+  shareViewMode = 'primary';
+  document.querySelectorAll('[data-share-mode]').forEach((b) => b.classList.toggle('active', b.dataset.shareMode === 'primary'));
   document.querySelectorAll('.nav-game').forEach((b) => b.classList.toggle('active', b === button));
   applyTheme(true);
   buildPlayerFilter();
@@ -1613,6 +2735,24 @@ document.querySelectorAll('[data-trend-window]').forEach((btn) => {
   btn.addEventListener('click', () => {
     trendWindow = btn.dataset.trendWindow;
     document.querySelectorAll('[data-trend-window]').forEach((b) => b.classList.toggle('active', b === btn));
+    const { matches, person } = filteredMatches();
+    renderCharts(matches, person);
+  });
+});
+
+document.querySelectorAll('[data-share-mode]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    shareViewMode = btn.dataset.shareMode;
+    document.querySelectorAll('[data-share-mode]').forEach((b) => b.classList.toggle('active', b === btn));
+    const { matches, person } = filteredMatches();
+    renderCharts(matches, person);
+  });
+});
+
+document.querySelectorAll('[data-radar-mode]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    wondersRadarMode = btn.dataset.radarMode;
+    document.querySelectorAll('[data-radar-mode]').forEach((b) => b.classList.toggle('active', b === btn));
     const { matches, person } = filteredMatches();
     renderCharts(matches, person);
   });
