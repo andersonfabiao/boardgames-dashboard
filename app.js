@@ -102,7 +102,7 @@
   BG.gameMatches = () => state.allMatches.filter((m) => m.game === state.activeGame);
   BG.uniquePlayers = (matches) => [...new Set(matches.flatMap((m) => m.players.map((p) => p.name).filter(Boolean)))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
-  BG.getEffectiveMode = () => state.colorMode || (state.activeGame === 'Azul' ? 'light' : 'dark');
+  BG.getEffectiveMode = () => state.colorMode || 'dark';
 
   BG.getThemeConfig = () => {
     const isAzul = state.activeGame === 'Azul';
@@ -497,8 +497,12 @@
     const visibleRows = person === 'all' ? rows : rows.filter((p) => p.name === person);
     const mean = visibleRows.length ? visibleRows.reduce((s, p) => s + p.score, 0) / visibleRows.length : 0;
 
-    // Leader of wins
+    // Leader of wins & Best win rate (>= 5 games, fallback to all)
     const leader = summaries.slice().sort((a, b) => b.wins - a.wins || b.winRate - a.winRate)[0];
+    const eligibleWinRate = summaries.filter((p) => p.played >= 5);
+    const bestEfficiencyPool = eligibleWinRate.length ? eligibleWinRate : summaries;
+    const bestEfficiency = bestEfficiencyPool.slice().sort((a, b) => b.winRate - a.winRate || b.wins - a.wins)[0];
+
     // Highest single score
     const bestEntry = matches
       .flatMap((m) => m.players.map((p) => ({ ...p, date: m.date })))
@@ -517,9 +521,9 @@
       }
     }
     const latestMatch = chrono[chrono.length - 1];
-    const activeWinner = latestMatch?.players.find((p) => p.won)?.name || '';
-    const activeStreak = activeWinner ? (streaks.get(activeWinner)?.cur || 0) : 0;
-    const bestOverallStreak = [...streaks.entries()].sort((a, b) => b[1].best - a[1].best)[0];
+    const latestWinners = latestMatch ? latestMatch.players.filter((p) => p.won).map((p) => p.name) : [];
+    const activeWinner = latestWinners.join(' & ');
+    const bestOverallStreak = [...streaks.entries()].sort((a, b) => b[1].best - a[1].best || b[1].cur - a[1].cur)[0];
 
     // Sparkline data: yearly matches & last 12 average scores
     const yearCountsMap = new Map();
@@ -555,7 +559,18 @@
         color: theme.palette[1],
         textValue: leader ? leader.name : '—',
         detail: leader ? `${leader.wins} vit. em ${leader.played} jogos` : 'Sem partidas',
-        badge: leader ? `${formatDecimal(leader.winRate, 0)}%` : '0%',
+        badge: leader ? `${leader.wins} vit.` : '0',
+        badgeClass: 'delta-up'
+      },
+      {
+        label: 'Melhor aproveitamento',
+        icon: ICONS.target,
+        color: theme.palette[4] || theme.palette[2],
+        textValue: bestEfficiency ? bestEfficiency.name : '—',
+        detail: bestEfficiency
+          ? `${bestEfficiency.wins}/${bestEfficiency.played} jogos${eligibleWinRate.length ? ' · mín. 5' : ''}`
+          : 'Sem partidas',
+        badge: bestEfficiency ? `${formatDecimal(bestEfficiency.winRate, 1)}%` : '0%',
         badgeClass: 'delta-up'
       },
       {
@@ -580,13 +595,13 @@
         badgeClass: meanDelta > 0.2 ? 'delta-up' : meanDelta < -0.2 ? 'delta-down' : 'delta-neutral'
       },
       {
-        label: 'Sequência atual',
+        label: 'Maior sequência',
         icon: ICONS.flame,
         color: theme.palette[3],
-        textValue: activeWinner ? `${activeWinner} (${activeStreak}×)` : '—',
-        detail: bestOverallStreak ? `Recorde: ${bestOverallStreak[0]} (${bestOverallStreak[1].best}×)` : 'Sem sequência',
-        badge: activeStreak >= 2 ? 'Em alta' : 'Ativo',
-        badgeClass: activeStreak >= 2 ? 'delta-up' : 'delta-neutral'
+        textValue: bestOverallStreak ? `${bestOverallStreak[0]} (${bestOverallStreak[1].best}×)` : '—',
+        detail: activeWinner ? `Último: ${activeWinner}` : 'Sem vencedor recente',
+        badge: 'Recorde',
+        badgeClass: 'delta-up'
       }
     ];
 

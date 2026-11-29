@@ -19,7 +19,7 @@
   <script src="charts.js" defer></script>
   <script src="views.js" defer></script>
 </head>
-<body data-theme="azul">
+<body data-theme="azul" data-mode="dark">
   <div class="ambient-pattern" aria-hidden="true"></div>
   <div class="theme-veil" id="theme-veil" aria-hidden="true"></div>
 
@@ -168,10 +168,11 @@
         </div>
       </section>
 
-      <!-- 4. EXECUTIVE KPI ROW (5 CARDS + SPARKLINES + SKELETON) -->
+      <!-- 4. EXECUTIVE KPI ROW (6 CARDS + SPARKLINES + SKELETON) -->
       <section class="stats-grid" id="stats-grid" aria-label="Indicadores principais">
         <article class="stat-card"><div class="skeleton" style="height:12px;width:55%"></div><div class="skeleton" style="height:32px;width:45%"></div><div class="skeleton" style="height:12px;width:75%"></div></article>
         <article class="stat-card"><div class="skeleton" style="height:12px;width:55%"></div><div class="skeleton" style="height:32px;width:65%"></div><div class="skeleton" style="height:12px;width:70%"></div></article>
+        <article class="stat-card"><div class="skeleton" style="height:12px;width:55%"></div><div class="skeleton" style="height:32px;width:55%"></div><div class="skeleton" style="height:12px;width:70%"></div></article>
         <article class="stat-card"><div class="skeleton" style="height:12px;width:55%"></div><div class="skeleton" style="height:32px;width:40%"></div><div class="skeleton" style="height:12px;width:75%"></div></article>
         <article class="stat-card"><div class="skeleton" style="height:12px;width:55%"></div><div class="skeleton" style="height:32px;width:45%"></div><div class="skeleton" style="height:12px;width:75%"></div></article>
         <article class="stat-card"><div class="skeleton" style="height:12px;width:55%"></div><div class="skeleton" style="height:32px;width:60%"></div><div class="skeleton" style="height:12px;width:70%"></div></article>
@@ -456,9 +457,9 @@
               </div>
               <div class="panel-controls">
                 <div class="segmented-toggle" role="group" aria-label="Camada do mapa">
-                  <button type="button" class="seg-btn active" data-map-layer="streets">Ruas</button>
-                  <button type="button" class="seg-btn" data-map-layer="classic">Clássico</button>
-                  <button type="button" class="seg-btn" data-map-layer="satellite">Satélite</button>
+                  <button type="button" class="seg-btn active" data-map-layer="gmaps">Mapa</button>
+                  <button type="button" class="seg-btn" data-map-layer="gsat">Satélite</button>
+                  <button type="button" class="seg-btn" data-map-layer="gterrain">Relevo</button>
                 </div>
                 <button type="button" class="quiet-button" id="map-reset-btn">
                   <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4"/><path d="M12 18v4"/><path d="M2 12h4"/><path d="M18 12h4"/></svg>

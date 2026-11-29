@@ -1705,16 +1705,22 @@ body[data-theme="seven-wonders"] .panel-heading h3 {
   height: var(--pin-size, 34px);
   border-radius: 50% 50% 50% 0;
   transform: rotate(-45deg);
-  background: var(--button-bg);
+  background: linear-gradient(135deg, #ea4335, #c5221f);
   border: 2.5px solid #ffffff;
-  box-shadow: 0 6px 16px rgba(8, 28, 52, 0.42);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.38);
   display: grid;
   place-items: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.game-map-pin:hover {
+  transform: rotate(-45deg) scale(1.12);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.48);
 }
 
 .game-map-pin span {
   transform: rotate(45deg);
-  color: var(--button-ink);
+  color: #ffffff;
   font-size: 0.72rem;
   font-weight: 800;
 }
@@ -2526,7 +2532,7 @@ body[data-theme="seven-wonders"] .toast {
 
 @media (min-width: 1024px) {
   .stats-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .charts-grid-locations {
     grid-template-columns: 0.9fr 1.6fr;
@@ -2538,6 +2544,9 @@ body[data-theme="seven-wonders"] .toast {
 }
 
 @media (min-width: 1280px) {
+  .stats-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
   .shell {
     padding: var(--sp-6) var(--sp-8) var(--sp-10);
   }

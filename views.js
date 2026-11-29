@@ -14,7 +14,7 @@
   let leafletMap = null;
   let mapMarkersLayer = null;
   let mapBaseLayers = null;
-  let activeMapLayerKey = 'streets';
+  let activeMapLayerKey = 'gmaps';
   let mapLocationIndex = new Map();
   let lastMapPoints = [];
   let mapUnlocked = false;
@@ -56,25 +56,23 @@
       doubleClickZoom: false
     });
 
-    const streets = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap',
-      maxZoom: 19
+    const gmaps = L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=pt-BR', {
+      subdomains: ['0', '1', '2', '3'],
+      attribution: '&copy; Google Maps',
+      maxZoom: 20
     });
-    const classic = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-      attribution: 'Tiles &copy; Esri',
-      maxZoom: 19
+    const gsat = L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=pt-BR', {
+      subdomains: ['0', '1', '2', '3'],
+      attribution: '&copy; Google Maps',
+      maxZoom: 20
     });
-    const satImg = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-      attribution: 'Tiles &copy; Esri',
-      maxZoom: 19
+    const gterrain = L.tileLayer('https://mt{s}.google.com/vt/lyrs=p&x={x}&y={y}&z={z}&hl=pt-BR', {
+      subdomains: ['0', '1', '2', '3'],
+      attribution: '&copy; Google Maps',
+      maxZoom: 20
     });
-    const satLbl = L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
-      maxZoom: 19,
-      opacity: 0.9
-    });
-    const satellite = L.layerGroup([satImg, satLbl]);
 
-    mapBaseLayers = { streets, classic, satellite };
+    mapBaseLayers = { gmaps, gsat, gterrain };
     mapBaseLayers[activeMapLayerKey].addTo(leafletMap);
     L.control.scale({ imperial: false, position: 'bottomleft' }).addTo(leafletMap);
     mapMarkersLayer = L.layerGroup().addTo(leafletMap);
