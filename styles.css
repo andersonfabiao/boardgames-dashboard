@@ -1068,6 +1068,7 @@ body[data-theme="seven-wonders"] .wonders-stage { opacity: 1; transform: scale(v
   gap: var(--sp-2);
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.25s ease;
   animation: fadeSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .stat-card::before {
@@ -1082,6 +1083,33 @@ body[data-theme="seven-wonders"] .wonders-stage { opacity: 1; transform: scale(v
 
 body[data-theme="seven-wonders"] .stat-card::before {
   background: linear-gradient(120deg, transparent 38%, rgba(240, 201, 117, 0.14) 50%, transparent 62%);
+}
+
+.stat-card::after,
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.11) 50%, transparent 62%);
+  background-size: 240% 100%;
+  background-position: 200% 0;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  animation: cardGlow 9s ease-in-out infinite;
+  animation-delay: calc(var(--card-i, var(--reveal-i, 0)) * -1.2s);
+}
+
+body[data-theme="seven-wonders"] .stat-card::after,
+body[data-theme="seven-wonders"] .panel::after {
+  background: linear-gradient(115deg, transparent 38%, rgba(240, 201, 117, 0.14) 50%, transparent 62%);
+}
+
+.stat-card > *,
+.panel > * {
+  position: relative;
+  z-index: 1;
 }
 
 .stat-card:hover {
@@ -1277,7 +1305,9 @@ body[data-theme="seven-wonders"] .stat-card::before {
   font-weight: 700;
   white-space: nowrap;
   box-shadow: var(--shadow-sm);
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  transition: background-color 0.24s ease, border-color 0.24s ease, color 0.24s ease,
+              transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .dash-tab .ico {
@@ -1294,12 +1324,16 @@ body[data-theme="seven-wonders"] .stat-card::before {
   box-shadow: var(--shadow);
 }
 
+.dash-tab:active {
+  transform: scale(0.96);
+}
+
 .dash-tab[aria-selected="true"] {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--button-ink);
   box-shadow: 0 6px 18px rgba(15, 76, 129, 0.28);
-  transform: none;
+  transform: scale(1.02);
 }
 
 body[data-theme="seven-wonders"] .dash-tab[aria-selected="true"] {
@@ -1347,6 +1381,7 @@ body[data-theme="seven-wonders"] .dash-tab[aria-selected="true"] {
               transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
               border-color 0.25s ease,
               box-shadow 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .panel.reveal-pending {
@@ -2738,6 +2773,12 @@ body[data-theme="seven-wonders"] .toast {
   100% { background-position: -200% 0; }
 }
 
+@keyframes cardGlow {
+  0%, 66%, 100% { opacity: 0; background-position: 200% 0; }
+  76% { opacity: 0.75; }
+  90% { opacity: 0; background-position: -140% 0; }
+}
+
 @keyframes veilSweep {
   0% { opacity: 0; }
   35% { opacity: 1; }
@@ -2796,6 +2837,39 @@ body[data-theme="seven-wonders"] .toast {
 /* ==========================================================================
    RESPONSIVE BREAKPOINTS (MOBILE-FIRST: 768px -> 1024px -> 1440px)
    ========================================================================== */
+
+@media (max-width: 767px) {
+  .panel {
+    transition-duration: 0.72s, 0.72s, 0.3s, 0.3s;
+  }
+  .panel.reveal-pending {
+    transform: translateY(22px);
+  }
+  .tab-panel {
+    animation-duration: 0.42s;
+  }
+  .stat-card {
+    animation-duration: 0.62s;
+  }
+  .kpi-sparkline-line {
+    animation-duration: 1.2s;
+  }
+  .kpi-sparkline-area {
+    animation-duration: 0.9s;
+  }
+  .kpi-minibars rect {
+    animation-duration: 0.85s;
+  }
+  .meter-fill,
+  .meter-seg-1,
+  .meter-seg-2,
+  .tug-a,
+  .tug-tie,
+  .tug-b {
+    transition-duration: 0.9s;
+    transition-delay: calc(var(--row-i, 0) * 75ms + 120ms);
+  }
+}
 
 @media (min-width: 768px) {
   .topbar {

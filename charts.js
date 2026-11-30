@@ -49,51 +49,65 @@
   }
 
   function buildAnimationForType(type) {
+    const pace = window.innerWidth < 768 ? 1.7 : 1;
+    const tuned = (anim) => {
+      if (pace === 1 || !anim) return anim;
+      const out = { ...anim };
+      if (Number.isFinite(anim.duration)) out.duration = Math.round(anim.duration * pace);
+      if (typeof anim.delay === 'function') {
+        const delay = anim.delay;
+        out.delay = (ctx) => {
+          const base = delay(ctx);
+          return Number.isFinite(base) ? Math.round(base * pace) : 0;
+        };
+      }
+      return out;
+    };
     if (type === 'bar') {
-      return {
+      return tuned({
         duration: 640,
         easing: 'easeOutQuart',
         delay(ctx) {
           if (ctx.type !== 'data' || ctx.mode !== 'default') return 0;
           return Math.min(420, ctx.dataIndex * 42 + ctx.datasetIndex * 85);
         }
-      };
+      });
     }
     if (type === 'line') {
-      return {
+      return tuned({
         duration: 720,
         easing: 'easeOutCubic',
         delay(ctx) {
           if (ctx.type !== 'data' || ctx.mode !== 'default') return 0;
           return Math.min(460, ctx.dataIndex * 22 + ctx.datasetIndex * 70);
         }
-      };
+      });
     }
     if (type === 'doughnut' || type === 'polarArea') {
-      return {
+      return tuned({
         animateRotate: true,
         animateScale: true,
         duration: 700,
         easing: 'easeOutQuart'
-      };
+      });
     }
     if (type === 'radar') {
-      return {
+      return tuned({
         duration: 680,
         easing: 'easeOutQuart'
-      };
+      });
     }
     if (type === 'bubble') {
-      return {
+      return tuned({
         duration: 640,
         easing: 'easeOutBack',
         delay(ctx) {
           if (ctx.type !== 'data' || ctx.mode !== 'default') return 0;
           return Math.min(450, ctx.dataIndex * 55);
         }
-      };
+      });
     }
-    return { duration: 540, easing: 'easeOutQuart' };
+    return tuned({ duration: 540, easing: 'easeOutQuart' });
   }
 
   function drawChart(id, type, data, options, plugins = [], ariaSummary = '') {

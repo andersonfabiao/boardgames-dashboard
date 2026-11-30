@@ -620,7 +620,7 @@
     ];
 
     grid.innerHTML = kpis.map((card, i) => `
-      <article class="stat-card" style="--stat-color:${card.color};animation-delay:${i * 40}ms">
+      <article class="stat-card" style="--stat-color:${card.color};--card-i:${i};animation-delay:${i * 40}ms">
         <div class="stat-head">
           <div class="stat-label">${card.label}</div>
           <span class="stat-icon">${card.icon}</span>
@@ -660,6 +660,7 @@
     const panelSection = $(`#panel-${tabName}`);
     if (!panelSection) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const slowOnPhone = window.innerWidth < 768 && !reduced;
     const allPanels = [...panelSection.querySelectorAll('.panel')];
 
     // Map each .panel element to any lazy Chart.js draw callbacks inside it
@@ -675,6 +676,7 @@
     });
 
     const pendingPanels = new Set();
+    const revealTimers = new Set();
     let observer = null;
     let scrollRaf = 0;
 
@@ -685,24 +687,39 @@
       }
       window.removeEventListener('scroll', onScrollCheck);
       window.removeEventListener('resize', onScrollCheck);
+      revealTimers.forEach((timer) => clearTimeout(timer));
+      revealTimers.clear();
       if (scrollRaf) {
         cancelAnimationFrame(scrollRaf);
         scrollRaf = 0;
       }
     };
 
-    const revealPanel = (panelEl) => {
+    const staggerFor = (panelEl) => (slowOnPhone ? Math.min(300, allPanels.indexOf(panelEl) * 90) : 0);
+
+    const revealPanel = (panelEl, stagger = 0) => {
       if (panelEl.dataset.revealed === '1') return;
       panelEl.dataset.revealed = '1';
       pendingPanels.delete(panelEl);
-      panelEl.classList.remove('reveal-pending');
-      panelEl.classList.add('is-revealed');
       if (observer) observer.unobserve(panelEl);
-      const fns = panelDrawMap.get(panelEl);
-      if (fns) fns.forEach((fn) => fn());
-      if (pendingPanels.size === 0) {
-        cleanup();
-        panelObservers.delete(tabName);
+      const commit = () => {
+        panelEl.classList.remove('reveal-pending');
+        panelEl.classList.add('is-revealed');
+        const fns = panelDrawMap.get(panelEl);
+        if (fns) fns.forEach((fn) => fn());
+        if (pendingPanels.size === 0) {
+          cleanup();
+          panelObservers.delete(tabName);
+        }
+      };
+      if (stagger) {
+        const timer = window.setTimeout(() => {
+          revealTimers.delete(timer);
+          commit();
+        }, stagger);
+        revealTimers.add(timer);
+      } else {
+        commit();
       }
     };
 
@@ -710,14 +727,15 @@
       if (panelSection.hidden) return false;
       const vh = window.innerHeight || 900;
       const rect = el.getBoundingClientRect();
-      return rect.height > 0 && rect.top < vh + 80;
+      const lead = slowOnPhone ? -vh * 0.14 : 80;
+      return rect.height > 0 && rect.top < vh + lead;
     };
 
     function checkVisiblePending() {
       scrollRaf = 0;
       if (panelSection.hidden || pendingPanels.size === 0) return;
       [...pendingPanels].forEach((p) => {
-        if (isInRevealZone(p)) revealPanel(p);
+        if (isInRevealZone(p)) revealPanel(p, staggerFor(p));
       });
     }
 
@@ -730,8 +748,9 @@
       return;
     }
 
-    allPanels.forEach((p) => {
+    allPanels.forEach((p, index) => {
       p.dataset.revealed = '0';
+      p.style.setProperty('--reveal-i', String(index));
       p.classList.remove('is-revealed');
       p.classList.add('reveal-pending');
       pendingPanels.add(p);
@@ -740,9 +759,14 @@
     if ('IntersectionObserver' in window) {
       observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) revealPanel(entry.target);
+          if (entry.isIntersecting && isInRevealZone(entry.target)) {
+            revealPanel(entry.target, staggerFor(entry.target));
+          }
         });
-      }, { threshold: 0.01, rootMargin: '0px 0px 80px 0px' });
+      }, {
+        threshold: slowOnPhone ? 0.08 : 0.01,
+        rootMargin: slowOnPhone ? '0px' : '0px 0px 80px 0px'
+      });
     }
 
     window.addEventListener('scroll', onScrollCheck, { passive: true });
@@ -753,7 +777,7 @@
     requestAnimationFrame(() => {
       allPanels.forEach((p) => {
         if (isInRevealZone(p)) {
-          requestAnimationFrame(() => revealPanel(p));
+          requestAnimationFrame(() => revealPanel(p, staggerFor(p)));
         } else if (observer) {
           observer.observe(p);
         }
