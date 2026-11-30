@@ -68,7 +68,7 @@
     databaseOnline: false,
     chartInstances: {},
     playerColorMap: new Map(),
-    winrateMinGames: 5,
+    winrateMinGames: 1,
     scoreViewMode: 'dumbbell',
     trendWindow: '20',
     shareViewMode: 'primary',
@@ -488,6 +488,15 @@
     requestAnimationFrame(step);
   }
 
+  const MONTHS_PT = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  function formatMonthYear(dateStr) {
+    if (!dateStr || dateStr.length < 7) return '—';
+    const [year, month] = dateStr.split('-');
+    const mIdx = Number(month) - 1;
+    if (!year || mIdx < 0 || mIdx > 11) return dateStr;
+    return `${MONTHS_PT[mIdx]}/${year}`;
+  }
+
   function renderKPIs(matches, person) {
     const grid = $('#stats-grid');
     if (!grid) return;
@@ -542,6 +551,9 @@
     const recentMean = recentSlice.length ? recentSlice.reduce((a, b) => a + b, 0) / recentSlice.length : mean;
     const meanDelta = recentMean - mean;
 
+    const firstYear = chrono.map((m) => (m.date || '').slice(0, 4)).filter(Boolean)[0] || '';
+    const latestDateLabel = latestMatch?.date ? formatMonthYear(latestMatch.date) : '—';
+
     const kpis = [
       {
         label: 'Total de partidas',
@@ -551,7 +563,7 @@
         decimals: 0,
         visual: buildMiniBarsSvg(yearCounts, theme.palette[0]),
         detail: `${BG.uniquePlayers(matches).length} jogadores ativos`,
-        badge: `${visibleRows.length} jog.`,
+        badge: firstYear ? `Desde ${firstYear}` : `${matches.length}`,
         badgeClass: 'delta-neutral'
       },
       {
@@ -581,28 +593,28 @@
         numeric: bestEntry ? bestEntry.score : 0,
         decimals: 0,
         detail: bestEntry ? `${bestEntry.name}` : 'Sem registros',
-        badge: bestEntry?.date ? new Date(`${bestEntry.date}T12:00:00`).toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' }) : '—',
+        badge: bestEntry?.date ? formatMonthYear(bestEntry.date) : '—',
         badgeClass: 'delta-neutral'
       },
       {
-        label: 'Média geral',
+        label: 'Pontuação média',
         icon: ICONS.spark,
         color: theme.palette[0],
         numeric: mean,
         decimals: 1,
         visual: buildSparklineAreaSvg(matchMeans.slice(-14), theme.palette[0], 'mean'),
-        detail: 'últimas 5 vs histórico',
-        badge: `${meanDelta >= 0 ? '+' : ''}${formatDecimal(meanDelta, 1)}`,
+        detail: recentSlice.length ? `Últimas 5: ${formatDecimal(recentMean, 1)} pts` : 'Sem histórico recente',
+        badge: `${meanDelta >= 0 ? '+' : ''}${formatDecimal(meanDelta, 1)} pts`,
         badgeClass: meanDelta > 0.2 ? 'delta-up' : meanDelta < -0.2 ? 'delta-down' : 'delta-neutral'
       },
       {
-        label: 'Maior sequência',
+        label: 'Maior sequência de vitórias',
         icon: ICONS.flame,
         color: theme.palette[3],
         textValue: bestOverallStreak ? `${bestOverallStreak[0]} (${bestOverallStreak[1].best}×)` : '—',
-        detail: activeWinner ? `Último: ${activeWinner}` : 'Sem vencedor recente',
-        badge: activeStreak >= 2 ? `${activeStreak}× atual` : 'Último',
-        badgeClass: activeStreak >= 2 ? 'delta-up' : 'delta-neutral'
+        detail: activeWinner ? `Último vencedor: ${activeWinner}` : 'Sem vencedor recente',
+        badge: latestDateLabel,
+        badgeClass: 'delta-neutral'
       }
     ];
 
@@ -713,20 +725,15 @@
     state.renderedTabs.clear();
 
     const players = BG.uniquePlayers(base);
-    const isAzul = state.activeGame === 'Azul';
-    const sinceYear = base.map((m) => m.date.slice(0, 4)).filter(Boolean).sort()[0] || '2020';
 
-    $('#hero-title').textContent = state.activeGame;
-    $('#hero-subtitle').textContent = isAzul
-      ? 'Azulejos do Palácio Real de Évora — cada partida deixa sua marca no muro.'
-      : 'Três eras, sete monumentos — uma lenda construída a cada partida.';
+    const titleEl = $('#hero-title');
+    if (titleEl) titleEl.textContent = state.activeGame;
     $('#hero-meta-text').textContent = base.length
       ? `${base.length} ${base.length === 1 ? 'partida registrada' : 'partidas registradas'}`
       : 'Histórico indisponível';
     $('#hero-players').textContent = base.length
       ? `${players.length} ${players.length === 1 ? 'jogador' : 'jogadores'}`
       : 'dados locais';
-    $('#hero-eyebrow').textContent = `${isAzul ? 'PALÁCIO REAL DE ÉVORA' : 'CRÔNICAS DAS ERAS'} • DESDE ${sinceYear}`;
 
     BG.updateFilterStatus(filterState);
     renderKPIs(matches, person);
