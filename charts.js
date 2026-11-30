@@ -266,6 +266,7 @@
       ctx.textAlign = 'left';
 
       chart.data.datasets.forEach((dataset, datasetIndex) => {
+        if (opts.datasetIndex !== undefined && opts.datasetIndex !== null && Number(opts.datasetIndex) !== datasetIndex) return;
         const meta = chart.getDatasetMeta(datasetIndex);
         if (meta.hidden) return;
         meta.data.forEach((bar, dataIndex) => {
@@ -607,7 +608,14 @@
               }
             }
           },
-          barValueLabel: { enabled: !compact, color: theme.text, offset: 6, formatter: (v) => String(v) }
+          barValueLabel: {
+            enabled: true,
+            datasetIndex: 0,
+            color: theme.text,
+            font: compact ? '700 9px "Plus Jakarta Sans", sans-serif' : '700 10.5px "Plus Jakarta Sans", sans-serif',
+            offset: compact ? 4 : 6,
+            formatter: (v) => String(v)
+          }
         },
         scales: {
           x: { beginAtZero: true, ticks: { precision: 0, ...styles.xTicks }, grid: { color: theme.grid }, border: { display: false } },
