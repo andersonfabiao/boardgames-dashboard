@@ -1066,14 +1066,36 @@ body[data-theme="seven-wonders"] .wonders-stage { opacity: 1; transform: scale(v
   flex-direction: column;
   justify-content: space-between;
   gap: var(--sp-2);
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-  animation: fadeSlideUp 0.32s ease both;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.25s ease;
+  animation: fadeSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.stat-card::before {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  background: linear-gradient(120deg, transparent 38%, rgba(255, 255, 255, 0.14) 50%, transparent 62%);
+  transform: translateX(-140%);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+body[data-theme="seven-wonders"] .stat-card::before {
+  background: linear-gradient(120deg, transparent 38%, rgba(240, 201, 117, 0.14) 50%, transparent 62%);
 }
 
 .stat-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   border-color: var(--border-strong);
   box-shadow: var(--shadow-hover);
+}
+
+.stat-card:hover::before {
+  transform: translateX(140%);
+}
+
+.stat-card:hover .stat-icon {
+  transform: scale(1.1) rotate(-6deg);
 }
 
 .stat-head {
@@ -1100,6 +1122,7 @@ body[data-theme="seven-wonders"] .wonders-stage { opacity: 1; transform: scale(v
   color: var(--stat-color, var(--accent));
   background: var(--surface-soft);
   flex-shrink: 0;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .stat-main {
@@ -1138,12 +1161,31 @@ body[data-theme="seven-wonders"] .wonders-stage { opacity: 1; transform: scale(v
   width: 72px;
   height: 28px;
   display: block;
+  overflow: visible;
+}
+
+.kpi-sparkline-line {
+  stroke-dasharray: 220;
+  stroke-dashoffset: 220;
+  animation: drawStroke 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+}
+
+.kpi-sparkline-area {
+  opacity: 0;
+  animation: fadeInSimple 0.6s ease 0.35s forwards;
 }
 
 .kpi-minibars {
   width: 64px;
   height: 24px;
   display: block;
+}
+
+.kpi-minibars rect {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  transform: scaleY(0);
+  animation: barRiseY 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .stat-foot {
@@ -1301,12 +1343,30 @@ body[data-theme="seven-wonders"] .dash-tab[aria-selected="true"] {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.25s ease,
+              box-shadow 0.25s ease;
+}
+
+.panel.reveal-pending {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.panel.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .panel:hover {
   border-color: var(--border-strong);
   box-shadow: var(--shadow-hover);
+  transform: translateY(-2px);
+}
+
+.panel.reveal-pending:hover {
+  transform: translateY(16px);
 }
 
 .panel-heading {
@@ -1447,11 +1507,13 @@ body[data-theme="seven-wonders"] .panel-heading h3 {
   color: var(--ink);
   font-size: 0.72rem;
   font-weight: 600;
-  transition: opacity 0.2s ease, border-color 0.2s ease;
+  transition: opacity 0.2s ease, border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
 }
 
 .legend-chip:hover {
   border-color: var(--border-strong);
+  background: var(--surface-hover);
+  transform: translateY(-1px);
 }
 
 .legend-chip.is-muted {
@@ -1503,6 +1565,13 @@ body[data-theme="seven-wonders"] .panel-heading h3 {
   background: var(--surface-soft);
   border: 1px solid var(--border);
   min-width: 0;
+  transition: transform 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
+}
+
+.metric-row:hover {
+  transform: translateX(3px);
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
 }
 
 .metric-row-head {
@@ -1556,19 +1625,34 @@ body[data-theme="seven-wonders"] .panel-heading h3 {
 
 .meter-fill {
   height: 100%;
+  width: var(--target-w, 0%);
   border-radius: var(--radius-pill);
-  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--row-i, 0) * 40ms);
 }
 
 .meter-seg-1 {
   height: 100%;
-  transition: width 0.45s ease;
+  width: var(--target-w, 0%);
+  transition: width 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--row-i, 0) * 40ms);
 }
 
 .meter-seg-2 {
   height: 100%;
+  width: var(--target-w, 0%);
   opacity: 0.45;
-  transition: width 0.45s ease;
+  transition: width 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--row-i, 0) * 40ms + 90ms);
+}
+
+.panel.reveal-pending .meter-fill,
+.panel.reveal-pending .meter-seg-1,
+.panel.reveal-pending .meter-seg-2,
+.panel.reveal-pending .tug-a,
+.panel.reveal-pending .tug-tie,
+.panel.reveal-pending .tug-b {
+  width: 0% !important;
 }
 
 .streak-highlights {
@@ -1708,9 +1792,25 @@ body[data-theme="seven-wonders"] .panel-heading h3 {
   gap: 2px;
 }
 
-.tug-a { border-radius: 999px 0 0 999px; }
-.tug-tie { background: var(--muted-soft); opacity: 0.55; }
-.tug-b { border-radius: 0 999px 999px 0; }
+.tug-a {
+  width: var(--target-w, 0%);
+  border-radius: 999px 0 0 999px;
+  transition: width 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--row-i, 0) * 40ms);
+}
+.tug-tie {
+  width: var(--target-w, 0%);
+  background: var(--muted-soft);
+  opacity: 0.55;
+  transition: width 0.55s ease;
+  transition-delay: calc(var(--row-i, 0) * 40ms + 70ms);
+}
+.tug-b {
+  width: var(--target-w, 0%);
+  border-radius: 0 999px 999px 0;
+  transition: width 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--row-i, 0) * 40ms);
+}
 
 /* H2H Matrix Table */
 .h2h-matrix-wrap {
@@ -2681,6 +2781,18 @@ body[data-theme="seven-wonders"] .toast {
   100% { transform: translateY(-240px) translateX(18px) scale(1.2); opacity: 0; }
 }
 
+@keyframes drawStroke {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes fadeInSimple {
+  to { opacity: 1; }
+}
+
+@keyframes barRiseY {
+  to { transform: scaleY(1); }
+}
+
 /* ==========================================================================
    RESPONSIVE BREAKPOINTS (MOBILE-FIRST: 768px -> 1024px -> 1440px)
    ========================================================================== */
@@ -2836,5 +2948,17 @@ body[data-theme="seven-wonders"] .toast {
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+  .panel.reveal-pending {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .panel.reveal-pending .meter-fill,
+  .panel.reveal-pending .meter-seg-1,
+  .panel.reveal-pending .meter-seg-2,
+  .panel.reveal-pending .tug-a,
+  .panel.reveal-pending .tug-tie,
+  .panel.reveal-pending .tug-b {
+    width: var(--target-w, 0%) !important;
   }
 }

@@ -41,15 +41,76 @@
     return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
   }
 
+  function destroyChart(id) {
+    if (state.chartInstances[id]) {
+      state.chartInstances[id].destroy();
+      delete state.chartInstances[id];
+    }
+  }
+
+  function buildAnimationForType(type) {
+    if (type === 'bar') {
+      return {
+        duration: 640,
+        easing: 'easeOutQuart',
+        delay(ctx) {
+          if (ctx.type !== 'data' || ctx.mode !== 'default') return 0;
+          return Math.min(420, ctx.dataIndex * 42 + ctx.datasetIndex * 85);
+        }
+      };
+    }
+    if (type === 'line') {
+      return {
+        duration: 720,
+        easing: 'easeOutCubic',
+        delay(ctx) {
+          if (ctx.type !== 'data' || ctx.mode !== 'default') return 0;
+          return Math.min(460, ctx.dataIndex * 22 + ctx.datasetIndex * 70);
+        }
+      };
+    }
+    if (type === 'doughnut' || type === 'polarArea') {
+      return {
+        animateRotate: true,
+        animateScale: true,
+        duration: 700,
+        easing: 'easeOutQuart'
+      };
+    }
+    if (type === 'radar') {
+      return {
+        duration: 680,
+        easing: 'easeOutQuart'
+      };
+    }
+    if (type === 'bubble') {
+      return {
+        duration: 640,
+        easing: 'easeOutBack',
+        delay(ctx) {
+          if (ctx.type !== 'data' || ctx.mode !== 'default') return 0;
+          return Math.min(450, ctx.dataIndex * 55);
+        }
+      };
+    }
+    return { duration: 540, easing: 'easeOutQuart' };
+  }
+
   function drawChart(id, type, data, options, plugins = [], ariaSummary = '') {
     const canvas = $(`#${id}`);
     if (!canvas || typeof Chart === 'undefined') return null;
     if (ariaSummary) canvas.setAttribute('aria-label', ariaSummary);
-    if (state.chartInstances[id]) state.chartInstances[id].destroy();
+    destroyChart(id);
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const finalOpts = {
       ...options,
-      animation: reduced ? false : (options.animation ?? { duration: 360, easing: 'easeOutQuart' })
+      animation: reduced ? false : (options.animation ?? buildAnimationForType(type)),
+      transitions: reduced
+        ? { active: { animation: { duration: 0 } } }
+        : {
+            active: { animation: { duration: 220 } },
+            ...(options.transitions || {})
+          }
     };
     state.chartInstances[id] = new Chart(canvas, { type, data, options: finalOpts, plugins });
     return state.chartInstances[id];
@@ -83,7 +144,15 @@
     };
   }
 
-  // Clickable chip legend synced with a Chart.js instance
+  function dimColor(color) {
+    if (typeof color !== 'string') return color;
+    if (color.startsWith('#') && color.length === 7) return hexAlpha(color, '33');
+    if (color.startsWith('rgba(')) return color.replace(/[\d.]+\)$/, '0.2)');
+    if (color.startsWith('rgb(')) return color.replace('rgb(', 'rgba(').replace(')', ', 0.2)');
+    return color;
+  }
+
+  // Clickable chip legend synced with a Chart.js instance (+ interactive hover highlight)
   function buildChipLegend(containerId, items, chartInstance, mode = 'dataset') {
     const box = $(`#${containerId}`);
     if (!box) return;
@@ -94,11 +163,57 @@
       </button>
     `).join('');
 
+    const restoreDatasetFocus = () => {
+      if (!chartInstance || !chartInstance.canvas?.isConnected) return;
+      chartInstance.data.datasets.forEach((ds) => {
+        if (ds._origBorderColor !== undefined) ds.borderColor = ds._origBorderColor;
+        if (ds._origBorderWidth !== undefined) ds.borderWidth = ds._origBorderWidth;
+      });
+      chartInstance.update('none');
+    };
+
     box.querySelectorAll('.legend-chip').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (!chartInstance) return;
-        const idx = Number(btn.dataset.idx);
+      const idx = Number(btn.dataset.idx);
+
+      btn.addEventListener('pointerenter', () => {
+        if (!chartInstance || !chartInstance.canvas?.isConnected) return;
         if (mode === 'dataset') {
+          if (!chartInstance.isDatasetVisible(idx)) return;
+          chartInstance.data.datasets.forEach((ds, i) => {
+            if (ds._origBorderColor === undefined) ds._origBorderColor = ds.borderColor;
+            if (ds._origBorderWidth === undefined) ds._origBorderWidth = ds.borderWidth ?? 2;
+            if (i === idx) {
+              ds.borderColor = ds._origBorderColor;
+              ds.borderWidth = Math.max(3.4, ds._origBorderWidth + 1.2);
+            } else {
+              ds.borderColor = dimColor(ds._origBorderColor);
+              ds.borderWidth = Math.max(1.2, ds._origBorderWidth - 0.5);
+            }
+          });
+          chartInstance.update('none');
+        } else {
+          if (!chartInstance.getDataVisibility(idx)) return;
+          chartInstance.setActiveElements([{ datasetIndex: 0, index: idx }]);
+          chartInstance.tooltip?.setActiveElements([{ datasetIndex: 0, index: idx }], { x: 0, y: 0 });
+          chartInstance.update();
+        }
+      });
+
+      btn.addEventListener('pointerleave', () => {
+        if (!chartInstance || !chartInstance.canvas?.isConnected) return;
+        if (mode === 'dataset') {
+          restoreDatasetFocus();
+        } else {
+          chartInstance.setActiveElements([]);
+          chartInstance.tooltip?.setActiveElements([], { x: 0, y: 0 });
+          chartInstance.update();
+        }
+      });
+
+      btn.addEventListener('click', () => {
+        if (!chartInstance || !chartInstance.canvas?.isConnected) return;
+        if (mode === 'dataset') {
+          restoreDatasetFocus();
           const vis = chartInstance.isDatasetVisible(idx);
           chartInstance.setDatasetVisibility(idx, !vis);
           btn.classList.toggle('is-muted', vis);
@@ -429,6 +544,11 @@
     const allRows = matches.flatMap((m) => m.players);
     const overallWinRate = allRows.length ? (allRows.filter((p) => p.won).length / allRows.length) * 100 : 0;
 
+    destroyChart('ranking-chart');
+    destroyChart('trend-chart');
+    destroyChart('win-share-chart');
+    destroyChart('bubble-chart');
+
     // 1. Vitórias e partidas por jogador (consistent player color on wins bar + leader badge)
     const rankingList = summaries.slice().sort((a, b) => b.wins - a.wins || b.played - a.played || b.average - a.average);
     const rankLeader = rankingList[0];
@@ -443,7 +563,7 @@
       rankCanvas.parentElement.style.height = `${Math.max(250, rankingList.length * 32)}px`;
     }
 
-    drawChart(
+    const drawRanking = () => drawChart(
       'ranking-chart',
       'bar',
       {
@@ -525,7 +645,7 @@
                   <span class="metric-val"><strong>${formatDecimal(p.winRate, 1)}%</strong></span>
                 </div>
                 <div class="meter-track" role="progressbar" aria-valuenow="${p.winRate.toFixed(1)}" aria-valuemin="0" aria-valuemax="100" aria-label="${escapeHtml(p.name)}: ${formatDecimal(p.winRate, 1)}% de aproveitamento">
-                  <div class="meter-fill" style="width:${Math.min(100, p.winRate).toFixed(1)}%;background:${color}"></div>
+                  <div class="meter-fill" style="--target-w:${Math.min(100, p.winRate).toFixed(1)}%;--row-i:${i};background:${color}"></div>
                 </div>
               </div>
             `;
@@ -585,37 +705,39 @@
       });
     }
 
-    const trendChart = drawChart(
-      'trend-chart',
-      'line',
-      { labels, datasets: trendSets },
-      {
-        responsive: true,
-        maintainAspectRatio: false,
-        interaction: { mode: 'index', intersect: false },
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            ...styles.tooltip,
-            callbacks: {
-              title(items) {
-                const m = ordered[items[0]?.dataIndex];
-                if (!m) return '';
-                const d = m.date ? new Date(`${m.date}T12:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Sem data';
-                return `${d}${m.venue ? ' · ' + m.venue : ''}`;
+    const drawTrend = () => {
+      const trendChart = drawChart(
+        'trend-chart',
+        'line',
+        { labels, datasets: trendSets },
+        {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              ...styles.tooltip,
+              callbacks: {
+                title(items) {
+                  const m = ordered[items[0]?.dataIndex];
+                  if (!m) return '';
+                  const d = m.date ? new Date(`${m.date}T12:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Sem data';
+                  return `${d}${m.venue ? ' · ' + m.venue : ''}`;
+                }
               }
             }
+          },
+          scales: {
+            x: { ticks: { ...styles.xTicks, maxTicksLimit: compact ? 5 : 8 }, grid: { display: false }, border: { display: false } },
+            y: { ticks: { ...styles.xTicks, maxTicksLimit: 5 }, grid: { color: theme.grid }, border: { display: false } }
           }
         },
-        scales: {
-          x: { ticks: { ...styles.xTicks, maxTicksLimit: compact ? 5 : 8 }, grid: { display: false }, border: { display: false } },
-          y: { ticks: { ...styles.xTicks, maxTicksLimit: 5 }, grid: { color: theme.grid }, border: { display: false } }
-        }
-      },
-      [],
-      `Evolução das pontuações nas ${ordered.length} partidas exibidas.`
-    );
-    buildChipLegend('trend-legend', trendSets.map((ds) => ({ label: ds.label, color: ds.borderColor })), trendChart, 'dataset');
+        [],
+        `Evolução das pontuações nas ${ordered.length} partidas exibidas.`
+      );
+      buildChipLegend('trend-legend', trendSets.map((ds) => ({ label: ds.label, color: ds.borderColor })), trendChart, 'dataset');
+    };
 
     // 4. Fatias da vitória (Donut fino com total no centro + alternância Total / Eficiência)
     const isWonders = state.activeGame === '7 Wonders';
@@ -623,6 +745,8 @@
     const shareSecondaryBtn = $('#share-btn-secondary');
     if (sharePrimaryBtn) sharePrimaryBtn.textContent = isWonders ? 'Eficiência (%)' : 'Total';
     if (shareSecondaryBtn) shareSecondaryBtn.textContent = isWonders ? 'Total' : 'Eficiência (%)';
+
+    let drawShare = () => {};
 
     if (isWonders) {
       const wMap = new Map();
@@ -641,26 +765,28 @@
         $('#share-title').textContent = 'Eficiência das maravilhas (%)';
         $('#share-subtitle').textContent = 'Taxa de vitória real de cada maravilha';
         const colors = wList.map((_, i) => theme.palette[i % theme.palette.length]);
-        const chart = drawChart(
-          'win-share-chart',
-          'polarArea',
-          {
-            labels: wList.map((w) => w.name),
-            datasets: [{ data: wList.map((w) => Number(w.wr.toFixed(1))), backgroundColor: colors.map((c) => hexAlpha(c, 'cc')), borderColor: theme.surface, borderWidth: 2 }]
-          },
-          {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: { r: { beginAtZero: true, grid: { color: theme.grid }, angleLines: { color: theme.grid }, ticks: { display: false } } },
-            plugins: {
-              legend: { display: false },
-              tooltip: { ...styles.tooltip, callbacks: { label: (ctx) => { const w = wList[ctx.dataIndex]; return [` ${formatDecimal(w.wr, 1)}% (${w.wins}/${w.played})`, ` Média: ${formatDecimal(w.avg, 1)} pts`]; } } }
-            }
-          },
-          [],
-          wList[0] ? `Eficiência das maravilhas: ${wList[0].name} lidera com ${formatDecimal(wList[0].wr, 1)}%.` : 'Eficiência das maravilhas.'
-        );
-        buildChipLegend('share-legend', wList.map((w, i) => ({ label: `${w.name} ${formatDecimal(w.wr, 0)}%`, color: colors[i] })), chart, 'index');
+        drawShare = () => {
+          const chart = drawChart(
+            'win-share-chart',
+            'polarArea',
+            {
+              labels: wList.map((w) => w.name),
+              datasets: [{ data: wList.map((w) => Number(w.wr.toFixed(1))), backgroundColor: colors.map((c) => hexAlpha(c, 'cc')), borderColor: theme.surface, borderWidth: 2, hoverOffset: 7 }]
+            },
+            {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: { r: { beginAtZero: true, grid: { color: theme.grid }, angleLines: { color: theme.grid }, ticks: { display: false } } },
+              plugins: {
+                legend: { display: false },
+                tooltip: { ...styles.tooltip, callbacks: { label: (ctx) => { const w = wList[ctx.dataIndex]; return [` ${formatDecimal(w.wr, 1)}% (${w.wins}/${w.played})`, ` Média: ${formatDecimal(w.avg, 1)} pts`]; } } }
+              }
+            },
+            [],
+            wList[0] ? `Eficiência das maravilhas: ${wList[0].name} lidera com ${formatDecimal(wList[0].wr, 1)}%.` : 'Eficiência das maravilhas.'
+          );
+          buildChipLegend('share-legend', wList.map((w, i) => ({ label: `${w.name} ${formatDecimal(w.wr, 0)}%`, color: colors[i] })), chart, 'index');
+        };
       } else {
         wList.sort((a, b) => b.wins - a.wins);
         $('#share-kicker').textContent = 'MARAVILHAS CAMPEÃS';
@@ -668,7 +794,7 @@
         $('#share-subtitle').textContent = 'Vitórias absolutas por monumento';
         const totalW = wList.reduce((s, w) => s + w.wins, 0);
         const colors = wList.map((_, i) => theme.palette[i % theme.palette.length]);
-        makeDoughnut('win-share-chart', wList.map((w) => w.name), wList.map((w) => w.wins), colors, totalW, 'vitórias', theme, styles, 'share-legend', `Total de vitórias por maravilha: ${totalW} vitórias.`);
+        drawShare = () => makeDoughnut('win-share-chart', wList.map((w) => w.name), wList.map((w) => w.wins), colors, totalW, 'vitórias', theme, styles, 'share-legend', `Total de vitórias por maravilha: ${totalW} vitórias.`);
       }
     } else {
       const winners = summaries.filter((p) => p.wins > 0).sort((a, b) => b.wins - a.wins);
@@ -678,7 +804,7 @@
         $('#share-title').textContent = 'Vitórias por jogador';
         $('#share-subtitle').textContent = 'Participação de cada jogador no total de vitórias';
         const totalW = winners.reduce((s, p) => s + p.wins, 0);
-        makeDoughnut('win-share-chart', winners.map((p) => p.name), winners.map((p) => p.wins), colors, totalW, 'vitórias', theme, styles, 'share-legend', `Vitórias por jogador: ${totalW} vitórias distribuídas.`);
+        drawShare = () => makeDoughnut('win-share-chart', winners.map((p) => p.name), winners.map((p) => p.wins), colors, totalW, 'vitórias', theme, styles, 'share-legend', `Vitórias por jogador: ${totalW} vitórias distribuídas.`);
       } else {
         const eff = summaries.filter((p) => p.played >= 5).sort((a, b) => b.winRate - a.winRate);
         const list = eff.length ? eff : winners;
@@ -686,23 +812,25 @@
         $('#share-kicker').textContent = 'EFICIÊNCIA RELATIVA';
         $('#share-title').textContent = 'Aproveitamento por jogador (%)';
         $('#share-subtitle').textContent = 'Área polar proporcional à taxa de vitória (mín. 5 jogos)';
-        const chart = drawChart(
-          'win-share-chart',
-          'polarArea',
-          {
-            labels: list.map((p) => p.name),
-            datasets: [{ data: list.map((p) => Number(p.winRate.toFixed(1))), backgroundColor: effColors.map((c) => hexAlpha(c, 'cc')), borderColor: theme.surface, borderWidth: 2 }]
-          },
-          {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: { r: { beginAtZero: true, grid: { color: theme.grid }, angleLines: { color: theme.grid }, ticks: { display: false } } },
-            plugins: { legend: { display: false }, tooltip: { ...styles.tooltip, callbacks: { label: (ctx) => ` ${list[ctx.dataIndex].name}: ${formatDecimal(ctx.parsed.r, 1)}%` } } }
-          },
-          [],
-          list[0] ? `Eficiência: ${list[0].name} lidera com ${formatDecimal(list[0].winRate, 1)}%.` : 'Eficiência por jogador.'
-        );
-        buildChipLegend('share-legend', list.map((p, i) => ({ label: `${p.name} ${formatDecimal(p.winRate, 0)}%`, color: effColors[i] })), chart, 'index');
+        drawShare = () => {
+          const chart = drawChart(
+            'win-share-chart',
+            'polarArea',
+            {
+              labels: list.map((p) => p.name),
+              datasets: [{ data: list.map((p) => Number(p.winRate.toFixed(1))), backgroundColor: effColors.map((c) => hexAlpha(c, 'cc')), borderColor: theme.surface, borderWidth: 2, hoverOffset: 7 }]
+            },
+            {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: { r: { beginAtZero: true, grid: { color: theme.grid }, angleLines: { color: theme.grid }, ticks: { display: false } } },
+              plugins: { legend: { display: false }, tooltip: { ...styles.tooltip, callbacks: { label: (ctx) => ` ${list[ctx.dataIndex].name}: ${formatDecimal(ctx.parsed.r, 1)}%` } } }
+            },
+            [],
+            list[0] ? `Eficiência: ${list[0].name} lidera com ${formatDecimal(list[0].winRate, 1)}%.` : 'Eficiência por jogador.'
+          );
+          buildChipLegend('share-legend', list.map((p, i) => ({ label: `${p.name} ${formatDecimal(p.winRate, 0)}%`, color: effColors[i] })), chart, 'index');
+        };
       }
     }
 
@@ -716,7 +844,7 @@
     const maxX = bubbleItems.length ? Math.max(...bubbleItems.map((p) => p.played)) : 10;
     const maxY = bubbleItems.length ? Math.max(45, ...bubbleItems.map((p) => p.winRate)) : 50;
 
-    drawChart(
+    const drawBubble = () => drawChart(
       'bubble-chart',
       'bubble',
       {
@@ -728,8 +856,10 @@
             r: Math.round((compact ? 7 : 9) + ((p.average - minAvg) / avgSpan) * (compact ? 9 : 12))
           })),
           backgroundColor: bubbleItems.map((p) => hexAlpha(BG.getPlayerColor(p.name), 'cc')),
+          hoverBackgroundColor: bubbleItems.map((p) => BG.getPlayerColor(p.name)),
           borderColor: theme.surface,
-          borderWidth: 2
+          borderWidth: 2,
+          hoverRadius: 5
         }]
       },
       {
@@ -767,6 +897,13 @@
       [quadrantBubblePlugin],
       `Quadrante volume por eficiência com medianas em ${formatDecimal(medX, 0)} partidas e ${formatDecimal(medY, 1)}% de aproveitamento.`
     );
+
+    BG.schedulePanelReveals('overview', [
+      ['ranking-chart', drawRanking],
+      ['trend-chart', drawTrend],
+      ['win-share-chart', drawShare],
+      ['bubble-chart', drawBubble]
+    ]);
   };
 
   // ========================================================================
@@ -781,18 +918,22 @@
     const allRows = matches.flatMap((m) => m.players);
     const overallAvg = allRows.length ? allRows.reduce((s, p) => s + p.score, 0) / allRows.length : 0;
 
+    destroyChart('score-chart');
+    destroyChart('score-share-chart');
+
     // 1. Faixa de pontuação (Dumbbell / Média)
     const scoreList = summaries.slice().sort((a, b) => b.average - a.average || b.best - a.best);
     const scoreCanvas = $('#score-chart');
     if (scoreCanvas?.parentElement) scoreCanvas.parentElement.style.height = `${Math.max(250, scoreList.length * 32)}px`;
     const scoreNote = $('#score-note');
+    let drawScore = () => {};
 
     if (state.scoreViewMode === 'dumbbell') {
       if (scoreNote) scoreNote.textContent = `Círculo vazio: mínima · Ponto colorido: média · Ponta: recorde · Tracejado: média geral (${formatDecimal(overallAvg, 1)} pts).`;
       const minFloor = scoreList.length ? Math.max(0, Math.floor((Math.min(...scoreList.map((p) => p.worst)) - 6) / 10) * 10) : 0;
       const maxCeil = scoreList.length ? Math.ceil((Math.max(...scoreList.map((p) => p.best)) + 10) / 10) * 10 : 100;
 
-      drawChart(
+      drawScore = () => drawChart(
         'score-chart',
         'bar',
         {
@@ -836,7 +977,7 @@
       );
     } else {
       if (scoreNote) scoreNote.textContent = `Média de pontos por jogador · Linha tracejada: média geral (${formatDecimal(overallAvg, 1)} pts).`;
-      drawChart(
+      drawScore = () => drawChart(
         'score-chart',
         'bar',
         {
@@ -910,7 +1051,7 @@
                 <span class="metric-name"><span>${i + 1}º</span> ${escapeHtml(r.name)} <small>(${r.count} jogos)</small></span>
                 <span class="metric-val">Méd ${formatDecimal(r.mean, 1)} · <strong>±${formatDecimal(r.dev, 1)}</strong></span>
               </div>
-              <div class="meter-track"><div class="meter-fill" style="width:${stability}%;background:${grad}"></div></div>
+              <div class="meter-track"><div class="meter-fill" style="--target-w:${stability}%;--row-i:${i};background:${grad}"></div></div>
             </div>
           `;
         }).join('')
@@ -919,6 +1060,8 @@
     // 3. Pontuação por categoria (7 Wonders Radar/Barras) ou Comparativo Padrão × Aleatório (Azul)
     const radarToggle = $('#wonders-radar-toggle');
     const breakdownLegend = $('#breakdown-legend');
+    let drawBreakdown = () => {};
+
     if (state.activeGame === '7 Wonders') {
       radarToggle?.classList.remove('hidden');
       const catTot = new Map(CATEGORY_META.map(([k]) => [k, 0]));
@@ -952,28 +1095,30 @@
           { label: person === 'all' ? 'Vencedores' : person, data: focusAvg, borderColor: theme.radarPrimary, backgroundColor: theme.radarPrimaryFill, borderWidth: 2.2, pointRadius: 3 },
           { label: 'Média da mesa', data: tableAvg, borderColor: theme.radarSecondary, backgroundColor: theme.radarSecondaryFill, borderWidth: 1.8, borderDash: [4, 4], pointRadius: 2.5 }
         ];
-        const chart = drawChart(
-          'score-share-chart',
-          'radar',
-          { labels: CATEGORY_META.map(([, l]) => l), datasets },
-          {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-              r: {
-                beginAtZero: true,
-                grid: { color: theme.grid },
-                angleLines: { color: theme.grid },
-                pointLabels: { color: theme.text, font: { family: 'Plus Jakarta Sans', size: 10.5, weight: '600' } },
-                ticks: { display: false }
-              }
+        drawBreakdown = () => {
+          const chart = drawChart(
+            'score-share-chart',
+            'radar',
+            { labels: CATEGORY_META.map(([, l]) => l), datasets },
+            {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                r: {
+                  beginAtZero: true,
+                  grid: { color: theme.grid },
+                  angleLines: { color: theme.grid },
+                  pointLabels: { color: theme.text, font: { family: 'Plus Jakarta Sans', size: 10.5, weight: '600' } },
+                  ticks: { display: false }
+                }
+              },
+              plugins: { legend: { display: false }, tooltip: { ...styles.tooltip, callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${formatDecimal(ctx.parsed.r, 1)} pts/jogo` } } }
             },
-            plugins: { legend: { display: false }, tooltip: { ...styles.tooltip, callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${formatDecimal(ctx.parsed.r, 1)} pts/jogo` } } }
-          },
-          [],
-          'Radar das 7 categorias de pontuação no 7 Wonders.'
-        );
-        buildChipLegend('breakdown-legend', datasets.map((d) => ({ label: d.label, color: d.borderColor })), chart, 'dataset');
+            [],
+            'Radar das 7 categorias de pontuação no 7 Wonders.'
+          );
+          buildChipLegend('breakdown-legend', datasets.map((d) => ({ label: d.label, color: d.borderColor })), chart, 'dataset');
+        };
       } else {
         $('#breakdown-title').textContent = 'Pontos totais por categoria';
         $('#breakdown-subtitle').textContent = 'Soma acumulada nas 7 categorias';
@@ -981,7 +1126,7 @@
         const rows = CATEGORY_META.map(([k, label, color]) => ({
           label, color, value: catTot.get(k), avg: catCnt.get(k) ? catTot.get(k) / catCnt.get(k) : 0
         })).sort((a, b) => b.value - a.value);
-        drawChart(
+        drawBreakdown = () => drawChart(
           'score-share-chart',
           'bar',
           { labels: rows.map((r) => r.label), datasets: [{ label: 'Pontos', data: rows.map((r) => r.value), backgroundColor: rows.map((r) => r.color), borderRadius: 99, barThickness: 15 }] },
@@ -1023,7 +1168,7 @@
         modes.set(key, row);
       }
       const modeRows = [...modes.values()].sort((a, b) => b.games - a.games);
-      drawChart(
+      drawBreakdown = () => drawChart(
         'score-share-chart',
         'bar',
         {
@@ -1076,10 +1221,10 @@
         return { label, color, avg: vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0 };
       }).sort((a, b) => b.avg - a.avg);
       const maxC = Math.max(...catList.map((c) => c.avg), 1);
-      $('#category-list').innerHTML = catList.map((c) => `
+      $('#category-list').innerHTML = catList.map((c, i) => `
         <div class="metric-row">
           <div class="metric-row-head"><span class="metric-name"><span class="legend-swatch" style="background:${c.color}"></span>${c.label}</span><span class="metric-val"><strong>${formatDecimal(c.avg, 1)}</strong> pts/jogo</span></div>
-          <div class="meter-track"><div class="meter-fill" style="width:${((c.avg / maxC) * 100).toFixed(1)}%;background:${c.color}"></div></div>
+          <div class="meter-track"><div class="meter-fill" style="--target-w:${((c.avg / maxC) * 100).toFixed(1)}%;--row-i:${i};background:${c.color}"></div></div>
         </div>
       `).join('');
     } else {
@@ -1091,10 +1236,15 @@
             <span class="metric-name"><span>${i + 1}º</span> ${escapeHtml(s.name)} <small>${s.match.date ? new Date(`${s.match.date}T12:00:00`).toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' }) : ''}</small></span>
             <span class="metric-val"><strong>${s.score} pts</strong></span>
           </div>
-          <div class="meter-track"><div class="meter-fill" style="width:${((s.score / maxS) * 100).toFixed(1)}%;background:${BG.getPlayerColor(s.name)}"></div></div>
+          <div class="meter-track"><div class="meter-fill" style="--target-w:${((s.score / maxS) * 100).toFixed(1)}%;--row-i:${i};background:${BG.getPlayerColor(s.name)}"></div></div>
         </div>
       `).join('');
     }
+
+    BG.schedulePanelReveals('performance', [
+      ['score-chart', drawScore],
+      ['score-share-chart', drawBreakdown]
+    ]);
   };
 
   // ========================================================================
@@ -1104,6 +1254,10 @@
   BG.charts.renderTableTab = (matches, person) => {
     const theme = BG.getThemeConfig();
     const styles = makeChartStyles(theme);
+
+    destroyChart('mode-chart');
+    destroyChart('table-size-chart');
+    destroyChart('timeline-chart');
 
     // 1. Partidas por modo / lado
     const isAzul = state.activeGame === 'Azul';
@@ -1115,7 +1269,7 @@
     }
     const modeEntries = [...modeMap].sort((a, b) => b[1] - a[1]);
     const modeColors = modeEntries.map((_, i) => theme.palette[i % theme.palette.length]);
-    makeDoughnut(
+    const drawMode = () => makeDoughnut(
       'mode-chart',
       modeEntries.map(([k]) => isAzul ? k : `Lado ${k}`),
       modeEntries.map(([, v]) => v),
@@ -1141,7 +1295,7 @@
       sizeMap.set(n, r);
     }
     const sizeRows = [...sizeMap.values()].sort((a, b) => a.size - b.size);
-    drawChart(
+    const drawTableSize = () => drawChart(
       'table-size-chart',
       'bar',
       {
@@ -1187,7 +1341,7 @@
     const tLabels = tRows.map((r) => useMonthly ? new Date(`${r.key}-15T12:00:00`).toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' }) : r.key);
     $('#timeline-title').textContent = useMonthly ? 'Atividade por mês' : 'Atividade por temporada';
 
-    drawChart(
+    const drawTimeline = () => drawChart(
       'timeline-chart',
       'bar',
       {
@@ -1251,7 +1405,7 @@
       .slice().sort((a, b) => b.podiumPct - a.podiumPct).slice(0, 6);
 
     $('#podium-bars').innerHTML = display.length
-      ? display.map((s) => {
+      ? display.map((s, i) => {
           const color = BG.getPlayerColor(s.name);
           return `
             <div class="metric-row">
@@ -1263,13 +1417,19 @@
                 </span>
               </div>
               <div class="meter-track" title="1º lugar: ${formatDecimal(s.firstPct, 1)}% · 2º lugar: ${formatDecimal(s.secondPct, 1)}%">
-                <div class="meter-seg-1" style="width:${s.firstPct.toFixed(1)}%;background:${color}"></div>
-                <div class="meter-seg-2" style="width:${s.secondPct.toFixed(1)}%;background:${color}"></div>
+                <div class="meter-seg-1" style="--target-w:${s.firstPct.toFixed(1)}%;--row-i:${i};background:${color}"></div>
+                <div class="meter-seg-2" style="--target-w:${s.secondPct.toFixed(1)}%;--row-i:${i};background:${color}"></div>
               </div>
             </div>
           `;
         }).join('')
       : '<div class="chart-empty">Sem partidas suficientes neste filtro.</div>';
+
+    BG.schedulePanelReveals('table', [
+      ['mode-chart', drawMode],
+      ['table-size-chart', drawTableSize],
+      ['timeline-chart', drawTimeline]
+    ]);
   };
 
   // ========================================================================
@@ -1319,7 +1479,7 @@
       .slice(0, 8);
 
     $('#duel-list').innerHTML = topDuels.length
-      ? topDuels.map((d) => {
+      ? topDuels.map((d, i) => {
           const pA = (d.winsA / d.games) * 100;
           const pT = (d.ties / d.games) * 100;
           const pB = (d.winsB / d.games) * 100;
@@ -1333,9 +1493,9 @@
                 <span class="duel-side ${d.winsB > d.winsA ? 'is-leading' : ''}"><strong>${d.winsB}</strong> ${escapeHtml(d.b)}</span>
               </div>
               <div class="tug-bar" role="img" aria-label="${escapeHtml(d.a)} ${d.winsA} a ${d.winsB} contra ${escapeHtml(d.b)}">
-                <span class="tug-a" style="width:${pA.toFixed(1)}%;background:${cA}"></span>
-                ${d.ties ? `<span class="tug-tie" style="width:${pT.toFixed(1)}%"></span>` : ''}
-                <span class="tug-b" style="width:${pB.toFixed(1)}%;background:${cB}"></span>
+                <span class="tug-a" style="--target-w:${pA.toFixed(1)}%;--row-i:${i};background:${cA}"></span>
+                ${d.ties ? `<span class="tug-tie" style="--target-w:${pT.toFixed(1)}%;--row-i:${i}"></span>` : ''}
+                <span class="tug-b" style="--target-w:${pB.toFixed(1)}%;--row-i:${i};background:${cB}"></span>
               </div>
             </div>
           `;
@@ -1369,6 +1529,8 @@
         `
         : '<div class="chart-empty">Dados insuficientes para montar a matriz.</div>';
     }
+
+    BG.schedulePanelReveals('duels', []);
   };
 
   // ========================================================================
@@ -1379,6 +1541,8 @@
     const theme = BG.getThemeConfig();
     const styles = makeChartStyles(theme);
     const compact = isCompactViewport();
+    destroyChart('location-chart');
+
     const places = new Map();
     for (const m of matches) {
       const name = m.venue || m.city || 'Local não informado';
@@ -1394,7 +1558,7 @@
     const canvas = $('#location-chart');
     if (canvas?.parentElement) canvas.parentElement.style.height = `${Math.max(240, rows.length * 44)}px`;
 
-    drawChart(
+    const drawLocation = () => drawChart(
       'location-chart',
       'bar',
       {
@@ -1447,6 +1611,10 @@
       [barValueLabelPlugin],
       rows[0] ? `Partidas por local: ${rows[0][0]} concentra ${rows[0][1].count} partidas.` : 'Partidas por local.'
     );
+
+    BG.schedulePanelReveals('locations', [
+      ['location-chart', drawLocation]
+    ]);
   };
 
   // Segmented chart control bindings

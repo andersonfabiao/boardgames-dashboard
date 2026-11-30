@@ -448,9 +448,9 @@
     return `
       <svg class="kpi-sparkline" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
         <defs><linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity="0.34"/><stop offset="100%" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
-        <path d="${areaPath}" fill="url(#${gradId})"/>
-        <path d="${linePath}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.6" fill="${color}"/>
+        <path class="kpi-sparkline-area" d="${areaPath}" fill="url(#${gradId})"/>
+        <path class="kpi-sparkline-line" d="${linePath}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle class="kpi-sparkline-area" cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.6" fill="${color}"/>
       </svg>
     `;
   }
@@ -466,7 +466,8 @@
       const x = i * (bw + gap);
       const y = h - bh;
       const op = (0.4 + 0.6 * (c / max)).toFixed(2);
-      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${color}" fill-opacity="${op}"/>`;
+      const delay = (i * 55 + 80);
+      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${color}" fill-opacity="${op}" style="animation-delay:${delay}ms"/>`;
     }).join('');
     return `<svg class="kpi-minibars" viewBox="0 0 ${w} ${h}" aria-hidden="true">${rects}</svg>`;
   }
@@ -644,8 +645,121 @@
   }
 
   // ========================================================================
-  // TABS & LAZY-RENDER ENGINE
+  // TABS & SCROLL-TRIGGERED LAZY-REVEAL ENGINE
   // ========================================================================
+
+  const panelObservers = new Map();
+
+  BG.schedulePanelReveals = (tabName, drawEntries = []) => {
+    const prevCleanup = panelObservers.get(tabName);
+    if (prevCleanup) {
+      prevCleanup();
+      panelObservers.delete(tabName);
+    }
+
+    const panelSection = $(`#panel-${tabName}`);
+    if (!panelSection) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const allPanels = [...panelSection.querySelectorAll('.panel')];
+
+    // Map each .panel element to any lazy Chart.js draw callbacks inside it
+    const panelDrawMap = new Map();
+    drawEntries.forEach(([canvasId, fn]) => {
+      const el = $(`#${canvasId}`)?.closest('.panel');
+      if (el) {
+        if (!panelDrawMap.has(el)) panelDrawMap.set(el, []);
+        panelDrawMap.get(el).push(fn);
+      } else {
+        fn();
+      }
+    });
+
+    const pendingPanels = new Set();
+    let observer = null;
+    let scrollRaf = 0;
+
+    const cleanup = () => {
+      if (observer) {
+        observer.disconnect();
+        observer = null;
+      }
+      window.removeEventListener('scroll', onScrollCheck);
+      window.removeEventListener('resize', onScrollCheck);
+      if (scrollRaf) {
+        cancelAnimationFrame(scrollRaf);
+        scrollRaf = 0;
+      }
+    };
+
+    const revealPanel = (panelEl) => {
+      if (panelEl.dataset.revealed === '1') return;
+      panelEl.dataset.revealed = '1';
+      pendingPanels.delete(panelEl);
+      panelEl.classList.remove('reveal-pending');
+      panelEl.classList.add('is-revealed');
+      if (observer) observer.unobserve(panelEl);
+      const fns = panelDrawMap.get(panelEl);
+      if (fns) fns.forEach((fn) => fn());
+      if (pendingPanels.size === 0) {
+        cleanup();
+        panelObservers.delete(tabName);
+      }
+    };
+
+    const isInRevealZone = (el) => {
+      if (panelSection.hidden) return false;
+      const vh = window.innerHeight || 900;
+      const rect = el.getBoundingClientRect();
+      return rect.height > 0 && rect.top < vh + 80;
+    };
+
+    function checkVisiblePending() {
+      scrollRaf = 0;
+      if (panelSection.hidden || pendingPanels.size === 0) return;
+      [...pendingPanels].forEach((p) => {
+        if (isInRevealZone(p)) revealPanel(p);
+      });
+    }
+
+    function onScrollCheck() {
+      if (!scrollRaf) scrollRaf = requestAnimationFrame(checkVisiblePending);
+    }
+
+    if (reduced) {
+      allPanels.forEach((p) => { p.dataset.revealed = '0'; revealPanel(p); });
+      return;
+    }
+
+    allPanels.forEach((p) => {
+      p.dataset.revealed = '0';
+      p.classList.remove('is-revealed');
+      p.classList.add('reveal-pending');
+      pendingPanels.add(p);
+    });
+
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) revealPanel(entry.target);
+        });
+      }, { threshold: 0.01, rootMargin: '0px 0px 80px 0px' });
+    }
+
+    window.addEventListener('scroll', onScrollCheck, { passive: true });
+    window.addEventListener('resize', onScrollCheck, { passive: true });
+    panelObservers.set(tabName, cleanup);
+
+    // Double RAF ensures initial 0% width paints before transitioning to --target-w for visible panels
+    requestAnimationFrame(() => {
+      allPanels.forEach((p) => {
+        if (isInRevealZone(p)) {
+          requestAnimationFrame(() => revealPanel(p));
+        } else if (observer) {
+          observer.observe(p);
+        }
+      });
+    });
+  };
 
   BG.renderActiveTab = () => {
     const { matches, person } = BG.filteredMatches();
@@ -676,6 +790,8 @@
     });
     if (!state.renderedTabs.has(tabName) || tabName === 'locations') {
       BG.renderActiveTab();
+    } else {
+      requestAnimationFrame(() => window.dispatchEvent(new Event('scroll')));
     }
   };
 
