@@ -966,6 +966,124 @@
       BG.showToast('Arquivo de dados exportado.');
     });
 
+    // Import JSON
+    $('#import-button')?.addEventListener('click', () => {
+      if (supabaseClient) {
+        if (!state.databaseOnline) {
+          BG.showToast('A conexão com a base ainda não está disponível.');
+          return;
+        }
+        if (!state.adminUser) {
+          BG.showToast('Entre na área do administrador para importar partidas.');
+          $('#admin-message').textContent = '';
+          $('#admin-dialog')?.showModal();
+          return;
+        }
+      }
+      const fileInput = $('#import-file-input');
+      if (fileInput) {
+        fileInput.value = '';
+        fileInput.click();
+      }
+    });
+
+    $('#import-file-input')?.addEventListener('change', async (event) => {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+
+      let imported;
+      try {
+        const text = await file.text();
+        const raw = JSON.parse(text);
+        const list = Array.isArray(raw)
+          ? raw
+          : (raw && typeof raw === 'object' && Array.isArray(raw.matches) ? raw.matches : [raw]);
+        imported = BG.normalizeMatches(list);
+      } catch (err) {
+        BG.showToast(`Arquivo JSON inválido: ${err.message || 'verifique o formato.'}`);
+        return;
+      }
+
+      if (!imported.length) {
+        BG.showToast('Nenhuma partida válida encontrada no arquivo JSON.');
+        return;
+      }
+
+      const existingKeys = new Set(state.allMatches.map((m) => `${m.game}:${m.id}`));
+      const seenInFile = new Set();
+      const newMatches = [];
+      for (const m of imported) {
+        const key = `${m.game}:${m.id}`;
+        if (existingKeys.has(key) || seenInFile.has(key)) continue;
+        seenInFile.add(key);
+        const hasCoords = m.latitude !== null && m.longitude !== null;
+        newMatches.push({
+          ...m,
+          latitude: hasCoords ? m.latitude : null,
+          longitude: hasCoords ? m.longitude : null
+        });
+      }
+
+      const skipped = imported.length - newMatches.length;
+      if (!newMatches.length) {
+        BG.showToast(`Nenhuma partida nova — todas as ${imported.length} partidas do arquivo já estão registradas.`);
+        return;
+      }
+
+      const targetLabel = supabaseClient ? 'na base de dados' : 'neste navegador';
+      const skipNote = skipped ? ` (${skipped} já existente${skipped === 1 ? '' : 's'} serão ignorada${skipped === 1 ? '' : 's'})` : '';
+      if (!confirm(`Importar ${newMatches.length} nova${newMatches.length === 1 ? '' : 's'} partida${newMatches.length === 1 ? '' : 's'} ${targetLabel}?${skipNote}`)) {
+        return;
+      }
+
+      if (supabaseClient) {
+        if (!state.adminUser || !state.databaseOnline) {
+          BG.showToast('Entre na área do administrador para importar partidas.');
+          return;
+        }
+        const rows = newMatches.map(({ date, ...rest }) => ({ ...rest, match_date: date || '' }));
+        const chunkSize = 50;
+        let insertedCount = 0;
+        for (let i = 0; i < rows.length; i += chunkSize) {
+          const batch = rows.slice(i, i + chunkSize);
+          const { error } = await supabaseClient.from('matches').insert(batch);
+          if (error) {
+            BG.showToast(`Erro ao importar (${insertedCount}/${rows.length} salvas): ${error.message}`);
+            if (insertedCount > 0) {
+              state.seedMatches.push(...newMatches.slice(0, insertedCount));
+              state.allMatches = BG.normalizeMatches([...state.seedMatches, ...state.localMatches]);
+              BG.buildFilterOptions();
+              BG.render();
+            }
+            return;
+          }
+          insertedCount += batch.length;
+        }
+
+        // Also register any new player names in public.players if available
+        if (state.playersTableAvailable) {
+          const knownSet = new Set((BG.allKnownPlayers?.() || []).map((n) => n.toLocaleLowerCase('pt-BR')));
+          const newPlayerNames = [...new Set(newMatches.flatMap((m) => m.players.map((p) => p.name.trim())).filter(Boolean))]
+            .filter((name) => !knownSet.has(name.toLocaleLowerCase('pt-BR')));
+          for (const name of newPlayerNames) {
+            const { error: pErr } = await supabaseClient.from('players').insert({ name });
+            if (!pErr || pErr.code === '23505') state.registeredPlayers.push(name);
+          }
+        }
+
+        state.seedMatches.push(...newMatches);
+        state.allMatches = BG.normalizeMatches([...state.seedMatches, ...state.localMatches]);
+        BG.buildFilterOptions();
+        BG.render();
+        BG.showToast(`${newMatches.length} partida${newMatches.length === 1 ? '' : 's'} importada${newMatches.length === 1 ? '' : 's'} para a base de dados!`);
+      } else {
+        state.localMatches.push(...newMatches);
+        BG.persistLocal();
+        BG.showToast(`${newMatches.length} partida${newMatches.length === 1 ? '' : 's'} importada${newMatches.length === 1 ? '' : 's'} neste navegador!`);
+      }
+    });
+
     // Reset local browser data
     $('#reset-button')?.addEventListener('click', () => {
       if (!confirm('Apagar as partidas adicionais salvas neste navegador? O histórico integrado continuará disponível.')) return;

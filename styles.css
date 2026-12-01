@@ -483,11 +483,11 @@ body[data-theme="seven-wonders"] .nav-slider {
 }
 
 @media (max-width: 430px) {
-  .topbar { padding: var(--sp-2) var(--sp-3); gap: 6px; }
+  .topbar { padding: var(--sp-2) var(--sp-2); gap: 5px; }
   .nav-game { padding: 0 6px; gap: 4px; font-size: 0.7rem; }
   .nav-game .ico { width: 12px; height: 12px; }
   .top-actions { gap: 4px; }
-  .top-actions .quiet-button { min-width: 36px; padding: 0 7px; }
+  .top-actions .quiet-button { min-width: 32px; padding: 0 6px; }
 }
 
 .top-actions .btn-label {
