@@ -101,6 +101,7 @@
 
   BG.gameMatches = () => state.allMatches.filter((m) => m.game === state.activeGame);
   BG.uniquePlayers = (matches) => [...new Set(matches.flatMap((m) => m.players.map((p) => p.name).filter(Boolean)))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  BG.uniqueSortedValues = (matches, key) => [...new Set(matches.map((m) => String(m[key] || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
   BG.getEffectiveMode = () => state.colorMode || 'dark';
 

@@ -673,24 +673,24 @@
     </form>
   </dialog>
 
-  <!-- NEW MATCH MODAL (Bottom sheet on mobile, centered on desktop) -->
-  <dialog id="match-dialog" class="match-dialog" aria-labelledby="match-dialog-title">
-    <form id="match-form" method="dialog">
-      <div class="dialog-handle" aria-hidden="true"></div>
-      <div class="dialog-top">
-        <div>
-          <p class="eyebrow">NOVO REGISTRO</p>
-          <h2 id="match-dialog-title">Nova partida</h2>
-        </div>
-        <button type="button" class="close-button" id="close-form" aria-label="Fechar">
-          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
+  <!-- NEW MATCH PAGE -->
+  <section id="new-match-page" class="new-match-page hidden" aria-labelledby="match-page-title">
+    <div class="page-topbar">
+      <button type="button" class="quiet-button page-back-btn" id="close-form">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <span>Voltar</span>
+      </button>
+      <div>
+        <p class="eyebrow">NOVO REGISTRO</p>
+        <h2 id="match-page-title">Nova partida</h2>
       </div>
+    </div>
+    <form id="match-form" class="match-form-page" novalidate>
       <div class="form-grid">
         <label>Jogo<select id="form-game"><option>Azul</option><option>7 Wonders</option></select></label>
         <label>Data<input id="form-date" type="date" required></label>
-        <label>Local<input id="form-venue" type="text" placeholder="Ex.: Casa da Sogra"></label>
-        <label>Cidade<input id="form-city" type="text" placeholder="Ex.: João Pessoa"></label>
+        <label>Local<input id="form-venue" type="text" list="venue-suggestions" placeholder="Ex.: Casa da Sogra" autocomplete="off"><datalist id="venue-suggestions"></datalist></label>
+        <label>Cidade<input id="form-city" type="text" list="city-suggestions" placeholder="Ex.: João Pessoa" autocomplete="off"><datalist id="city-suggestions"></datalist></label>
         <label>Latitude<input id="form-latitude" type="number" step="any" inputmode="decimal" placeholder="Opcional"></label>
         <label>Longitude<input id="form-longitude" type="number" step="any" inputmode="decimal" placeholder="Opcional"></label>
         <label id="variant-label">Modo<select id="form-variant"><option>Padrão</option><option>Aleatório</option></select></label>
@@ -701,13 +701,13 @@
         <button type="button" class="text-button" id="add-player">+ Adicionar jogador</button>
       </div>
       <div id="player-entries" class="player-entries"></div>
-      <div class="dialog-actions">
+      <div class="dialog-actions page-actions">
         <p id="form-message" role="status"></p>
         <button type="button" class="quiet-button" id="cancel-form">Cancelar</button>
         <button type="submit" class="add-button">Salvar partida</button>
       </div>
     </form>
-  </dialog>
+  </section>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>

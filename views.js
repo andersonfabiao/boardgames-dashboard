@@ -441,13 +441,33 @@
     $('#player-entries').appendChild(row);
   }
 
-  function openNewMatchModal() {
+  function fillDatalist(id, values) {
+    const list = $(`#${id}`);
+    if (list) list.innerHTML = values.map((v) => `<option value="${escapeHtml(v)}">`).join('');
+  }
+
+  function refreshFormSuggestions() {
+    fillDatalist('venue-suggestions', BG.uniqueSortedValues(state.allMatches, 'venue'));
+    fillDatalist('city-suggestions', BG.uniqueSortedValues(state.allMatches, 'city'));
+  }
+
+  function openNewMatchPage() {
     $('#match-form').reset();
     $('#form-game').value = state.activeGame;
     $('#form-date').value = new Date().toISOString().slice(0, 10);
     $('#form-message').textContent = '';
+    refreshFormSuggestions();
     toggleFormGame();
-    $('#match-dialog').showModal();
+    $('#new-match-page').classList.remove('hidden');
+    $('.shell').classList.add('hidden');
+    $('#open-form-fab')?.classList.add('hidden');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function closeNewMatchPage() {
+    $('#new-match-page').classList.add('hidden');
+    $('.shell').classList.remove('hidden');
+    BG.updateAdminUI?.(state.signedInUser);
   }
 
   BG.views.bindModalsAndActions = () => {
@@ -474,11 +494,11 @@
       BG.views.renderHistory(state.currentMatches);
     });
 
-    // New Match modal (desktop button + mobile FAB)
-    $('#open-form')?.addEventListener('click', openNewMatchModal);
-    $('#open-form-fab')?.addEventListener('click', openNewMatchModal);
-    $('#close-form')?.addEventListener('click', () => $('#match-dialog').close());
-    $('#cancel-form')?.addEventListener('click', () => $('#match-dialog').close());
+    // New Match page (desktop button + mobile FAB)
+    $('#open-form')?.addEventListener('click', openNewMatchPage);
+    $('#open-form-fab')?.addEventListener('click', openNewMatchPage);
+    $('#close-form')?.addEventListener('click', closeNewMatchPage);
+    $('#cancel-form')?.addEventListener('click', closeNewMatchPage);
     $('#form-game')?.addEventListener('change', toggleFormGame);
     $('#add-player')?.addEventListener('click', addPlayerRow);
 
@@ -506,7 +526,8 @@
         $('#admin-message').textContent = 'A configuração do Supabase está incompleta.';
         return;
       }
-      const { error } = await supabaseClient.auth.signInWithOtp({ email, options: { emailRedirectTo: location.href } });
+      const redirectTo = `${location.origin}${location.pathname}`;
+      const { error } = await supabaseClient.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo } });
       $('#admin-message').textContent = error
         ? `Não consegui enviar o link: ${error.message}`
         : 'Link enviado. Abra o e-mail neste dispositivo para entrar na área do administrador.';
@@ -579,12 +600,12 @@
         state.allMatches = BG.normalizeMatches([...state.seedMatches, ...state.localMatches]);
         BG.buildFilterOptions();
         BG.render();
-        $('#match-dialog').close();
+        closeNewMatchPage();
         BG.showToast('Partida salva para todos os jogadores.');
       } else {
         state.localMatches.push(match);
         BG.persistLocal();
-        $('#match-dialog').close();
+        closeNewMatchPage();
         BG.showToast('Partida adicionada neste navegador. Exporte o histórico para compartilhar.');
       }
     });
