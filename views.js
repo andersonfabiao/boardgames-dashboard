@@ -413,6 +413,7 @@
     const wonders = $('#form-game').value === '7 Wonders';
     $('#variant-label').classList.toggle('hidden', wonders);
     $('#side-label').classList.toggle('hidden', !wonders);
+    $('#wonders-iconography')?.classList.toggle('hidden', !wonders);
     $('#player-entries').innerHTML = '';
     addPlayerRow();
     addPlayerRow();
@@ -433,8 +434,25 @@
         ${['Rhodos', 'Alexandria', 'Ephésios', 'Gizé', 'Halicarnassos', 'Babilônia', 'Olímpia'].map((w) => `<option>${w}</option>`).join('')}
       </select>
       <button type="button" class="remove-player" aria-label="Remover jogador">${ICONS.trash}</button>
-      ${wonders ? `<details class="category-details"><summary>Detalhar categorias (opcional)</summary><div class="category-inputs">${CATEGORY_META.map(([k, l]) => `<label>${l}<input type="number" inputmode="numeric" min="0" step="1" data-category="${k}" placeholder="0"></label>`).join('')}</div></details>` : ''}
+      ${wonders ? `<details class="category-details"><summary>Detalhar categorias (total calculado automaticamente)</summary><div class="category-inputs">${CATEGORY_META.map(([k, l]) => `<label>${l}<input type="number" inputmode="numeric" min="0" step="1" data-category="${k}" placeholder="0"></label>`).join('')}</div></details>` : ''}
     `;
+    const scoreInput = row.querySelector('.player-score');
+    const categoryInputs = [...row.querySelectorAll('[data-category]')];
+    const syncScoreFromCategories = () => {
+      if (!categoryInputs.length) return;
+      const hasAny = categoryInputs.some((input) => input.value !== '');
+      if (!hasAny) {
+        scoreInput.readOnly = false;
+        scoreInput.dataset.autosum = '';
+        return;
+      }
+      const total = categoryInputs.reduce((sum, input) => sum + (input.value === '' ? 0 : number(input.value)), 0);
+      scoreInput.value = String(total);
+      scoreInput.readOnly = true;
+      scoreInput.dataset.autosum = '1';
+    };
+    categoryInputs.forEach((input) => input.addEventListener('input', syncScoreFromCategories));
+    scoreInput.addEventListener('input', () => { if (!scoreInput.readOnly) scoreInput.dataset.autosum = ''; });
     row.querySelector('.remove-player').addEventListener('click', () => {
       if ($('#player-entries').children.length > 2) row.remove();
     });
@@ -449,6 +467,19 @@
   function refreshFormSuggestions() {
     fillDatalist('venue-suggestions', BG.uniqueSortedValues(state.allMatches, 'venue'));
     fillDatalist('city-suggestions', BG.uniqueSortedValues(state.allMatches, 'city'));
+  }
+
+  function knownLocationForVenue(venue) {
+    const needle = String(venue || '').trim().toLocaleLowerCase('pt-BR');
+    if (!needle) return null;
+    for (let i = state.allMatches.length - 1; i >= 0; i--) {
+      const m = state.allMatches[i];
+      if (String(m.venue || '').trim().toLocaleLowerCase('pt-BR') !== needle) continue;
+      if (Number.isFinite(m.latitude) && Number.isFinite(m.longitude)) {
+        return { latitude: m.latitude, longitude: m.longitude, city: m.city || '' };
+      }
+    }
+    return null;
   }
 
   function openNewMatchPage() {
@@ -501,6 +532,13 @@
     $('#cancel-form')?.addEventListener('click', closeNewMatchPage);
     $('#form-game')?.addEventListener('change', toggleFormGame);
     $('#add-player')?.addEventListener('click', addPlayerRow);
+    $('#form-venue')?.addEventListener('input', (e) => {
+      const known = knownLocationForVenue(e.target.value);
+      if (!known) return;
+      $('#form-latitude').value = String(known.latitude);
+      $('#form-longitude').value = String(known.longitude);
+      if (known.city && !$('#form-city').value.trim()) $('#form-city').value = known.city;
+    });
 
     // Admin modal
     $('#admin-button')?.addEventListener('click', async () => {
@@ -546,9 +584,15 @@
         row.querySelectorAll('[data-category]').forEach((input) => {
           if (input.value !== '') categories[input.dataset.category] = number(input.value);
         });
+        const categoryValues = row.querySelectorAll('[data-category]');
+        const scoreInput = row.querySelector('.player-score');
+        const hasCategories = [...categoryValues].some((input) => input.value !== '');
+        const score = hasCategories
+          ? [...categoryValues].reduce((sum, input) => sum + (input.value === '' ? 0 : number(input.value)), 0)
+          : number(scoreInput.value);
         return {
           name: row.querySelector('.player-name').value.trim(),
-          score: number(row.querySelector('.player-score').value),
+          score,
           wonder: row.querySelector('.player-wonder').value,
           rank: 0,
           won: false,

@@ -691,14 +691,18 @@
         <label>Data<input id="form-date" type="date" required></label>
         <label>Local<input id="form-venue" type="text" list="venue-suggestions" placeholder="Ex.: Casa da Sogra" autocomplete="off"><datalist id="venue-suggestions"></datalist></label>
         <label>Cidade<input id="form-city" type="text" list="city-suggestions" placeholder="Ex.: João Pessoa" autocomplete="off"><datalist id="city-suggestions"></datalist></label>
-        <label>Latitude<input id="form-latitude" type="number" step="any" inputmode="decimal" placeholder="Opcional"></label>
-        <label>Longitude<input id="form-longitude" type="number" step="any" inputmode="decimal" placeholder="Opcional"></label>
+        <label>Latitude<input id="form-latitude" type="number" step="any" inputmode="decimal" placeholder="Preenchido ao selecionar local conhecido"></label>
+        <label>Longitude<input id="form-longitude" type="number" step="any" inputmode="decimal" placeholder="Preenchido ao selecionar local conhecido"></label>
         <label id="variant-label">Modo<select id="form-variant"><option>Padrão</option><option>Aleatório</option></select></label>
         <label id="side-label" class="hidden">Lado<select id="form-side"><option>A</option><option>B</option></select></label>
       </div>
       <div class="player-entry-heading">
         <h3>Jogadores e pontuação</h3>
         <button type="button" class="text-button" id="add-player">+ Adicionar jogador</button>
+      </div>
+      <div id="wonders-iconography" class="wonders-iconography hidden" aria-hidden="true">
+        <img src="./assets/VictoryPoints7wonders.jpg" alt="Iconografia das categorias de pontuação do 7 Wonders" loading="lazy">
+        <p class="wonders-iconography-caption">Referência visual das categorias de pontuação do 7 Wonders.</p>
       </div>
       <div id="player-entries" class="player-entries"></div>
       <div class="dialog-actions page-actions">

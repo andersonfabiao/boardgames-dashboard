@@ -2750,6 +2750,37 @@ footer {
   font-size: var(--text-sm);
 }
 
+.player-score[readonly] {
+  background: var(--surface-soft);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.wonders-iconography {
+  margin: var(--sp-4) 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-soft);
+  padding: var(--sp-3);
+}
+
+.wonders-iconography img {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  height: auto;
+  margin: 0 auto;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+}
+
+.wonders-iconography-caption {
+  margin: var(--sp-2) 0 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
 .dialog-actions {
   display: flex;
   flex-wrap: wrap;
