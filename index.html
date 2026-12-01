@@ -10,14 +10,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="styles.css?v=20261201c">
+  <link rel="stylesheet" href="styles.css?v=20261201d">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="supabase-config.js" defer></script>
-  <script src="app.js?v=20261201" defer></script>
+  <script src="app.js?v=20261201d" defer></script>
   <script src="charts.js" defer></script>
-  <script src="views.js?v=20261201c" defer></script>
+  <script src="views.js?v=20261201d" defer></script>
 </head>
 <body data-theme="azul" data-mode="dark">
   <div class="ambient-pattern" aria-hidden="true"></div>
@@ -68,7 +68,8 @@
         </button>
         <input type="file" id="import-file-input" class="hidden" accept=".json,application/json">
         <button class="quiet-button" id="admin-button" type="button" title="Área do administrador" aria-label="Área do administrador">
-          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <svg class="ico admin-icon-locked" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <svg class="ico admin-icon-unlocked" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
           <span class="btn-label" id="admin-button-label">Admin</span>
         </button>
         <button class="add-button header-add-btn hidden" id="open-form" type="button">
@@ -81,7 +82,8 @@
 
   <!-- Mobile Floating Action Button (FAB) for "+ Nova partida" -->
   <button class="mobile-fab hidden" id="open-form-fab" type="button" aria-label="Registrar nova partida" title="Nova partida">
-    <svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    <span>Nova partida</span>
   </button>
 
   <div class="shell">
@@ -666,14 +668,49 @@
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
-      <p class="admin-copy">Informe o e-mail autorizado para receber um link de acesso mágico e registrar novas partidas.</p>
-      <label class="admin-email-label">E-mail
-        <input id="admin-email" type="email" autocomplete="email" inputmode="email" required placeholder="seu@email.com">
-      </label>
-      <div class="dialog-actions">
-        <p id="admin-message" role="status"></p>
-        <button type="button" class="quiet-button" id="cancel-admin">Cancelar</button>
-        <button type="submit" class="add-button">Enviar link de acesso</button>
+
+      <!-- Logged-out view: Magic link + optional 6-digit OTP code -->
+      <div id="admin-login-view">
+        <p class="admin-copy">Informe o e-mail autorizado para receber um link de acesso mágico e registrar novas partidas.</p>
+        <label class="admin-email-label">E-mail
+          <input id="admin-email" type="email" autocomplete="email" inputmode="email" required placeholder="seu@email.com">
+        </label>
+        <div class="admin-otp-toggle-row">
+          <button type="button" class="text-button" id="toggle-admin-otp">Entrar com código de 6 dígitos</button>
+        </div>
+        <div id="admin-otp-section" class="admin-otp-section hidden">
+          <label class="admin-email-label">Código do e-mail (6 dígitos)
+            <input id="admin-otp-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="000000">
+          </label>
+          <button type="button" class="add-button admin-otp-btn" id="verify-admin-otp">Confirmar código</button>
+        </div>
+        <p class="admin-ios-tip"><strong>Dica no iPhone:</strong> se o app de e-mail abrir o link dentro dele mesmo, toque no ícone do Safari (canto inferior) ou copie o link e cole no Safari.</p>
+        <div class="dialog-actions">
+          <p id="admin-message" role="status"></p>
+          <button type="button" class="quiet-button" id="cancel-admin">Cancelar</button>
+          <button type="submit" class="add-button" id="send-admin-link">Enviar link de acesso</button>
+        </div>
+      </div>
+
+      <!-- Logged-in view: Quick actions & explicit Sign out -->
+      <div id="admin-session-view" class="hidden">
+        <div class="admin-session-card">
+          <span class="admin-session-badge" id="admin-session-badge">Administrador ativo</span>
+          <p class="admin-session-email" id="admin-session-email"></p>
+        </div>
+        <div class="admin-session-actions">
+          <button type="button" class="add-button" id="admin-action-new-match">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Nova partida</span>
+          </button>
+          <button type="button" class="quiet-button" id="admin-action-import">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Importar JSON</span>
+          </button>
+          <button type="button" class="quiet-button admin-signout-btn" id="admin-action-signout">
+            <span>Sair da área admin</span>
+          </button>
+        </div>
       </div>
     </form>
   </dialog>

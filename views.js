@@ -816,34 +816,128 @@
     });
 
     // Admin modal
-    $('#admin-button')?.addEventListener('click', async () => {
-      if (state.signedInUser) {
-        await supabaseClient.auth.signOut();
-        BG.showToast('Sessão encerrada.');
-        return;
+    BG.views.syncAdminDialog = () => {
+      const signedIn = Boolean(state.signedInUser);
+      const isAdmin = Boolean(state.adminUser);
+      $('#admin-login-view')?.classList.toggle('hidden', signedIn);
+      $('#admin-session-view')?.classList.toggle('hidden', !signedIn);
+      if (signedIn) {
+        const badge = $('#admin-session-badge');
+        const emailEl = $('#admin-session-email');
+        if (badge) {
+          badge.textContent = isAdmin ? 'Administrador ativo' : 'Conta sem acesso de administrador';
+          badge.classList.toggle('is-denied', !isAdmin);
+        }
+        if (emailEl) emailEl.textContent = state.signedInUser.email || '';
+        $('#admin-action-new-match')?.classList.toggle('hidden', !isAdmin);
+        $('#admin-action-import')?.classList.toggle('hidden', !isAdmin);
       }
+    };
+
+    $('#admin-button')?.addEventListener('click', () => {
       if (!supabaseClient || !state.databaseOnline) {
         BG.showToast('A conexão com a base ainda não está disponível.');
         return;
       }
       $('#admin-message').textContent = '';
+      BG.views.syncAdminDialog();
       $('#admin-dialog').showModal();
     });
     $('#close-admin')?.addEventListener('click', () => $('#admin-dialog').close());
     $('#cancel-admin')?.addEventListener('click', () => $('#admin-dialog').close());
+    $('#toggle-admin-otp')?.addEventListener('click', () => {
+      const sec = $('#admin-otp-section');
+      if (!sec) return;
+      sec.classList.toggle('hidden');
+      if (!sec.classList.contains('hidden')) $('#admin-otp-code')?.focus();
+    });
+
+    async function verifyAdminOtpCode() {
+      const email = $('#admin-email').value.trim().toLowerCase();
+      const token = ($('#admin-otp-code')?.value || '').replace(/\s+/g, '');
+      const msg = $('#admin-message');
+      const btn = $('#verify-admin-otp');
+      if (!supabaseClient) {
+        msg.textContent = 'A configuração do Supabase está incompleta.';
+        return;
+      }
+      if (!email) {
+        msg.textContent = 'Informe o mesmo e-mail acima para confirmar o código.';
+        $('#admin-email')?.focus();
+        return;
+      }
+      if (token.length < 6) {
+        msg.textContent = 'Digite o código de 6 dígitos recebido por e-mail.';
+        $('#admin-otp-code')?.focus();
+        return;
+      }
+      if (btn) btn.disabled = true;
+      msg.textContent = 'Verificando código…';
+      try {
+        const { data, error } = await supabaseClient.auth.verifyOtp({ email, token, type: 'email' });
+        if (error) {
+          msg.textContent = `Código inválido ou expirado: ${error.message}`;
+          return;
+        }
+        if ($('#admin-otp-code')) $('#admin-otp-code').value = '';
+        await BG.updateAdminUI(data?.user || data?.session?.user || null, { showFeedback: true });
+        BG.views.syncAdminDialog();
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    $('#verify-admin-otp')?.addEventListener('click', verifyAdminOtpCode);
+    $('#admin-otp-code')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        verifyAdminOtpCode();
+      }
+    });
+
+    $('#admin-action-new-match')?.addEventListener('click', () => {
+      $('#admin-dialog')?.close();
+      openNewMatchPage();
+    });
+    $('#admin-action-import')?.addEventListener('click', () => {
+      $('#admin-dialog')?.close();
+      const fileInput = $('#import-file-input');
+      if (fileInput) {
+        fileInput.value = '';
+        fileInput.click();
+      }
+    });
+    $('#admin-action-signout')?.addEventListener('click', async () => {
+      await supabaseClient.auth.signOut();
+      $('#admin-dialog')?.close();
+      BG.showToast('Sessão encerrada.');
+    });
 
     $('#admin-form')?.addEventListener('submit', async (event) => {
       event.preventDefault();
       const email = $('#admin-email').value.trim().toLowerCase();
+      if (!email) {
+        $('#admin-message').textContent = 'Informe seu e-mail autorizado.';
+        return;
+      }
       if (!supabaseClient) {
         $('#admin-message').textContent = 'A configuração do Supabase está incompleta.';
         return;
       }
-      const redirectTo = `${location.origin}${location.pathname}`;
-      const { error } = await supabaseClient.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo } });
-      $('#admin-message').textContent = error
-        ? `Não consegui enviar o link: ${error.message}`
-        : 'Link enviado. Abra o e-mail neste dispositivo para entrar na área do administrador.';
+      const sendBtn = $('#send-admin-link');
+      if (sendBtn) sendBtn.disabled = true;
+      try {
+        const redirectTo = new URL('./', location.href).href;
+        const { error } = await supabaseClient.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo } });
+        if (error) {
+          $('#admin-message').textContent = `Não consegui enviar o link: ${error.message}`;
+          return;
+        }
+        $('#admin-message').textContent = 'Link enviado! Abra no Safari neste iPhone ou digite o código de 6 dígitos (se incluído no e-mail).';
+        $('#admin-otp-section')?.classList.remove('hidden');
+      } finally {
+        if (sendBtn) sendBtn.disabled = false;
+      }
     });
 
     // Save new match

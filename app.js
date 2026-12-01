@@ -5,8 +5,42 @@
 (() => {
   const DATA_URL = './data/partidas.json';
   const SUPABASE_CONFIG = window.BOARDGAMES_SUPABASE || {};
+
+  // Capture auth callback params BEFORE Supabase JS consumes/clears location.hash
+  function parseAuthParamsFromUrl() {
+    const query = new URLSearchParams(location.search);
+    const hashStr = location.hash.startsWith('#') ? location.hash.slice(1) : location.hash;
+    const hash = new URLSearchParams(hashStr);
+    const get = (k) => query.get(k) || hash.get(k) || '';
+    const error = get('error');
+    const errorCode = get('error_code');
+    const errorDescription = get('error_description');
+    const code = query.get('code') || '';
+    const tokenHash = query.get('token_hash') || '';
+    const type = query.get('type') || hash.get('type') || '';
+    const hasAccessToken = Boolean(hash.get('access_token'));
+    return {
+      error,
+      errorCode,
+      errorDescription,
+      code,
+      tokenHash,
+      type,
+      hasCallback: Boolean(error || code || tokenHash || hasAccessToken)
+    };
+  }
+
+  const initialAuthUrl = parseAuthParamsFromUrl();
+
   const supabaseClient = SUPABASE_CONFIG.url && SUPABASE_CONFIG.publishableKey && window.supabase?.createClient
-    ? window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.publishableKey)
+    ? window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.publishableKey, {
+        auth: {
+          flowType: 'implicit',
+          detectSessionInUrl: true,
+          persistSession: true,
+          autoRefreshToken: true
+        }
+      })
     : null;
   const STORE_KEY = 'boardgames-dashboard.local-matches.v2';
   const LEGACY_STORE_KEY = 'boardgames-dashboard.matches.v1';
@@ -295,13 +329,14 @@
     return theme.palette[hash % theme.palette.length];
   };
 
-  BG.showToast = (message) => {
+  BG.showToast = (message, durationMs) => {
     const node = $('#toast');
     if (!node) return;
     node.textContent = message;
     node.classList.add('show');
     clearTimeout(state.toastTimer);
-    state.toastTimer = setTimeout(() => node.classList.remove('show'), 2800);
+    const ms = durationMs || (String(message).length > 65 ? 5500 : 3000);
+    state.toastTimer = setTimeout(() => node.classList.remove('show'), ms);
   };
 
   BG.normalizeMatches = (list) => {
@@ -908,7 +943,33 @@
     BG.render();
   };
 
-  BG.updateAdminUI = async (user, showDenied = false) => {
+  let announcedAdminSessionId = null;
+
+  function cleanAuthParamsFromUrl() {
+    if (!initialAuthUrl.hasCallback && !location.hash.includes('access_token') && !location.search.includes('code=')) return;
+    try {
+      const url = new URL(location.href);
+      ['code', 'token_hash', 'type', 'error', 'error_code', 'error_description'].forEach((k) => url.searchParams.delete(k));
+      const hash = url.hash || '';
+      if (/access_token=|refresh_token=|error=|error_code=|type=magiclink/i.test(hash)) {
+        url.hash = '';
+      }
+      history.replaceState(null, '', url.pathname + url.search + url.hash);
+    } catch (_) {}
+  }
+
+  function formatAuthCallbackError({ error, errorCode, errorDescription }) {
+    const code = (errorCode || error || '').toLowerCase();
+    if (code === 'otp_expired' || /expired|invalid/i.test(errorDescription || '')) {
+      return 'O link de acesso expirou ou já foi usado (no iPhone, apps de e-mail podem pré-carregar o link). Solicite um novo link ou use o código de 6 dígitos.';
+    }
+    if (errorDescription) return `Não foi possível entrar: ${errorDescription.replace(/\+/g, ' ')}`;
+    return 'Não foi possível concluir o acesso de administrador. Tente novamente.';
+  }
+
+  BG.updateAdminUI = async (user, opts = false) => {
+    const options = typeof opts === 'boolean' ? { showFeedback: opts } : (opts || {});
+    const showFeedback = Boolean(options.showFeedback);
     state.signedInUser = user || null;
     let authorized = false;
     let accessCheckFailed = false;
@@ -920,12 +981,33 @@
     state.adminUser = authorized ? user : null;
     const adminBtn = $('#admin-button');
     const adminLabel = $('#admin-button-label');
-    if (adminBtn) adminBtn.classList.toggle('hidden', !supabaseClient);
-    if (adminLabel) adminLabel.textContent = state.adminUser ? 'Sair admin' : state.signedInUser ? 'Sair' : 'Admin';
+    if (adminBtn) {
+      adminBtn.classList.toggle('hidden', !supabaseClient);
+      adminBtn.classList.toggle('is-admin-active', Boolean(state.adminUser));
+      const labelTitle = state.adminUser
+        ? `Administrador ativo (${state.adminUser.email || ''}) — abrir opções`
+        : state.signedInUser
+          ? 'Conta conectada — abrir opções'
+          : 'Área do administrador';
+      adminBtn.setAttribute('title', labelTitle);
+      adminBtn.setAttribute('aria-label', labelTitle);
+    }
+    if (adminLabel) adminLabel.textContent = state.adminUser ? 'Admin ativo' : state.signedInUser ? 'Conta' : 'Admin';
+    const isNewMatchOpen = !$('#new-match-page')?.classList.contains('hidden');
     const hideAdd = Boolean(supabaseClient) && (!state.databaseOnline || !state.adminUser);
     $('#open-form')?.classList.toggle('hidden', hideAdd);
-    $('#open-form-fab')?.classList.toggle('hidden', hideAdd);
-    if (showDenied && state.signedInUser && !state.adminUser) {
+    $('#open-form-fab')?.classList.toggle('hidden', hideAdd || isNewMatchOpen);
+    BG.views.syncAdminDialog?.();
+
+    if (state.adminUser) {
+      cleanAuthParamsFromUrl();
+      if (showFeedback && announcedAdminSessionId !== state.adminUser.id) {
+        announcedAdminSessionId = state.adminUser.id;
+        BG.showToast('Modo administrador ativado! Toque em + Nova partida.');
+      }
+    } else if (!state.signedInUser) {
+      announcedAdminSessionId = null;
+    } else if (showFeedback && state.signedInUser && !state.adminUser) {
       BG.showToast(accessCheckFailed ? 'Não consegui verificar a permissão. Tente novamente.' : 'Esta conta não tem acesso de administrador.');
     }
   };
@@ -1056,13 +1138,47 @@
 
       state.allMatches = BG.normalizeMatches([...state.seedMatches, ...state.localMatches]);
       $('#reset-button')?.classList.toggle('hidden', Boolean(supabaseClient));
-      await BG.updateAdminUI(state.adminUser);
       if (supabaseClient) {
+        if (initialAuthUrl.error) {
+          BG.showToast(formatAuthCallbackError(initialAuthUrl));
+          cleanAuthParamsFromUrl();
+        } else if (initialAuthUrl.tokenHash) {
+          const { error: otpErr } = await supabaseClient.auth.verifyOtp({
+            token_hash: initialAuthUrl.tokenHash,
+            type: initialAuthUrl.type || 'magiclink'
+          });
+          if (otpErr) BG.showToast(formatAuthCallbackError({ errorDescription: otpErr.message }));
+        } else if (initialAuthUrl.code) {
+          const { data: pre } = await supabaseClient.auth.getSession();
+          if (!pre?.session) {
+            const { error: codeErr } = await supabaseClient.auth.exchangeCodeForSession(initialAuthUrl.code);
+            if (codeErr) {
+              BG.showToast('Link aberto em outro navegador do iPhone. Copie o link para o Safari ou use o código de 6 dígitos na área Admin.');
+            }
+          }
+        }
+
         const { data: { session } } = await supabaseClient.auth.getSession();
-        await BG.updateAdminUI(session?.user || null);
-        supabaseClient.auth.onAuthStateChange((event, session) => {
-          window.setTimeout(() => BG.updateAdminUI(session?.user || null, event === 'SIGNED_IN'), 0);
+        await BG.updateAdminUI(session?.user || null, { showFeedback: initialAuthUrl.hasCallback });
+        if (initialAuthUrl.hasCallback && !initialAuthUrl.error && !session?.user) {
+          // Wait briefly in case Supabase finishes parsing URL hash asynchronously
+          window.setTimeout(async () => {
+            const { data: { session: lateSession } } = await supabaseClient.auth.getSession();
+            if (lateSession?.user) {
+              await BG.updateAdminUI(lateSession.user, { showFeedback: true });
+            } else if (!state.signedInUser) {
+              BG.showToast('Não consegui concluir o login pelo link. No iPhone, tente abrir o link no Safari ou usar o código de 6 dígitos.');
+            }
+          }, 1200);
+        }
+
+        supabaseClient.auth.onAuthStateChange((event, nextSession) => {
+          window.setTimeout(() => {
+            BG.updateAdminUI(nextSession?.user || null, { showFeedback: event === 'SIGNED_IN' });
+          }, 0);
         });
+      } else {
+        await BG.updateAdminUI(null);
       }
       BG.buildFilterOptions();
       BG.render();
