@@ -10,6 +10,7 @@
     : null;
   const STORE_KEY = 'boardgames-dashboard.local-matches.v2';
   const LEGACY_STORE_KEY = 'boardgames-dashboard.matches.v1';
+  const PLAYERS_STORE_KEY = 'boardgames-dashboard.players.v1';
   const COLOR_MODE_KEY = 'boardgames-dashboard.color-mode.v1';
 
   // Color-blind-safe harmonized palettes (Okabe-Ito inspired, 8 distinct hues)
@@ -59,6 +60,9 @@
     localMatches: [],
     allMatches: [],
     currentMatches: [],
+    registeredPlayers: [],
+    localPlayers: [],
+    playersTableAvailable: false,
     activeGame: 'Azul',
     colorMode: savedColorMode(), // null = iconic default per game (Azul light, 7 Wonders dark)
     activeTab: 'overview',
@@ -84,6 +88,7 @@
     DATA_URL,
     STORE_KEY,
     LEGACY_STORE_KEY,
+    PLAYERS_STORE_KEY,
     CATEGORY_META,
     ICONS,
     supabaseClient,
@@ -101,6 +106,26 @@
 
   BG.gameMatches = () => state.allMatches.filter((m) => m.game === state.activeGame);
   BG.uniquePlayers = (matches) => [...new Set(matches.flatMap((m) => m.players.map((p) => p.name).filter(Boolean)))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  BG.allKnownPlayers = () => {
+    const byKey = new Map();
+    const sources = [
+      ...BG.uniquePlayers(state.allMatches),
+      ...(state.registeredPlayers || []),
+      ...(state.localPlayers || [])
+    ];
+    for (const raw of sources) {
+      const name = String(raw || '').trim().replace(/\s+/g, ' ');
+      if (!name) continue;
+      const key = name.toLocaleLowerCase('pt-BR');
+      if (!byKey.has(key)) byKey.set(key, name);
+    }
+    return [...byKey.values()].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  };
+  BG.persistLocalPlayers = () => {
+    try {
+      localStorage.setItem(PLAYERS_STORE_KEY, JSON.stringify(state.localPlayers));
+    } catch (_) {}
+  };
   BG.uniqueSortedValues = (matches, key) => [...new Set(matches.map((m) => String(m[key] || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
   BG.getEffectiveMode = () => state.colorMode || 'dark';
@@ -980,6 +1005,16 @@
       }, 180);
     });
 
+    // Load saved local players (fallback when offline or before players table migration)
+    try {
+      const savedPlayers = JSON.parse(localStorage.getItem(PLAYERS_STORE_KEY) || '[]');
+      if (Array.isArray(savedPlayers)) {
+        state.localPlayers = savedPlayers.map((n) => String(n || '').trim()).filter(Boolean);
+      }
+    } catch (_) {
+      state.localPlayers = [];
+    }
+
     // Load data (Supabase with JSON fallback)
     try {
       if (supabaseClient) {
@@ -990,6 +1025,16 @@
         if (error) throw error;
         state.seedMatches = BG.normalizeMatches(data.map((m) => ({ ...m, date: m.match_date })));
         state.databaseOnline = true;
+        try {
+          const { data: playersData, error: playersErr } = await supabaseClient
+            .from('players')
+            .select('name')
+            .order('name');
+          if (!playersErr && Array.isArray(playersData)) {
+            state.registeredPlayers = playersData.map((r) => String(r.name || '').trim()).filter(Boolean);
+            state.playersTableAvailable = true;
+          }
+        } catch (_) {}
       } else {
         const response = await fetch(DATA_URL, { cache: 'no-cache' });
         if (!response.ok) throw new Error('Não consegui abrir o histórico integrado.');

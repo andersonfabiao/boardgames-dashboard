@@ -409,50 +409,149 @@
   // MODALS (NOVA PARTIDA, ADMIN), EXPORTAR & APAGAR DADOS
   // ========================================================================
 
+  const makeCardIcon = (fill) => `
+    <svg class="vp-ico vp-ico-card" viewBox="0 0 20 26" aria-hidden="true">
+      <rect x="2" y="1.5" width="16" height="23" rx="2.6" fill="${fill}" stroke="#18120c" stroke-width="1.8"/>
+      <rect x="4" y="3.5" width="12" height="19" rx="1.4" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
+    </svg>`;
+
+  const VP_ICONS = {
+    wreath: `
+      <svg class="vp-ico vp-ico-wreath" viewBox="0 0 28 24" aria-hidden="true">
+        <path d="M10.5 20.5C5.2 18.2 3.2 12.2 5.4 6.5c.8-2 2.2-3.6 3.8-4.5" fill="none" stroke="#4ea832" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M17.5 20.5c5.3-2.3 7.3-8.3 5.1-14-.8-2-2.2-3.6-3.8-4.5" fill="none" stroke="#4ea832" stroke-width="1.8" stroke-linecap="round"/>
+        <g fill="#69c441" stroke="#2c631a" stroke-width="0.6">
+          <ellipse cx="6.2" cy="16.8" rx="2.6" ry="1.3" transform="rotate(-32 6.2 16.8)"/>
+          <ellipse cx="4.8" cy="12.5" rx="2.6" ry="1.3" transform="rotate(-12 4.8 12.5)"/>
+          <ellipse cx="5.5" cy="8.1" rx="2.5" ry="1.3" transform="rotate(14 5.5 8.1)"/>
+          <ellipse cx="8" cy="4.6" rx="2.3" ry="1.2" transform="rotate(36 8 4.6)"/>
+          <ellipse cx="21.8" cy="16.8" rx="2.6" ry="1.3" transform="rotate(32 21.8 16.8)"/>
+          <ellipse cx="23.2" cy="12.5" rx="2.6" ry="1.3" transform="rotate(12 23.2 12.5)"/>
+          <ellipse cx="22.5" cy="8.1" rx="2.5" ry="1.3" transform="rotate(-14 22.5 8.1)"/>
+          <ellipse cx="20" cy="4.6" rx="2.3" ry="1.2" transform="rotate(-36 20 4.6)"/>
+        </g>
+      </svg>`,
+    military: makeCardIcon('#d91e23'),
+    coins: `
+      <svg class="vp-ico vp-ico-coin" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" fill="#e6d64a" stroke="#4f4311" stroke-width="1.6"/>
+        <circle cx="12" cy="12" r="7.4" fill="#d9c63b" stroke="#8c7a1a" stroke-width="1.1"/>
+        <path d="M8.5 8.5a5.5 5.5 0 0 1 7.2-0.4" fill="none" stroke="rgba(255,255,255,0.58)" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>`,
+    base: `
+      <svg class="vp-ico vp-ico-pyramid" viewBox="0 0 32 24" aria-hidden="true">
+        <polygon points="6.5,14.5 2.5,18.5 16,22.5 16,17.8" fill="#f5df38" stroke="#18120c" stroke-width="1.1" stroke-linejoin="round"/>
+        <polygon points="25.5,14.5 29.5,18.5 16,22.5 16,17.8" fill="#c6ae22" stroke="#18120c" stroke-width="1.1" stroke-linejoin="round"/>
+        <polygon points="10.8,9.2 7.2,13 16,16 16,11.6" fill="#f7e446" stroke="#18120c" stroke-width="1.1" stroke-linejoin="round"/>
+        <polygon points="21.2,9.2 24.8,13 16,16 16,11.6" fill="#c9b124" stroke="#18120c" stroke-width="1.1" stroke-linejoin="round"/>
+        <polygon points="16,2 11.2,8 16,9.8" fill="#fcf064" stroke="#18120c" stroke-width="1.1" stroke-linejoin="round"/>
+        <polygon points="16,2 20.8,8 16,9.8" fill="#cfb728" stroke="#18120c" stroke-width="1.1" stroke-linejoin="round"/>
+      </svg>`,
+    civilian: makeCardIcon('#1477bc'),
+    trade: makeCardIcon('#ed7518'),
+    science: makeCardIcon('#0d8c3a'),
+    guilds: makeCardIcon('#6d2b85')
+  };
+
+  // Official 7 Wonders scorepad order matching assets/VictoryPoints7wonders.jpg
+  const WONDERS_SCORE_CATEGORIES = [
+    { key: 'military', label: 'Militar',  accent: '#d91e23', icon: VP_ICONS.military },
+    { key: 'coins',    label: 'Moedas',   accent: '#e6d64a', icon: VP_ICONS.coins },
+    { key: 'base',     label: 'Base',     accent: '#f5df38', icon: VP_ICONS.base },
+    { key: 'civilian', label: 'Civil',    accent: '#1477bc', icon: VP_ICONS.civilian },
+    { key: 'trade',    label: 'Comércio', accent: '#ed7518', icon: VP_ICONS.trade },
+    { key: 'science',  label: 'Ciência',  accent: '#0d8c3a', icon: VP_ICONS.science },
+    { key: 'guilds',   label: 'Guildas',  accent: '#6d2b85', icon: VP_ICONS.guilds }
+  ];
+
+  function buildPlayerOptionsHtml(selected = '') {
+    const players = BG.allKnownPlayers ? BG.allKnownPlayers() : BG.uniquePlayers(state.allMatches);
+    return '<option value="">Selecione o jogador…</option>' + players.map((p) => {
+      const isSelected = selected && p.toLocaleLowerCase('pt-BR') === selected.toLocaleLowerCase('pt-BR');
+      return `<option value="${escapeHtml(p)}"${isSelected ? ' selected' : ''}>${escapeHtml(p)}</option>`;
+    }).join('');
+  }
+
+  function refreshPlayerSelects(autoSelectName = '') {
+    let assigned = false;
+    $$('#player-entries .player-name').forEach((sel) => {
+      const cur = sel.value;
+      let target = cur;
+      if (!cur && autoSelectName && !assigned) {
+        target = autoSelectName;
+        assigned = true;
+      }
+      sel.innerHTML = buildPlayerOptionsHtml(target);
+      if (target) sel.value = target;
+    });
+  }
+
   function toggleFormGame() {
     const wonders = $('#form-game').value === '7 Wonders';
     $('#variant-label').classList.toggle('hidden', wonders);
     $('#side-label').classList.toggle('hidden', !wonders);
-    $('#wonders-iconography')?.classList.toggle('hidden', !wonders);
+    $('#wonders-score-hint')?.classList.toggle('hidden', !wonders);
     $('#player-entries').innerHTML = '';
     addPlayerRow();
     addPlayerRow();
   }
 
   function addPlayerRow() {
-    const i = $('#player-entries').children.length;
     const wonders = $('#form-game').value === '7 Wonders';
     const row = document.createElement('div');
-    row.className = 'player-row';
-    const options = BG.uniquePlayers(state.allMatches).map((p) => `<option value="${escapeHtml(p)}">`).join('');
-    row.innerHTML = `
-      <input class="player-name" list="known-players-${i}" placeholder="Nome do jogador" required>
-      <datalist id="known-players-${i}">${options}</datalist>
-      <input class="player-score" type="number" inputmode="numeric" placeholder="Pontos" required>
-      <select class="player-wonder ${wonders ? '' : 'hidden'}">
-        <option value="">Maravilha</option>
-        ${['Rhodos', 'Alexandria', 'Ephésios', 'Gizé', 'Halicarnassos', 'Babilônia', 'Olímpia'].map((w) => `<option>${w}</option>`).join('')}
-      </select>
-      <button type="button" class="remove-player" aria-label="Remover jogador">${ICONS.trash}</button>
-      ${wonders ? `<details class="category-details"><summary>Detalhar categorias (total calculado automaticamente)</summary><div class="category-inputs">${CATEGORY_META.map(([k, l]) => `<label>${l}<input type="number" inputmode="numeric" min="0" step="1" data-category="${k}" placeholder="0"></label>`).join('')}</div></details>` : ''}
-    `;
+    row.className = `player-row${wonders ? ' is-wonders' : ''}`;
+    const playerOptions = buildPlayerOptionsHtml();
+
+    if (wonders) {
+      row.innerHTML = `
+        <div class="player-row-top">
+          <select class="player-name" aria-label="Jogador" required>${playerOptions}</select>
+          <select class="player-wonder" aria-label="Maravilha">
+            <option value="">Maravilha</option>
+            ${['Rhodos', 'Alexandria', 'Ephésios', 'Gizé', 'Halicarnassos', 'Babilônia', 'Olímpia'].map((w) => `<option>${w}</option>`).join('')}
+          </select>
+          <div class="player-total-box" title="Total calculado automaticamente pela soma das categorias">
+            ${VP_ICONS.wreath}
+            <input class="player-score" type="number" readonly tabindex="-1" value="0" aria-label="Pontuação total calculada">
+            <span class="player-total-unit">pts</span>
+          </div>
+          <button type="button" class="remove-player" aria-label="Remover jogador">${ICONS.trash}</button>
+        </div>
+        <div class="category-inputs">
+          ${WONDERS_SCORE_CATEGORIES.map(({ key, label, accent, icon }) => `
+            <label class="category-chip" style="--cat-accent:${accent}">
+              <span class="category-chip-head">${icon}<span>${label}</span></span>
+              <input type="number" step="1" data-category="${key}" placeholder="0" aria-label="${label}">
+            </label>
+          `).join('')}
+        </div>
+      `;
+    } else {
+      row.innerHTML = `
+        <select class="player-name" aria-label="Jogador" required>${playerOptions}</select>
+        <input class="player-score" type="number" step="1" placeholder="Pontos" aria-label="Pontos" required>
+        <button type="button" class="remove-player" aria-label="Remover jogador">${ICONS.trash}</button>
+      `;
+    }
+
     const scoreInput = row.querySelector('.player-score');
+    const totalBox = row.querySelector('.player-total-box');
     const categoryInputs = [...row.querySelectorAll('[data-category]')];
     const syncScoreFromCategories = () => {
       if (!categoryInputs.length) return;
-      const hasAny = categoryInputs.some((input) => input.value !== '');
-      if (!hasAny) {
-        scoreInput.readOnly = false;
-        scoreInput.dataset.autosum = '';
-        return;
-      }
-      const total = categoryInputs.reduce((sum, input) => sum + (input.value === '' ? 0 : number(input.value)), 0);
+      const total = categoryInputs.reduce((sum, input) => {
+        const raw = input.value.trim();
+        return sum + (raw === '' ? 0 : number(raw));
+      }, 0);
       scoreInput.value = String(total);
-      scoreInput.readOnly = true;
-      scoreInput.dataset.autosum = '1';
+      totalBox?.classList.toggle('is-negative', total < 0);
     };
-    categoryInputs.forEach((input) => input.addEventListener('input', syncScoreFromCategories));
-    scoreInput.addEventListener('input', () => { if (!scoreInput.readOnly) scoreInput.dataset.autosum = ''; });
+    categoryInputs.forEach((input) => {
+      input.addEventListener('input', syncScoreFromCategories);
+      input.addEventListener('change', syncScoreFromCategories);
+    });
+    if (wonders) syncScoreFromCategories();
+
     row.querySelector('.remove-player').addEventListener('click', () => {
       if ($('#player-entries').children.length > 2) row.remove();
     });
@@ -464,9 +563,21 @@
     if (list) list.innerHTML = values.map((v) => `<option value="${escapeHtml(v)}">`).join('');
   }
 
-  function refreshFormSuggestions() {
-    fillDatalist('venue-suggestions', BG.uniqueSortedValues(state.allMatches, 'venue'));
-    fillDatalist('city-suggestions', BG.uniqueSortedValues(state.allMatches, 'city'));
+  function knownVenuesCatalog() {
+    const map = new Map();
+    for (const m of state.allMatches) {
+      const venue = String(m.venue || '').trim();
+      if (!venue) continue;
+      const key = venue.toLocaleLowerCase('pt-BR');
+      const prev = map.get(key) || { venue, city: '', latitude: null, longitude: null };
+      if (m.city) prev.city = String(m.city).trim();
+      if (Number.isFinite(m.latitude) && Number.isFinite(m.longitude)) {
+        prev.latitude = m.latitude;
+        prev.longitude = m.longitude;
+      }
+      map.set(key, prev);
+    }
+    return [...map.values()].sort((a, b) => a.venue.localeCompare(b.venue, 'pt-BR'));
   }
 
   function knownLocationForVenue(venue) {
@@ -479,7 +590,162 @@
         return { latitude: m.latitude, longitude: m.longitude, city: m.city || '' };
       }
     }
+    for (let i = state.allMatches.length - 1; i >= 0; i--) {
+      const m = state.allMatches[i];
+      if (String(m.venue || '').trim().toLocaleLowerCase('pt-BR') === needle) {
+        return { latitude: null, longitude: null, city: m.city || '' };
+      }
+    }
     return null;
+  }
+
+  function pulseAutofilled(ids) {
+    ids.forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      el.classList.remove('is-autofilled');
+      void el.offsetWidth;
+      el.classList.add('is-autofilled');
+    });
+  }
+
+  function applyKnownLocation(venueName, forceCity = false) {
+    const known = knownLocationForVenue(venueName);
+    if (!known) return false;
+    const filled = [];
+    if (known.latitude !== null && known.longitude !== null) {
+      $('#form-latitude').value = String(known.latitude);
+      $('#form-longitude').value = String(known.longitude);
+      filled.push('#form-latitude', '#form-longitude');
+    }
+    if (known.city && (forceCity || !$('#form-city').value.trim())) {
+      $('#form-city').value = known.city;
+      filled.push('#form-city');
+    }
+    if (filled.length) pulseAutofilled(filled);
+    return true;
+  }
+
+  function refreshFormSuggestions() {
+    const venueSelect = $('#form-venue-select');
+    if (venueSelect) {
+      const cur = venueSelect.value;
+      const venues = knownVenuesCatalog();
+      venueSelect.innerHTML =
+        '<option value="">Selecione um local…</option>' +
+        venues.map((v) => {
+          const label = v.city ? `${v.venue} (${v.city})` : v.venue;
+          return `<option value="${escapeHtml(v.venue)}">${escapeHtml(label)}</option>`;
+        }).join('') +
+        '<option value="__custom__">+ Outro local (digitar novo)…</option>';
+      if (cur && [...venueSelect.options].some((o) => o.value === cur)) venueSelect.value = cur;
+    }
+    fillDatalist('city-suggestions', BG.uniqueSortedValues(state.allMatches, 'city'));
+  }
+
+  function handleVenueSelectChange() {
+    const select = $('#form-venue-select');
+    const customInput = $('#form-venue');
+    if (!select || !customInput) return;
+    const val = select.value;
+    if (val === '__custom__') {
+      customInput.classList.remove('hidden');
+      customInput.value = '';
+      $('#form-city').value = '';
+      $('#form-latitude').value = '';
+      $('#form-longitude').value = '';
+      customInput.focus();
+      return;
+    }
+    customInput.classList.add('hidden');
+    customInput.value = val;
+    if (!val) {
+      $('#form-city').value = '';
+      $('#form-latitude').value = '';
+      $('#form-longitude').value = '';
+      return;
+    }
+    applyKnownLocation(val, true);
+  }
+
+  async function registerNewPlayer() {
+    const input = $('#new-player-name');
+    const msg = $('#new-player-message');
+    const btn = $('#register-player-btn');
+    if (!input || !msg) return;
+    const rawName = input.value.trim().replace(/\s+/g, ' ');
+    msg.classList.remove('is-success', 'is-error');
+    if (!rawName) {
+      msg.textContent = 'Informe o nome do novo jogador.';
+      msg.classList.add('is-error');
+      input.focus();
+      return;
+    }
+    const existing = (BG.allKnownPlayers ? BG.allKnownPlayers() : BG.uniquePlayers(state.allMatches))
+      .find((n) => n.toLocaleLowerCase('pt-BR') === rawName.toLocaleLowerCase('pt-BR'));
+    if (existing) {
+      msg.textContent = `O jogador "${existing}" já está cadastrado na base.`;
+      msg.classList.add('is-error');
+      refreshPlayerSelects(existing);
+      return;
+    }
+
+    if (btn) btn.disabled = true;
+    try {
+      if (supabaseClient && state.databaseOnline) {
+        if (!state.adminUser) {
+          msg.textContent = 'Entre na área do administrador para cadastrar novos jogadores na base.';
+          msg.classList.add('is-error');
+          return;
+        }
+        const { error } = await supabaseClient.from('players').insert({ name: rawName });
+        if (error) {
+          const isDuplicate = error.code === '23505';
+          const isMissingTable =
+            error.code === '42P01' ||
+            error.code === 'PGRST205' ||
+            /relation .*players.* does not exist|could not find the table .*players/i.test(error.message || '');
+          if (isDuplicate) {
+            state.registeredPlayers.push(rawName);
+            input.value = '';
+            refreshPlayerSelects(rawName);
+            msg.textContent = `Jogador "${rawName}" já estava na base e foi liberado para seleção.`;
+            msg.classList.add('is-success');
+            return;
+          }
+          if (isMissingTable) {
+            state.localPlayers.push(rawName);
+            BG.persistLocalPlayers?.();
+            input.value = '';
+            refreshPlayerSelects(rawName);
+            msg.textContent = `Jogador "${rawName}" adicionado para seleção. Aplique a migração SQL da tabela players no Supabase para persistir permanentemente.`;
+            msg.classList.add('is-success');
+            BG.showToast(`Jogador "${rawName}" liberado para seleção.`);
+            return;
+          }
+          msg.textContent = `Não consegui cadastrar: ${error.message}`;
+          msg.classList.add('is-error');
+          return;
+        }
+        state.registeredPlayers.push(rawName);
+        state.playersTableAvailable = true;
+        input.value = '';
+        refreshPlayerSelects(rawName);
+        msg.textContent = `Jogador "${rawName}" cadastrado na base de dados!`;
+        msg.classList.add('is-success');
+        BG.showToast(`Jogador "${rawName}" cadastrado na base.`);
+      } else {
+        state.localPlayers.push(rawName);
+        BG.persistLocalPlayers?.();
+        input.value = '';
+        refreshPlayerSelects(rawName);
+        msg.textContent = `Jogador "${rawName}" adicionado neste navegador!`;
+        msg.classList.add('is-success');
+        BG.showToast(`Jogador "${rawName}" adicionado.`);
+      }
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   }
 
   function openNewMatchPage() {
@@ -487,6 +753,12 @@
     $('#form-game').value = state.activeGame;
     $('#form-date').value = new Date().toISOString().slice(0, 10);
     $('#form-message').textContent = '';
+    const newPlayerMsg = $('#new-player-message');
+    if (newPlayerMsg) {
+      newPlayerMsg.textContent = '';
+      newPlayerMsg.classList.remove('is-success', 'is-error');
+    }
+    $('#form-venue')?.classList.add('hidden');
     refreshFormSuggestions();
     toggleFormGame();
     $('#new-match-page').classList.remove('hidden');
@@ -532,12 +804,15 @@
     $('#cancel-form')?.addEventListener('click', closeNewMatchPage);
     $('#form-game')?.addEventListener('change', toggleFormGame);
     $('#add-player')?.addEventListener('click', addPlayerRow);
-    $('#form-venue')?.addEventListener('input', (e) => {
-      const known = knownLocationForVenue(e.target.value);
-      if (!known) return;
-      $('#form-latitude').value = String(known.latitude);
-      $('#form-longitude').value = String(known.longitude);
-      if (known.city && !$('#form-city').value.trim()) $('#form-city').value = known.city;
+    $('#form-venue-select')?.addEventListener('change', handleVenueSelectChange);
+    $('#form-venue')?.addEventListener('input', (e) => applyKnownLocation(e.target.value, false));
+    $('#form-venue')?.addEventListener('change', (e) => applyKnownLocation(e.target.value, false));
+    $('#register-player-btn')?.addEventListener('click', registerNewPlayer);
+    $('#new-player-name')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        registerNewPlayer();
+      }
     });
 
     // Admin modal
@@ -574,33 +849,55 @@
     // Save new match
     $('#match-form')?.addEventListener('submit', async (event) => {
       event.preventDefault();
+      $('#form-message').textContent = '';
+      const game = $('#form-game').value;
+      const isWonders = game === '7 Wonders';
       const rows = [...$('#player-entries').querySelectorAll('.player-row')];
       if (rows.length < 2) {
         $('#form-message').textContent = 'Inclua ao menos dois jogadores.';
         return;
       }
+      if (!$('#form-date').value) {
+        $('#form-message').textContent = 'Informe a data da partida.';
+        return;
+      }
+      let missingManualScore = false;
       const players = rows.map((row) => {
         const categories = {};
-        row.querySelectorAll('[data-category]').forEach((input) => {
-          if (input.value !== '') categories[input.dataset.category] = number(input.value);
-        });
-        const categoryValues = row.querySelectorAll('[data-category]');
+        const categoryInputs = [...row.querySelectorAll('[data-category]')];
         const scoreInput = row.querySelector('.player-score');
-        const hasCategories = [...categoryValues].some((input) => input.value !== '');
-        const score = hasCategories
-          ? [...categoryValues].reduce((sum, input) => sum + (input.value === '' ? 0 : number(input.value)), 0)
-          : number(scoreInput.value);
+        let score = 0;
+        if (isWonders && categoryInputs.length) {
+          categoryInputs.forEach((input) => {
+            const raw = input.value.trim();
+            const val = raw === '' ? 0 : number(raw);
+            categories[input.dataset.category] = val;
+            score += val;
+          });
+        } else {
+          if (scoreInput.value.trim() === '') missingManualScore = true;
+          score = number(scoreInput.value);
+        }
         return {
           name: row.querySelector('.player-name').value.trim(),
           score,
-          wonder: row.querySelector('.player-wonder').value,
+          wonder: row.querySelector('.player-wonder')?.value || '',
           rank: 0,
           won: false,
           categories
         };
       });
       if (players.some((p) => !p.name)) {
-        $('#form-message').textContent = 'Preencha o nome de todos os jogadores.';
+        $('#form-message').textContent = 'Selecione o nome de todos os jogadores.';
+        return;
+      }
+      const uniqueNames = new Set(players.map((p) => p.name.toLocaleLowerCase('pt-BR')));
+      if (uniqueNames.size !== players.length) {
+        $('#form-message').textContent = 'Cada jogador pode aparecer apenas uma vez na mesma partida.';
+        return;
+      }
+      if (missingManualScore) {
+        $('#form-message').textContent = 'Preencha a pontuação de todos os jogadores.';
         return;
       }
       const sorted = players.slice().sort((a, b) => b.score - a.score);
@@ -611,19 +908,22 @@
         p.won = p.score === sorted[0].score;
         prev = p.score;
       });
-      const game = $('#form-game').value;
       const latitude = finiteCoordinate($('#form-latitude').value);
       const longitude = finiteCoordinate($('#form-longitude').value);
       if ((latitude === null) !== (longitude === null)) {
         $('#form-message').textContent = 'Preencha latitude e longitude juntas para localizar a partida no mapa.';
         return;
       }
+      const venueSelectVal = $('#form-venue-select')?.value || '';
+      const venue = venueSelectVal === '__custom__'
+        ? $('#form-venue').value.trim()
+        : (venueSelectVal || $('#form-venue').value).trim();
       const match = {
         id: `${Date.now()}`,
         game,
         date: $('#form-date').value,
         variant: game === 'Azul' ? $('#form-variant').value : $('#form-side').value,
-        venue: $('#form-venue').value.trim(),
+        venue,
         city: $('#form-city').value.trim(),
         latitude,
         longitude,
@@ -635,7 +935,8 @@
           $('#form-message').textContent = 'Entre na área do administrador para salvar partidas.';
           return;
         }
-        const { error } = await supabaseClient.from('matches').insert({ ...match, match_date: match.date });
+        const { date, ...dbMatch } = match;
+        const { error } = await supabaseClient.from('matches').insert({ ...dbMatch, match_date: date });
         if (error) {
           $('#form-message').textContent = `Não consegui salvar: ${error.message}`;
           return;

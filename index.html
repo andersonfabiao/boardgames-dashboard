@@ -10,14 +10,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261201b">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="supabase-config.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="app.js?v=20261201" defer></script>
   <script src="charts.js" defer></script>
-  <script src="views.js" defer></script>
+  <script src="views.js?v=20261201" defer></script>
 </head>
 <body data-theme="azul" data-mode="dark">
   <div class="ambient-pattern" aria-hidden="true"></div>
@@ -689,20 +689,41 @@
       <div class="form-grid">
         <label>Jogo<select id="form-game"><option>Azul</option><option>7 Wonders</option></select></label>
         <label>Data<input id="form-date" type="date" required></label>
-        <label>Local<input id="form-venue" type="text" list="venue-suggestions" placeholder="Ex.: Casa da Sogra" autocomplete="off"><datalist id="venue-suggestions"></datalist></label>
+        <div class="venue-field">
+          <label for="form-venue-select">Local</label>
+          <select id="form-venue-select">
+            <option value="">Selecione um local…</option>
+          </select>
+          <input id="form-venue" class="venue-custom-input hidden" type="text" placeholder="Digite o nome do novo local" autocomplete="off">
+        </div>
         <label>Cidade<input id="form-city" type="text" list="city-suggestions" placeholder="Ex.: João Pessoa" autocomplete="off"><datalist id="city-suggestions"></datalist></label>
-        <label>Latitude<input id="form-latitude" type="number" step="any" inputmode="decimal" placeholder="Preenchido ao selecionar local conhecido"></label>
-        <label>Longitude<input id="form-longitude" type="number" step="any" inputmode="decimal" placeholder="Preenchido ao selecionar local conhecido"></label>
+        <label>Latitude<input id="form-latitude" type="number" step="any" inputmode="decimal" placeholder="Preenchido ao selecionar local"></label>
+        <label>Longitude<input id="form-longitude" type="number" step="any" inputmode="decimal" placeholder="Preenchido ao selecionar local"></label>
         <label id="variant-label">Modo<select id="form-variant"><option>Padrão</option><option>Aleatório</option></select></label>
         <label id="side-label" class="hidden">Lado<select id="form-side"><option>A</option><option>B</option></select></label>
       </div>
-      <div class="player-entry-heading">
-        <h3>Jogadores e pontuação</h3>
-        <button type="button" class="text-button" id="add-player">+ Adicionar jogador</button>
+
+      <div class="new-player-box">
+        <div class="new-player-box-head">
+          <label for="new-player-name" class="new-player-box-label">Cadastrar novo jogador na base</label>
+          <span class="new-player-box-hint">Salva na base de dados e libera imediatamente para seleção abaixo</span>
+        </div>
+        <div class="new-player-box-row">
+          <input id="new-player-name" type="text" placeholder="Nome do novo jogador" autocomplete="off">
+          <button type="button" class="quiet-button new-player-submit" id="register-player-btn">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+            <span>Cadastrar jogador</span>
+          </button>
+        </div>
+        <p id="new-player-message" class="new-player-message" role="status"></p>
       </div>
-      <div id="wonders-iconography" class="wonders-iconography hidden" aria-hidden="true">
-        <img src="./assets/VictoryPoints7wonders.jpg" alt="Iconografia das categorias de pontuação do 7 Wonders" loading="lazy">
-        <p class="wonders-iconography-caption">Referência visual das categorias de pontuação do 7 Wonders.</p>
+
+      <div class="player-entry-heading">
+        <div>
+          <h3>Jogadores e pontuação</h3>
+          <p id="wonders-score-hint" class="player-entry-subtitle hidden">Total calculado automaticamente pela soma das categorias (aceita valores negativos).</p>
+        </div>
+        <button type="button" class="text-button" id="add-player">+ Adicionar jogador</button>
       </div>
       <div id="player-entries" class="player-entries"></div>
       <div class="dialog-actions page-actions">

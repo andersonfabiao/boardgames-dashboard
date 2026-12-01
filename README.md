@@ -11,9 +11,9 @@ A tabela permite leitura pública, mas só uma sessão autenticada listada no es
 ## Supabase
 
 - Projeto: `boardgames-dashboard` (São Paulo)
-- Tabela: `public.matches`
+- Tabelas: `public.matches` e `public.players`
 - Lista administrativa privada: `private.boardgames_admins`
-- Esquema e políticas: `supabase/migrations/20261127131706_boardgames_schema.sql`
+- Esquema e políticas: `supabase/migrations/20261127131706_boardgames_schema.sql` e `supabase/migrations/20261201100000_players_table.sql`
 - Dados históricos para reimportação: `supabase/seed.csv` (131 partidas)
 - Auth: link por e-mail, com URLs de retorno para GitHub Pages e `localhost:8000`
 
