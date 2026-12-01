@@ -115,16 +115,13 @@
     if (!canvas || typeof Chart === 'undefined') return null;
     if (ariaSummary) canvas.setAttribute('aria-label', ariaSummary);
     destroyChart(id);
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const finalOpts = {
       ...options,
-      animation: reduced ? false : (options.animation ?? buildAnimationForType(type)),
-      transitions: reduced
-        ? { active: { animation: { duration: 0 } } }
-        : {
-            active: { animation: { duration: 220 } },
-            ...(options.transitions || {})
-          }
+      animation: options.animation ?? buildAnimationForType(type),
+      transitions: {
+        active: { animation: { duration: 220 } },
+        ...(options.transitions || {})
+      }
     };
     state.chartInstances[id] = new Chart(canvas, { type, data, options: finalOpts, plugins });
     return state.chartInstances[id];

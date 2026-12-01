@@ -473,7 +473,7 @@
   }
 
   function animateCounter(el, target, decimals = 0, suffix = '') {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !Number.isFinite(target)) {
+    if (!Number.isFinite(target)) {
       el.textContent = (decimals ? target.toFixed(decimals).replace('.', ',') : String(Math.round(target))) + suffix;
       return;
     }
@@ -659,8 +659,7 @@
 
     const panelSection = $(`#panel-${tabName}`);
     if (!panelSection) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const slowOnPhone = window.innerWidth < 768 && !reduced;
+    const slowOnPhone = window.innerWidth < 768;
     const allPanels = [...panelSection.querySelectorAll('.panel')];
 
     // Map each .panel element to any lazy Chart.js draw callbacks inside it
@@ -707,7 +706,7 @@
         panelEl.classList.add('is-revealed');
         const fns = panelDrawMap.get(panelEl);
         if (fns) fns.forEach((fn) => fn());
-        if (pendingPanels.size === 0) {
+        if (pendingPanels.size === 0 && revealTimers.size === 0) {
           cleanup();
           panelObservers.delete(tabName);
         }
@@ -741,11 +740,6 @@
 
     function onScrollCheck() {
       if (!scrollRaf) scrollRaf = requestAnimationFrame(checkVisiblePending);
-    }
-
-    if (reduced) {
-      allPanels.forEach((p) => { p.dataset.revealed = '0'; revealPanel(p); });
-      return;
     }
 
     allPanels.forEach((p, index) => {
@@ -822,7 +816,7 @@
   function initHeroParallax() {
     const hero = $('#hero');
     const stage = $('#hero-stage');
-    if (!hero || !stage || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!hero || !stage) return;
     hero.addEventListener('pointermove', (event) => {
       const rect = hero.getBoundingClientRect();
       const nx = (event.clientX - rect.left) / rect.width - 0.5;

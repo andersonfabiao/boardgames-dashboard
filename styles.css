@@ -3015,24 +3015,3 @@ body[data-theme="seven-wonders"] .toast {
     padding: var(--sp-2) var(--sp-8);
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-  }
-  .panel.reveal-pending {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-  .panel.reveal-pending .meter-fill,
-  .panel.reveal-pending .meter-seg-1,
-  .panel.reveal-pending .meter-seg-2,
-  .panel.reveal-pending .tug-a,
-  .panel.reveal-pending .tug-tie,
-  .panel.reveal-pending .tug-b {
-    width: var(--target-w, 0%) !important;
-  }
-}
