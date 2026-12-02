@@ -2798,47 +2798,53 @@ footer {
   font-size: var(--text-sm);
 }
 
-.admin-otp-toggle-row {
-  margin-top: var(--sp-2);
-  display: flex;
-  justify-content: flex-end;
-}
-
-.admin-otp-section {
-  margin-top: var(--sp-3);
-  padding: var(--sp-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface-soft);
+.admin-field-stack {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-2);
+  gap: var(--sp-3);
 }
 
-.admin-otp-section input {
-  letter-spacing: 0.22em;
-  font-weight: 700;
-  text-align: center;
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
 }
 
-.admin-otp-btn {
-  min-height: 44px;
+.password-input-wrap input {
   width: 100%;
+  padding-right: 46px;
 }
 
-.admin-ios-tip {
-  margin: var(--sp-3) 0 0;
-  padding: 10px 12px;
+.password-toggle-btn {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border: 0;
   border-radius: var(--radius-sm);
-  background: var(--surface-soft);
-  border: 1px solid var(--border);
+  background: transparent;
   color: var(--muted);
-  font-size: var(--text-xs);
-  line-height: 1.45;
+  display: grid;
+  place-items: center;
 }
 
-.admin-ios-tip strong {
+.password-toggle-btn:hover {
   color: var(--ink);
+  background: var(--surface-hover);
+}
+
+.password-toggle-btn .eye-closed {
+  display: none;
+}
+
+.password-toggle-btn[aria-pressed="true"] .eye-open {
+  display: none;
+}
+
+.password-toggle-btn[aria-pressed="true"] .eye-closed {
+  display: block;
 }
 
 .admin-session-card {

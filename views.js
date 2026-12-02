@@ -840,59 +840,22 @@
         return;
       }
       $('#admin-message').textContent = '';
+      if ($('#admin-password')) $('#admin-password').value = '';
       BG.views.syncAdminDialog();
       $('#admin-dialog').showModal();
     });
     $('#close-admin')?.addEventListener('click', () => $('#admin-dialog').close());
     $('#cancel-admin')?.addEventListener('click', () => $('#admin-dialog').close());
-    $('#toggle-admin-otp')?.addEventListener('click', () => {
-      const sec = $('#admin-otp-section');
-      if (!sec) return;
-      sec.classList.toggle('hidden');
-      if (!sec.classList.contains('hidden')) $('#admin-otp-code')?.focus();
-    });
 
-    async function verifyAdminOtpCode() {
-      const email = $('#admin-email').value.trim().toLowerCase();
-      const token = ($('#admin-otp-code')?.value || '').replace(/\s+/g, '');
-      const msg = $('#admin-message');
-      const btn = $('#verify-admin-otp');
-      if (!supabaseClient) {
-        msg.textContent = 'A configuração do Supabase está incompleta.';
-        return;
-      }
-      if (!email) {
-        msg.textContent = 'Informe o mesmo e-mail acima para confirmar o código.';
-        $('#admin-email')?.focus();
-        return;
-      }
-      if (token.length < 6) {
-        msg.textContent = 'Digite o código de 6 dígitos recebido por e-mail.';
-        $('#admin-otp-code')?.focus();
-        return;
-      }
-      if (btn) btn.disabled = true;
-      msg.textContent = 'Verificando código…';
-      try {
-        const { data, error } = await supabaseClient.auth.verifyOtp({ email, token, type: 'email' });
-        if (error) {
-          msg.textContent = `Código inválido ou expirado: ${error.message}`;
-          return;
-        }
-        if ($('#admin-otp-code')) $('#admin-otp-code').value = '';
-        await BG.updateAdminUI(data?.user || data?.session?.user || null, { showFeedback: true });
-        BG.views.syncAdminDialog();
-      } finally {
-        if (btn) btn.disabled = false;
-      }
-    }
-
-    $('#verify-admin-otp')?.addEventListener('click', verifyAdminOtpCode);
-    $('#admin-otp-code')?.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        verifyAdminOtpCode();
-      }
+    $('#toggle-admin-password')?.addEventListener('click', () => {
+      const input = $('#admin-password');
+      const btn = $('#toggle-admin-password');
+      if (!input || !btn) return;
+      const showing = input.type === 'text';
+      input.type = showing ? 'password' : 'text';
+      btn.setAttribute('aria-pressed', String(!showing));
+      btn.setAttribute('aria-label', showing ? 'Mostrar senha' : 'Ocultar senha');
+      btn.setAttribute('title', showing ? 'Mostrar senha' : 'Ocultar senha');
     });
 
     $('#admin-action-new-match')?.addEventListener('click', () => {
@@ -916,27 +879,47 @@
     $('#admin-form')?.addEventListener('submit', async (event) => {
       event.preventDefault();
       const email = $('#admin-email').value.trim().toLowerCase();
-      if (!email) {
-        $('#admin-message').textContent = 'Informe seu e-mail autorizado.';
+      const password = $('#admin-password')?.value || '';
+      const msg = $('#admin-message');
+      if (!email || !password) {
+        msg.textContent = 'Informe seu e-mail e sua senha.';
         return;
       }
       if (!supabaseClient) {
-        $('#admin-message').textContent = 'A configuração do Supabase está incompleta.';
+        msg.textContent = 'A configuração do Supabase está incompleta.';
         return;
       }
-      const sendBtn = $('#send-admin-link');
-      if (sendBtn) sendBtn.disabled = true;
+      const submitBtn = $('#admin-login-submit');
+      const prevLabel = submitBtn?.textContent || 'Entrar';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Entrando…';
+      }
+      msg.textContent = '';
       try {
-        const redirectTo = new URL('./', location.href).href;
-        const { error } = await supabaseClient.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo } });
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
         if (error) {
-          $('#admin-message').textContent = `Não consegui enviar o link: ${error.message}`;
+          if (/invalid login credentials/i.test(error.message || '')) {
+            msg.textContent = 'E-mail ou senha incorretos.';
+          } else if (/email not confirmed/i.test(error.message || '')) {
+            msg.textContent = 'Este e-mail ainda não está confirmado no Supabase Auth.';
+          } else {
+            msg.textContent = `Não consegui entrar: ${error.message}`;
+          }
           return;
         }
-        $('#admin-message').textContent = 'Link enviado! Abra no Safari neste iPhone ou digite o código de 6 dígitos (se incluído no e-mail).';
-        $('#admin-otp-section')?.classList.remove('hidden');
+        if ($('#admin-password')) $('#admin-password').value = '';
+        await BG.updateAdminUI(data?.user || data?.session?.user || null, { showFeedback: true });
+        if (state.adminUser) {
+          $('#admin-dialog')?.close();
+        } else {
+          BG.views.syncAdminDialog();
+        }
       } finally {
-        if (sendBtn) sendBtn.disabled = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = prevLabel;
+        }
       }
     });
 

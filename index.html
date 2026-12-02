@@ -10,14 +10,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="styles.css?v=20261201d">
+  <link rel="stylesheet" href="styles.css?v=20261201e">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="supabase-config.js" defer></script>
-  <script src="app.js?v=20261201d" defer></script>
+  <script src="app.js?v=20261201e" defer></script>
   <script src="charts.js" defer></script>
-  <script src="views.js?v=20261201d" defer></script>
+  <script src="views.js?v=20261201e" defer></script>
 </head>
 <body data-theme="azul" data-mode="dark">
   <div class="ambient-pattern" aria-hidden="true"></div>
@@ -669,26 +669,27 @@
         </button>
       </div>
 
-      <!-- Logged-out view: Magic link + optional 6-digit OTP code -->
+      <!-- Logged-out view: Email + Password -->
       <div id="admin-login-view">
-        <p class="admin-copy">Informe o e-mail autorizado para receber um link de acesso mágico e registrar novas partidas.</p>
-        <label class="admin-email-label">E-mail
-          <input id="admin-email" type="email" autocomplete="email" inputmode="email" required placeholder="seu@email.com">
-        </label>
-        <div class="admin-otp-toggle-row">
-          <button type="button" class="text-button" id="toggle-admin-otp">Entrar com código de 6 dígitos</button>
-        </div>
-        <div id="admin-otp-section" class="admin-otp-section hidden">
-          <label class="admin-email-label">Código do e-mail (6 dígitos)
-            <input id="admin-otp-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="000000">
+        <p class="admin-copy">Entre com o e-mail e a senha do administrador para registrar novas partidas e importar dados.</p>
+        <div class="admin-field-stack">
+          <label class="admin-email-label">E-mail
+            <input id="admin-email" name="email" type="email" autocomplete="username" inputmode="email" required placeholder="seu@email.com">
           </label>
-          <button type="button" class="add-button admin-otp-btn" id="verify-admin-otp">Confirmar código</button>
+          <label class="admin-email-label">Senha
+            <div class="password-input-wrap">
+              <input id="admin-password" name="password" type="password" autocomplete="current-password" required placeholder="Digite sua senha">
+              <button type="button" class="password-toggle-btn" id="toggle-admin-password" aria-label="Mostrar senha" title="Mostrar senha" aria-pressed="false">
+                <svg class="ico eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="ico eye-closed" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+              </button>
+            </div>
+          </label>
         </div>
-        <p class="admin-ios-tip"><strong>Dica no iPhone:</strong> se o app de e-mail abrir o link dentro dele mesmo, toque no ícone do Safari (canto inferior) ou copie o link e cole no Safari.</p>
         <div class="dialog-actions">
           <p id="admin-message" role="status"></p>
           <button type="button" class="quiet-button" id="cancel-admin">Cancelar</button>
-          <button type="submit" class="add-button" id="send-admin-link">Enviar link de acesso</button>
+          <button type="submit" class="add-button" id="admin-login-submit">Entrar</button>
         </div>
       </div>
 

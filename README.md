@@ -4,7 +4,7 @@ Dashboard público para Azul e 7 Wonders. O histórico compartilhado é lido do 
 
 ## Inserir uma partida
 
-Use **Área do administrador** no site e informe o e-mail autorizado. O Supabase envia um link de acesso; ao abri-lo no mesmo navegador, aparece **Nova partida**. As novas partidas são gravadas na tabela `public.matches` e ficam visíveis para todos. O formulário não oferece edição ou exclusão.
+Use **Área do administrador** no site e informe o e-mail e a senha do administrador cadastrados no Supabase Auth. Após entrar, aparecem os controles de **Nova partida** e **Importar**. As novas partidas são gravadas na tabela `public.matches` (e novos jogadores em `public.players`) e ficam visíveis para todos. O formulário não oferece edição ou exclusão.
 
 A tabela permite leitura pública, mas só uma sessão autenticada listada no esquema privado do banco pode inserir. A checagem administrativa usa uma função RPC protegida e o RLS continua sendo a barreira de escrita. A chave incluída em `supabase-config.js` é publicável e limitada pelas políticas; nunca use uma chave `sb_secret_` no navegador.
 
