@@ -3433,3 +3433,208 @@ body[data-theme="seven-wonders"] .toast {
     padding: var(--sp-2) var(--sp-8);
   }
 }
+
+/* ==========================================================================
+   CINEMATIC GAME SWITCH TRANSITION OVERLAY
+   ========================================================================== */
+
+.game-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: grid;
+  place-items: center;
+  padding: max(20px, env(safe-area-inset-top, 20px)) 20px max(24px, env(safe-area-inset-bottom, 24px));
+  background: #0b1522;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  overscroll-behavior: contain;
+  touch-action: none;
+  cursor: pointer;
+  transition:
+    opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.34s;
+}
+
+.game-transition[data-target="azul"] {
+  background: #0b1522;
+}
+
+.game-transition[data-target="seven-wonders"] {
+  background: #0d0a07;
+}
+
+.game-transition.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
+}
+
+.game-transition.is-leaving {
+  opacity: 0;
+  visibility: visible;
+  pointer-events: none;
+  transition:
+    opacity 0.44s cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0s linear 0.44s;
+}
+
+.game-transition-aura {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.game-transition[data-target="azul"] .game-transition-aura {
+  background:
+    radial-gradient(circle at 50% 44%, rgba(15, 76, 129, 0.30) 0%, rgba(14, 165, 164, 0.08) 38%, transparent 70%);
+}
+
+.game-transition[data-target="seven-wonders"] .game-transition-aura {
+  background:
+    radial-gradient(ellipse 68% 54% at 50% 46%, rgba(224, 175, 82, 0.16) 0%, rgba(154, 100, 23, 0.06) 44%, transparent 74%);
+}
+
+.game-transition-stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  width: 100%;
+  max-width: 920px;
+  transform: scale(0.97);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.game-transition.is-visible .game-transition-stage {
+  transform: scale(1);
+}
+
+.game-transition.is-leaving .game-transition-stage {
+  transform: scale(1.035);
+  transition: transform 0.44s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.game-transition-media {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+
+.game-transition-video {
+  display: none;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+
+.game-transition[data-target="azul"] .game-transition-video-azul {
+  display: block;
+  width: min(86vw, 68vh, 500px);
+  aspect-ratio: 1 / 1;
+  -webkit-mask-image: radial-gradient(closest-side at 50% 50%, #000 76%, rgba(0, 0, 0, 0.72) 89%, transparent 100%);
+  mask-image: radial-gradient(closest-side at 50% 50%, #000 76%, rgba(0, 0, 0, 0.72) 89%, transparent 100%);
+}
+
+.game-transition[data-target="seven-wonders"] .game-transition-video-wonders {
+  display: block;
+  width: min(96vw, 900px);
+  max-height: 70vh;
+  aspect-ratio: 16 / 9;
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 54%, rgba(0, 0, 0, 0.68) 78%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 54%, rgba(0, 0, 0, 0.68) 78%, transparent 100%);
+}
+
+.game-transition-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: min(300px, 82vw);
+}
+
+.game-transition-bar {
+  position: relative;
+  width: 100%;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.game-transition[data-target="azul"] .game-transition-bar {
+  background: rgba(125, 196, 232, 0.16);
+}
+
+.game-transition[data-target="seven-wonders"] .game-transition-bar {
+  background: rgba(224, 175, 82, 0.16);
+}
+
+.game-transition-progress {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.game-transition[data-target="azul"] .game-transition-progress {
+  background: linear-gradient(90deg, #0f4c81, #4aa3e3 55%, #2dd4bf);
+  box-shadow: 0 0 12px rgba(74, 163, 227, 0.55);
+}
+
+.game-transition[data-target="seven-wonders"] .game-transition-progress {
+  background: linear-gradient(90deg, #9a6417, #e0af52 55%, #f7db94);
+  box-shadow: 0 0 12px rgba(224, 175, 82, 0.52);
+}
+
+.game-transition-label {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.game-transition[data-target="azul"] .game-transition-label {
+  color: rgba(206, 230, 250, 0.86);
+  font-family: var(--font-sans);
+}
+
+.game-transition[data-target="seven-wonders"] .game-transition-label {
+  color: rgba(243, 219, 176, 0.88);
+  font-family: 'Cinzel', Georgia, serif;
+}
+
+/* Smooth post-transition reveal on the newly active dashboard */
+body.is-game-entering .hero,
+body.is-game-entering .stats-grid {
+  animation: gameRevealUp 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body.is-game-entering .stats-grid {
+  animation-delay: 0.06s;
+}
+
+@keyframes gameRevealUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

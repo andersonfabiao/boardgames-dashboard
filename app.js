@@ -1012,6 +1012,230 @@
     }
   };
 
+  // ========================================================================
+  // CINEMATIC GAME SWITCH TRANSITION ENGINE
+  // ========================================================================
+
+  const transitionCtrl = {
+    token: 0,
+    active: false,
+    timers: [],
+    cleanupVideo: null,
+    activeGamePending: null
+  };
+
+  function clearTransitionRuntime() {
+    transitionCtrl.timers.forEach((id) => clearTimeout(id));
+    transitionCtrl.timers = [];
+    if (transitionCtrl.cleanupVideo) {
+      transitionCtrl.cleanupVideo();
+      transitionCtrl.cleanupVideo = null;
+    }
+  }
+
+  function scheduleTransitionTimer(fn, ms) {
+    const id = window.setTimeout(fn, ms);
+    transitionCtrl.timers.push(id);
+    return id;
+  }
+
+  function syncNavGameButtons(gameName) {
+    $$('.nav-game').forEach((b) => {
+      const active = b.dataset.game === gameName;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  function commitGameSwitch(nextGame, flashVeil = false) {
+    state.activeGame = nextGame;
+    state.historyPage = 1;
+    state.shareViewMode = 'primary';
+    $$('[data-share-mode]').forEach((b) => b.classList.toggle('active', b.dataset.shareMode === 'primary'));
+    syncNavGameButtons(nextGame);
+
+    // Close New Match subpage if open when switching games
+    const newMatchPage = $('#new-match-page');
+    if (newMatchPage && !newMatchPage.classList.contains('hidden')) {
+      newMatchPage.classList.add('hidden');
+      document.body.classList.remove('page-open');
+    }
+
+    BG.applyTheme(flashVeil);
+    BG.buildFilterOptions();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    BG.render();
+  }
+
+  BG.switchGame = (nextGame, options = {}) => {
+    const { animate = true } = options;
+    if (!nextGame || !['Azul', '7 Wonders'].includes(nextGame)) return;
+    if (state.activeGame === nextGame && !transitionCtrl.active) return;
+    if (transitionCtrl.active && transitionCtrl.activeGamePending === nextGame) return;
+
+    const overlay = $('#game-transition');
+    const videoAzul = $('#transition-video-azul');
+    const videoWonders = $('#transition-video-wonders');
+    const progressEl = $('#game-transition-progress');
+    const labelEl = $('#game-transition-label');
+
+    // Cancel any previous in-flight transition cleanly
+    const myToken = ++transitionCtrl.token;
+    clearTransitionRuntime();
+    [videoAzul, videoWonders].forEach((v) => {
+      if (!v) return;
+      try { v.pause(); } catch (_) {}
+    });
+
+    if (!animate || !overlay) {
+      transitionCtrl.active = false;
+      transitionCtrl.activeGamePending = null;
+      commitGameSwitch(nextGame, true);
+      return;
+    }
+
+    const isAzul = nextGame === 'Azul';
+    const activeVideo = isAzul ? videoAzul : videoWonders;
+    let dataCommitted = false;
+    let finishing = false;
+
+    transitionCtrl.active = true;
+    transitionCtrl.activeGamePending = nextGame;
+
+    // Immediate tactile feedback on the header nav pill
+    syncNavGameButtons(nextGame);
+
+    // Configure themed transition overlay
+    overlay.dataset.target = isAzul ? 'azul' : 'seven-wonders';
+    overlay.setAttribute('aria-hidden', 'false');
+    if (labelEl) {
+      labelEl.textContent = isAzul ? 'Carregando Azul…' : 'Carregando 7\u00A0Wonders…';
+    }
+    if (progressEl) {
+      progressEl.style.transition = 'none';
+      progressEl.style.transform = 'scaleX(0)';
+    }
+
+    const ensureCommitted = () => {
+      if (dataCommitted || transitionCtrl.token !== myToken) return;
+      dataCommitted = true;
+      commitGameSwitch(nextGame, false);
+    };
+
+    const finishTransition = () => {
+      if (finishing || transitionCtrl.token !== myToken) return;
+      finishing = true;
+      ensureCommitted();
+      clearTransitionRuntime();
+
+      if (progressEl) {
+        progressEl.style.transition = 'transform 0.22s ease-out';
+        progressEl.style.transform = 'scaleX(1)';
+      }
+
+      // Gently reveal the newly loaded dashboard beneath the dissolving overlay
+      document.body.classList.remove('is-game-entering');
+      void document.body.offsetWidth;
+      document.body.classList.add('is-game-entering');
+
+      overlay.classList.remove('is-visible');
+      overlay.classList.add('is-leaving');
+
+      scheduleTransitionTimer(() => {
+        if (transitionCtrl.token !== myToken) return;
+        overlay.classList.remove('is-leaving');
+        overlay.setAttribute('aria-hidden', 'true');
+        if (activeVideo) {
+          try {
+            activeVideo.pause();
+            activeVideo.currentTime = 0;
+          } catch (_) {}
+        }
+        transitionCtrl.active = false;
+        transitionCtrl.activeGamePending = null;
+      }, 450);
+
+      scheduleTransitionTimer(() => {
+        document.body.classList.remove('is-game-entering');
+      }, 620);
+    };
+
+    // Show overlay smoothly
+    overlay.classList.remove('is-leaving');
+    void overlay.offsetWidth;
+    overlay.classList.add('is-visible');
+
+    // Swap data & theme silently right after the overlay becomes opaque
+    scheduleTransitionTimer(ensureCommitted, 290);
+
+    // Allow impatient users to click/tap overlay or press Escape to skip
+    const onSkip = () => {
+      if (transitionCtrl.token !== myToken) return;
+      finishTransition();
+    };
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') onSkip();
+    };
+
+    // Play the optimized themed video
+    let videoListenersAttached = false;
+    const onTimeUpdate = () => {
+      if (!activeVideo || transitionCtrl.token !== myToken) return;
+      const dur = Number.isFinite(activeVideo.duration) && activeVideo.duration > 0 ? activeVideo.duration : 2.5;
+      const ratio = Math.min(1, Math.max(0, activeVideo.currentTime / Math.max(0.1, dur - 0.28)));
+      if (progressEl) {
+        progressEl.style.transition = 'transform 0.14s linear';
+        progressEl.style.transform = `scaleX(${ratio.toFixed(3)})`;
+      }
+      // Begin smooth exit dissolve right as the video enters its built-in fade-out tail
+      if (activeVideo.currentTime >= dur - 0.28) {
+        finishTransition();
+      }
+    };
+    const onEnded = () => finishTransition();
+    const onError = () => {
+      // Graceful fallback if video fails to load
+      if (progressEl) {
+        progressEl.style.transition = 'transform 0.75s cubic-bezier(0.22, 1, 0.36, 1)';
+        progressEl.style.transform = 'scaleX(1)';
+      }
+      scheduleTransitionTimer(finishTransition, 800);
+    };
+
+    overlay.addEventListener('click', onSkip);
+    window.addEventListener('keydown', onKeyDown);
+
+    if (activeVideo) {
+      activeVideo.muted = true;
+      activeVideo.playsInline = true;
+      try { activeVideo.currentTime = 0; } catch (_) {}
+      activeVideo.addEventListener('timeupdate', onTimeUpdate);
+      activeVideo.addEventListener('ended', onEnded);
+      activeVideo.addEventListener('error', onError);
+      videoListenersAttached = true;
+
+      const playPromise = activeVideo.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => onError());
+      }
+    } else {
+      onError();
+    }
+
+    transitionCtrl.cleanupVideo = () => {
+      overlay.removeEventListener('click', onSkip);
+      window.removeEventListener('keydown', onKeyDown);
+      if (activeVideo && videoListenersAttached) {
+        activeVideo.removeEventListener('timeupdate', onTimeUpdate);
+        activeVideo.removeEventListener('ended', onEnded);
+        activeVideo.removeEventListener('error', onError);
+      }
+    };
+
+    // Hard safety timeout guarantees the transition never hangs even on stalled networks
+    scheduleTransitionTimer(finishTransition, 3200);
+  };
+
   async function start() {
     const params = new URLSearchParams(location.search);
     const reqGame = params.get('game');
@@ -1045,19 +1269,7 @@
 
     // Global game switch & filters
     $$('.nav-game').forEach((button) => button.addEventListener('click', () => {
-      if (state.activeGame === button.dataset.game) return;
-      state.activeGame = button.dataset.game;
-      state.historyPage = 1;
-      state.shareViewMode = 'primary';
-      $$('[data-share-mode]').forEach((b) => b.classList.toggle('active', b.dataset.shareMode === 'primary'));
-      $$('.nav-game').forEach((b) => {
-        const active = b === button;
-        b.classList.toggle('active', active);
-        b.setAttribute('aria-pressed', String(active));
-      });
-      BG.applyTheme(true);
-      BG.buildFilterOptions();
-      BG.render();
+      BG.switchGame(button.dataset.game, { animate: true });
     }));
 
     ['#player-filter', '#period-filter', '#variant-filter', '#venue-filter'].forEach((id) => {

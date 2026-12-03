@@ -10,14 +10,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="styles.css?v=20261201e">
+  <link rel="stylesheet" href="styles.css?v=20261203a">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="supabase-config.js" defer></script>
-  <script src="app.js?v=20261201e" defer></script>
+  <script src="app.js?v=20261203a" defer></script>
   <script src="charts.js" defer></script>
-  <script src="views.js?v=20261201e" defer></script>
+  <script src="views.js?v=20261203a" defer></script>
 </head>
 <body data-theme="azul" data-mode="dark">
   <div class="ambient-pattern" aria-hidden="true"></div>
@@ -776,6 +776,23 @@
       </div>
     </form>
   </section>
+
+  <!-- CINEMATIC GAME SWITCH TRANSITION OVERLAY -->
+  <div class="game-transition" id="game-transition" data-target="azul" aria-hidden="true" role="status" aria-live="polite">
+    <div class="game-transition-aura" aria-hidden="true"></div>
+    <div class="game-transition-stage">
+      <div class="game-transition-media">
+        <video id="transition-video-azul" class="game-transition-video game-transition-video-azul" src="./assets/transition-azul.mp4" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+        <video id="transition-video-wonders" class="game-transition-video game-transition-video-wonders" src="./assets/transition-7wonders.mp4" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+      </div>
+      <div class="game-transition-footer">
+        <div class="game-transition-bar" aria-hidden="true">
+          <span class="game-transition-progress" id="game-transition-progress"></span>
+        </div>
+        <p class="game-transition-label" id="game-transition-label">Carregando Azul…</p>
+      </div>
+    </div>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
