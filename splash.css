@@ -1,11 +1,8 @@
 /* ==========================================================================
-   MESA DE JOGOS — Opening Splash Animation (Pure CSS, Self-Contained)
-   Stage 1 (0.0–1.2s): 3D die enters from left, spins X/Y, bounces twice, lands on 6
-   Stage 2 (1.2–2.4s): Die shrinks out; ERA I / II / III cards shuffle twice & fan (-20/0/20 deg)
-   Stage 3 (2.4–3.0s): Fan lifts slightly & overlay fades out
+   MESA DE JOGOS — Realistic 3D Dice Opening Splash (Pure CSS + rAF Physics)
+   Self-contained, zero external libraries, GPU-composited (transform + opacity).
    ========================================================================== */
 
-/* Prevent flash of page content before JS mounts the overlay */
 html.mesa-splash-preboot::after {
   content: "";
   position: fixed;
@@ -24,8 +21,7 @@ html.mesa-splash-pending body {
   z-index: 9999;
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at 50% 46%, #13253b 0%, #0b1522 62%, #070e18 100%);
-  color: #e2ecf6;
+  background: radial-gradient(circle at 50% 48%, #13263e 0%, #0b1522 60%, #070d16 100%);
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
@@ -36,124 +32,173 @@ html.mesa-splash-pending body {
 }
 
 .mesa-splash[data-splash-theme="seven-wonders"] {
-  background: radial-gradient(circle at 50% 46%, #241b11 0%, #120f0b 64%, #090705 100%);
+  background: radial-gradient(circle at 50% 48%, #241b11 0%, #120f0b 62%, #090705 100%);
 }
 
-/* Subtle ambient glow behind the stage */
+/* Soft overhead tabletop spotlight */
 .mesa-splash::before {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 50% 50%, rgba(74, 163, 227, 0.14) 0%, transparent 52%),
-    radial-gradient(circle at 50% 54%, rgba(224, 175, 82, 0.08) 0%, transparent 62%);
+    radial-gradient(ellipse 46% 32% at 50% 53%, rgba(74, 163, 227, 0.13) 0%, rgba(15, 76, 129, 0.05) 45%, transparent 74%);
+}
+
+.mesa-splash[data-splash-theme="seven-wonders"]::before {
+  background:
+    radial-gradient(ellipse 46% 32% at 50% 53%, rgba(224, 175, 82, 0.14) 0%, rgba(154, 100, 23, 0.05) 45%, transparent 74%);
 }
 
 .mesa-splash-stage {
   position: relative;
-  width: min(340px, 92vw);
+  width: min(460px, 94vw);
   height: 260px;
   display: grid;
   place-items: center;
+  perspective: 920px;
+  perspective-origin: 50% 34%;
   pointer-events: none;
 }
 
 /* ==========================================================================
-   STAGE 1 (0–1.2s): 3D CSS DIE + BOUNCE + SYNCED ELLIPTICAL SHADOW
+   3D REALISTIC DIE GEOMETRY (GPU-only transform + opacity, zero filter blur)
    ========================================================================== */
 
-.mesa-splash-die-scene {
-  --die-size: 76px;
-  --die-half: 38px;
+.mesa-die-shadow {
   position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  perspective: 820px;
-  animation: splashDieSceneExit 0.28s cubic-bezier(0.55, 0.06, 0.68, 0.19) 1.18s forwards;
-}
-
-.mesa-splash-die-shadow {
-  position: absolute;
-  width: 84px;
-  height: 24px;
+  width: 96px;
+  height: 36px;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.36) 52%, transparent 76%);
-  filter: blur(4px);
-  transform: translate3d(-240px, 64px, 0) scale(0.42);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.68) 0%,
+    rgba(0, 0, 0, 0.42) 38%,
+    rgba(0, 0, 0, 0.14) 64%,
+    transparent 80%
+  );
   opacity: 0;
-  animation: splashShadowBounce 1.18s linear 0s forwards;
+  will-change: transform, opacity;
+  pointer-events: none;
 }
 
-.mesa-splash-die-mover {
-  position: relative;
+.mesa-die-mover {
+  --die-size: 68px;
+  --die-half: 34px;
+  position: absolute;
   width: var(--die-size);
   height: var(--die-size);
   transform-style: preserve-3d;
-  transform: translate3d(-240px, -112px, 0);
   opacity: 0;
-  animation: splashDieBounce 1.18s linear 0s forwards;
+  will-change: transform, opacity;
 }
 
-.mesa-splash-die-cube {
+.mesa-die-cube {
   position: relative;
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transform: rotateX(340deg) rotateY(-420deg);
-  animation: splashDieSpin 1.18s cubic-bezier(0.2, 0.84, 0.28, 1) 0s forwards;
+  will-change: transform;
 }
 
-.mesa-splash-face {
+/* Solid interior cross-planes prevent any hollow corner seams during 3D spin */
+.mesa-die-core {
+  position: absolute;
+  inset: 3px;
+  border-radius: 6px;
+  background: #d8ccb6;
+  pointer-events: none;
+}
+.mesa-die-core-xy { transform: translateZ(0); }
+.mesa-die-core-xz { transform: rotateX(90deg); }
+.mesa-die-core-yz { transform: rotateY(90deg); }
+
+.mesa-die-variant-dark .mesa-die-core {
+  background: #1c2430;
+}
+
+.mesa-die-face {
   position: absolute;
   inset: 0;
   border-radius: 7px;
-  background: linear-gradient(145deg, #fffdf7 0%, #efe7d6 68%, #ded2bc 100%);
-  border: 1.5px solid rgba(186, 165, 132, 0.72);
+  background: linear-gradient(145deg, #fffef9 0%, #f4ecdc 58%, #e4d7be 100%);
+  border: 1px solid rgba(196, 178, 146, 0.85);
   box-shadow:
-    inset 0 2px 5px rgba(255, 255, 255, 0.88),
-    inset 0 -3px 7px rgba(84, 66, 40, 0.22);
+    inset 0 2px 4px rgba(255, 255, 255, 0.92),
+    inset 0 -3px 6px rgba(102, 82, 52, 0.24),
+    inset 2px 0 4px rgba(255, 255, 255, 0.5),
+    inset -2px 0 4px rgba(102, 82, 52, 0.16);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   grid-template-rows: repeat(3, 1fr);
-  padding: 11px;
-  gap: 3px;
+  padding: 10px;
+  gap: 2px;
   backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
 }
 
-/* Standard Western die layout: Top = 6, Bottom = 1, Front = 2, Back = 5, Right = 3, Left = 4 */
-.mesa-splash-face-6 {
-  transform: rotateX(90deg) translateZ(var(--die-half));
-  background: linear-gradient(145deg, #fffef9 0%, #f5ebd4 65%, #e5d2ab 100%);
-  border-color: rgba(224, 175, 82, 0.85);
+/* Dynamic real-time Lambertian shading overlay updated per frame */
+.mesa-die-shade {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #060b12;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
 }
-.mesa-splash-face-1 { transform: rotateX(-90deg) translateZ(var(--die-half)); }
-.mesa-splash-face-2 { transform: translateZ(var(--die-half)); }
-.mesa-splash-face-5 { transform: rotateY(180deg) translateZ(var(--die-half)); }
-.mesa-splash-face-3 { transform: rotateY(90deg) translateZ(var(--die-half)); }
-.mesa-splash-face-4 { transform: rotateY(-90deg) translateZ(var(--die-half)); }
 
-.mesa-splash-pip {
-  width: 12px;
-  height: 12px;
+/* Second die variant: refined dark obsidian-slate resin with gilded ivory pips */
+.mesa-die-variant-dark .mesa-die-face {
+  background: linear-gradient(145deg, #2d3c52 0%, #1c2738 56%, #121a26 100%);
+  border-color: rgba(125, 166, 212, 0.36);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.18),
+    inset 0 -3px 7px rgba(0, 0, 0, 0.55),
+    inset 1.5px 0 3px rgba(255, 255, 255, 0.1);
+}
+
+/* Standard opposite-sum-7 Western die geometry */
+.mesa-die-face-6 { transform: rotateX(90deg) translateZ(var(--die-half)); }
+.mesa-die-face-1 { transform: rotateX(-90deg) translateZ(var(--die-half)); }
+.mesa-die-face-2 { transform: translateZ(var(--die-half)); }
+.mesa-die-face-5 { transform: rotateY(180deg) translateZ(var(--die-half)); }
+.mesa-die-face-3 { transform: rotateY(90deg) translateZ(var(--die-half)); }
+.mesa-die-face-4 { transform: rotateY(-90deg) translateZ(var(--die-half)); }
+
+/* Recessed spherical pips */
+.mesa-die-pip {
+  position: relative;
+  z-index: 1;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
   place-self: center;
-  background: radial-gradient(circle at 35% 30%, #2b3f57 0%, #0f1e30 72%, #070e18 100%);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.65);
+  background: radial-gradient(circle at 34% 30%, #2c435e 0%, #102136 68%, #07101c 100%);
+  box-shadow:
+    inset 0 1.5px 2px rgba(0, 0, 0, 0.62),
+    0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
-.mesa-splash-face-6 .mesa-splash-pip {
-  background: radial-gradient(circle at 35% 30%, #1d6ca8 0%, #0f4c81 68%, #082947 100%);
+.mesa-die-face-1 .mesa-die-pip {
+  width: 14px;
+  height: 14px;
+  background: radial-gradient(circle at 34% 30%, #e05246 0%, #a5241a 70%, #68120c 100%);
 }
 
-.mesa-splash-face-1 .mesa-splash-pip {
-  width: 15px;
-  height: 15px;
-  background: radial-gradient(circle at 35% 30%, #e05246 0%, #a82419 72%, #6d120b 100%);
+.mesa-die-variant-dark .mesa-die-pip {
+  background: radial-gradient(circle at 35% 30%, #fff4d4 0%, #e0af52 68%, #9e7120 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(84, 52, 8, 0.45),
+    0 1px 1px rgba(0, 0, 0, 0.55);
 }
 
-/* Pip 3x3 grid coordinates */
+.mesa-die-variant-dark .mesa-die-face-1 .mesa-die-pip {
+  background: radial-gradient(circle at 35% 30%, #ffd59e 0%, #e68a38 70%, #994612 100%);
+}
+
+/* 3x3 pip grid coordinates */
 .pip-tl { grid-area: 1 / 1; }
 .pip-tr { grid-area: 1 / 3; }
 .pip-ml { grid-area: 2 / 1; }
@@ -162,335 +207,14 @@ html.mesa-splash-pending body {
 .pip-bl { grid-area: 3 / 1; }
 .pip-br { grid-area: 3 / 3; }
 
-/* Die arc: enters from left, bounces twice at center, settles */
-@keyframes splashDieBounce {
-  0% {
-    transform: translate3d(-240px, -112px, 0);
-    opacity: 0;
-    animation-timing-function: cubic-bezier(0.32, 0, 0.72, 0.36);
-  }
-  8% {
-    opacity: 1;
-  }
-  34% {
-    transform: translate3d(-34px, 4px, 0) scaleY(0.92) scaleX(1.06);
-    opacity: 1;
-    animation-timing-function: cubic-bezier(0.24, 0.68, 0.38, 1);
-  }
-  52% {
-    transform: translate3d(-12px, -62px, 0) scaleY(1.03) scaleX(0.98);
-    animation-timing-function: cubic-bezier(0.55, 0.04, 0.82, 0.44);
-  }
-  70% {
-    transform: translate3d(-2px, 3px, 0) scaleY(0.95) scaleX(1.04);
-    animation-timing-function: cubic-bezier(0.24, 0.7, 0.38, 1);
-  }
-  81% {
-    transform: translate3d(0px, -24px, 0) scaleY(1.01) scaleX(0.99);
-    animation-timing-function: cubic-bezier(0.56, 0.06, 0.84, 0.48);
-  }
-  91% {
-    transform: translate3d(0px, 1px, 0) scaleY(0.98) scaleX(1.02);
-    animation-timing-function: ease-out;
-  }
-  100% {
-    transform: translate3d(0px, 0px, 0) scale(1);
-    opacity: 1;
-  }
-}
-
-/* Die 3D rotation ending with Face 6 (Top) tilted cleanly toward viewer */
-@keyframes splashDieSpin {
-  0%   { transform: rotateX(340deg) rotateY(-420deg); }
-  34%  { transform: rotateX(158deg) rotateY(-215deg); }
-  52%  { transform: rotateX(62deg) rotateY(-122deg); }
-  70%  { transform: rotateX(-24deg) rotateY(-54deg); }
-  81%  { transform: rotateX(-64deg) rotateY(-30deg); }
-  91%  { transform: rotateX(-49deg) rotateY(-25deg); }
-  100% { transform: rotateX(-52deg) rotateY(-26deg); }
-}
-
-/* Elliptical shadow tracking X position and inversely scaling with die height */
-@keyframes splashShadowBounce {
-  0% {
-    transform: translate3d(-240px, 64px, 0) scale(0.42);
-    opacity: 0;
-    animation-timing-function: cubic-bezier(0.32, 0, 0.72, 0.36);
-  }
-  8% {
-    opacity: 0.22;
-  }
-  34% {
-    transform: translate3d(-34px, 64px, 0) scale(1.08);
-    opacity: 0.74;
-    animation-timing-function: cubic-bezier(0.24, 0.68, 0.38, 1);
-  }
-  52% {
-    transform: translate3d(-12px, 64px, 0) scale(0.62);
-    opacity: 0.34;
-    animation-timing-function: cubic-bezier(0.55, 0.04, 0.82, 0.44);
-  }
-  70% {
-    transform: translate3d(-2px, 64px, 0) scale(1.04);
-    opacity: 0.78;
-    animation-timing-function: cubic-bezier(0.24, 0.7, 0.38, 1);
-  }
-  81% {
-    transform: translate3d(0px, 64px, 0) scale(0.8);
-    opacity: 0.5;
-    animation-timing-function: cubic-bezier(0.56, 0.06, 0.84, 0.48);
-  }
-  91% {
-    transform: translate3d(0px, 64px, 0) scale(1.02);
-    opacity: 0.8;
-    animation-timing-function: ease-out;
-  }
-  100% {
-    transform: translate3d(0px, 64px, 0) scale(1);
-    opacity: 0.78;
-  }
-}
-
-@keyframes splashDieSceneExit {
-  0% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(0.2);
-    opacity: 0;
-  }
-}
-
 /* ==========================================================================
-   STAGE 2 (1.2–2.4s): ERA I / ERA II / ERA III CARDS — SHUFFLE x2 + FAN
-   ========================================================================== */
-
-.mesa-splash-cards-wrap {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  opacity: 0;
-  transform: translateY(0) scale(0.88);
-  animation:
-    splashCardsEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1) 1.2s forwards,
-    splashCardsLift 0.6s cubic-bezier(0.4, 0, 0.2, 1) 2.4s forwards;
-}
-
-.mesa-splash-card {
-  position: absolute;
-  width: 108px;
-  height: 154px;
-  border-radius: 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 12px 8px;
-  transform-origin: 50% 100%;
-  box-shadow:
-    0 14px 32px rgba(0, 0, 0, 0.52),
-    inset 0 1px 0 rgba(255, 255, 255, 0.28);
-  overflow: hidden;
-  will-change: transform;
-}
-
-/* Inner ornamental playing-card frame */
-.mesa-splash-card::before {
-  content: "";
-  position: absolute;
-  inset: 7px;
-  border-radius: 7px;
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  pointer-events: none;
-}
-
-/* Diagonal metallic sheen */
-.mesa-splash-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(128deg, rgba(255, 255, 255, 0.22) 0%, transparent 42%, rgba(0, 0, 0, 0.16) 100%);
-  pointer-events: none;
-}
-
-.mesa-splash-card-emblem {
-  position: relative;
-  z-index: 1;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-family: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
-  font-weight: 700;
-  font-size: 0.92rem;
-  letter-spacing: 0.04em;
-  border: 1.5px solid currentColor;
-  background: rgba(0, 0, 0, 0.2);
-}
-
-.mesa-splash-card-label {
-  position: relative;
-  z-index: 1;
-  font-family: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
-  font-weight: 700;
-  font-size: 0.96rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
-}
-
-.mesa-splash-card-sub {
-  position: relative;
-  z-index: 1;
-  width: 32px;
-  height: 2px;
-  border-radius: 999px;
-  background: currentColor;
-  opacity: 0.55;
-}
-
-/* ERA I — Bronze */
-.mesa-splash-card-1 {
-  background: linear-gradient(155deg, #8c5327 0%, #5a3114 55%, #341a09 100%);
-  border: 1.5px solid #d49662;
-  color: #f7d5b4;
-  z-index: 3;
-  animation: splashCard1 1.2s cubic-bezier(0.36, 0, 0.24, 1) 1.2s forwards;
-}
-
-/* ERA II — Prata (Silver) */
-.mesa-splash-card-2 {
-  background: linear-gradient(155deg, #8b99ab 0%, #525f70 55%, #2b3441 100%);
-  border: 1.5px solid #dbe5f0;
-  color: #f3f7fc;
-  z-index: 2;
-  animation: splashCard2 1.2s cubic-bezier(0.36, 0, 0.24, 1) 1.2s forwards;
-}
-
-/* ERA III — Dourado (Gold) */
-.mesa-splash-card-3 {
-  background: linear-gradient(155deg, #d9a441 0%, #926615 55%, #4d3307 100%);
-  border: 1.5px solid #fae09b;
-  color: #fff3cf;
-  z-index: 1;
-  animation: splashCard3 1.2s cubic-bezier(0.36, 0, 0.24, 1) 1.2s forwards;
-}
-
-@keyframes splashCardsEnter {
-  0% {
-    opacity: 0;
-    transform: translateY(8px) scale(0.84);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-/* Stage 3 (2.4–3.0s): fan lifts gently */
-@keyframes splashCardsLift {
-  0% {
-    transform: translateY(0) scale(1);
-  }
-  100% {
-    transform: translateY(-22px) scale(1.03);
-  }
-}
-
-/* Shuffle 1 (12%–42%), Shuffle 2 (45%–72%), Fan open (74%–100%) */
-@keyframes splashCard1 {
-  0%, 10% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-    z-index: 3;
-  }
-  26% {
-    transform: translate3d(-58px, -6px, 0) rotate(-11deg);
-    z-index: 3;
-  }
-  42% {
-    transform: translate3d(0, 2px, 0) rotate(0deg);
-    z-index: 1;
-  }
-  58% {
-    transform: translate3d(-8px, -10px, 0) rotate(-3deg);
-    z-index: 1;
-  }
-  72% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-    z-index: 1;
-  }
-  100% {
-    transform: translate3d(-34px, 6px, 0) rotate(-20deg);
-    z-index: 1;
-  }
-}
-
-@keyframes splashCard2 {
-  0%, 10% {
-    transform: translate3d(0, 2px, 0) rotate(0deg);
-    z-index: 2;
-  }
-  26% {
-    transform: translate3d(10px, -10px, 0) rotate(3deg);
-    z-index: 2;
-  }
-  42% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-    z-index: 3;
-  }
-  58% {
-    transform: translate3d(-58px, -8px, 0) rotate(-10deg);
-    z-index: 3;
-  }
-  72% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-    z-index: 2;
-  }
-  100% {
-    transform: translate3d(0, -6px, 0) rotate(0deg);
-    z-index: 2;
-  }
-}
-
-@keyframes splashCard3 {
-  0%, 10% {
-    transform: translate3d(0, 4px, 0) rotate(0deg);
-    z-index: 1;
-  }
-  26% {
-    transform: translate3d(58px, -5px, 0) rotate(11deg);
-    z-index: 1;
-  }
-  42% {
-    transform: translate3d(0, 1px, 0) rotate(0deg);
-    z-index: 2;
-  }
-  58% {
-    transform: translate3d(54px, -7px, 0) rotate(10deg);
-    z-index: 2;
-  }
-  72% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-    z-index: 3;
-  }
-  100% {
-    transform: translate3d(34px, 6px, 0) rotate(20deg);
-    z-index: 3;
-  }
-}
-
-/* ==========================================================================
-   STAGE 3 (2.4–3.0s): OVERLAY FADE-OUT + SKIP & REDUCED MOTION
+   FADE-OUT, SKIP & REDUCED MOTION
    ========================================================================== */
 
 .mesa-splash.is-fading-out {
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: opacity 0.48s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .mesa-splash.is-skipping {
@@ -513,13 +237,25 @@ html.mesa-splash-pending body {
   pointer-events: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .mesa-splash-die-scene,
-  .mesa-splash-die-shadow,
-  .mesa-splash-die-mover,
-  .mesa-splash-die-cube,
-  .mesa-splash-cards-wrap,
-  .mesa-splash-card {
-    animation: none !important;
+@media (max-width: 480px) {
+  .mesa-die-mover {
+    --die-size: 62px;
+    --die-half: 31px;
+  }
+  .mesa-die-face {
+    padding: 9px;
+    border-radius: 6px;
+  }
+  .mesa-die-pip {
+    width: 10px;
+    height: 10px;
+  }
+  .mesa-die-face-1 .mesa-die-pip {
+    width: 13px;
+    height: 13px;
+  }
+  .mesa-die-shadow {
+    width: 86px;
+    height: 32px;
   }
 }
