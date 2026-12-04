@@ -626,7 +626,10 @@
         visual: buildMiniBarsSvg(yearCounts, theme.palette[0]),
         detail: `${BG.uniquePlayers(matches).length} jogadores ativos`,
         badge: firstYear ? `Desde ${firstYear}` : `${matches.length}`,
-        badgeClass: 'delta-neutral'
+        badgeClass: 'delta-neutral',
+        targetTab: null,
+        targetId: 'history-section',
+        targetLabel: 'Ir para a tabela geral de partidas'
       },
       {
         label: 'Líder de vitórias',
@@ -635,7 +638,10 @@
         textValue: leader ? leader.name : '—',
         detail: leader ? `${leader.wins} vit. em ${leader.played} jogos` : 'Sem partidas',
         badge: leader ? `${leader.wins} vit.` : '0',
-        badgeClass: 'delta-up'
+        badgeClass: 'delta-up',
+        targetTab: 'overview',
+        targetId: 'panel-ranking-wins',
+        targetLabel: 'Ir para o gráfico de ranking de vitórias'
       },
       {
         label: 'Melhor aproveitamento',
@@ -646,7 +652,10 @@
           ? `${bestEfficiency.wins}/${bestEfficiency.played} jogos${eligibleWinRate.length ? ' · mín. 5' : ''}`
           : 'Sem partidas',
         badge: bestEfficiency ? `${formatDecimal(bestEfficiency.winRate, 1)}%` : '0%',
-        badgeClass: 'delta-up'
+        badgeClass: 'delta-up',
+        targetTab: 'overview',
+        targetId: 'panel-winrate',
+        targetLabel: 'Ir para o gráfico de taxa de aproveitamento'
       },
       {
         label: 'Maior pontuação',
@@ -656,7 +665,10 @@
         decimals: 0,
         detail: bestEntry ? `${bestEntry.name}` : 'Sem registros',
         badge: bestEntry?.date ? formatMonthYear(bestEntry.date) : '—',
-        badgeClass: 'delta-neutral'
+        badgeClass: 'delta-neutral',
+        targetTab: 'performance',
+        targetId: 'panel-score-range',
+        targetLabel: 'Ir para o gráfico de faixa e recorde de pontuação'
       },
       {
         label: 'Pontuação média',
@@ -667,7 +679,10 @@
         visual: buildSparklineAreaSvg(matchMeans.slice(-14), theme.palette[0], 'mean'),
         detail: recentSlice.length ? `Últimas 5: ${formatDecimal(recentMean, 1)} pts` : 'Sem histórico recente',
         badge: `${meanDelta >= 0 ? '+' : ''}${formatDecimal(meanDelta, 1)} pts`,
-        badgeClass: meanDelta > 0.2 ? 'delta-up' : meanDelta < -0.2 ? 'delta-down' : 'delta-neutral'
+        badgeClass: meanDelta > 0.2 ? 'delta-up' : meanDelta < -0.2 ? 'delta-down' : 'delta-neutral',
+        targetTab: 'overview',
+        targetId: 'panel-trend',
+        targetLabel: 'Ir para o gráfico de evolução das pontuações'
       },
       {
         label: 'Maior sequência de vitórias',
@@ -676,12 +691,22 @@
         textValue: bestOverallStreak ? `${bestOverallStreak[0]} (${bestOverallStreak[1].best}×)` : '—',
         detail: activeWinner ? `Último vencedor: ${activeWinner}` : 'Sem vencedor recente',
         badge: latestDateLabel,
-        badgeClass: 'delta-neutral'
+        badgeClass: 'delta-neutral',
+        targetTab: 'table',
+        targetId: 'panel-streaks',
+        targetLabel: 'Ir para o painel de sequências e taxa de pódio'
       }
     ];
 
     grid.innerHTML = kpis.map((card, i) => `
-      <article class="stat-card" style="--stat-color:${card.color};--card-i:${i};animation-delay:${i * 40}ms">
+      <article class="stat-card is-clickable"
+               role="button"
+               tabindex="0"
+               data-target-tab="${card.targetTab || ''}"
+               data-target-id="${card.targetId || ''}"
+               aria-label="${escapeHtml(`${card.label} — ${card.targetLabel}`)}"
+               title="${escapeHtml(card.targetLabel)}"
+               style="--stat-color:${card.color};--card-i:${i};animation-delay:${i * 40}ms">
         <div class="stat-head">
           <div class="stat-label">${card.label}</div>
           <span class="stat-icon">${card.icon}</span>
@@ -700,10 +725,55 @@
       </article>
     `).join('');
 
+    grid.querySelectorAll('.stat-card.is-clickable').forEach((cardEl) => {
+      const activate = () => {
+        BG.jumpToTarget({
+          tab: cardEl.dataset.targetTab || null,
+          targetId: cardEl.dataset.targetId || ''
+        });
+      };
+      cardEl.addEventListener('click', activate);
+      cardEl.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          activate();
+        }
+      });
+    });
+
     grid.querySelectorAll('.stat-value[data-target]').forEach((el) => {
       animateCounter(el, Number(el.dataset.target), Number(el.dataset.decimals));
     });
   }
+
+  BG.jumpToTarget = ({ tab = null, targetId = '' } = {}) => {
+    if (!targetId) return;
+    const switchingTab = Boolean(tab && state.activeTab !== tab);
+    if (switchingTab) {
+      BG.switchTab(tab);
+    }
+
+    const scrollAndPulse = () => {
+      const targetEl = $(`#${targetId}`);
+      if (!targetEl) return;
+      targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      window.dispatchEvent(new Event('scroll'));
+
+      targetEl.classList.remove('panel-jump-highlight');
+      void targetEl.offsetWidth;
+      targetEl.classList.add('panel-jump-highlight');
+      window.setTimeout(() => {
+        targetEl.classList.remove('panel-jump-highlight');
+        window.dispatchEvent(new Event('scroll'));
+      }, 1200);
+    };
+
+    if (switchingTab) {
+      window.setTimeout(scrollAndPulse, 85);
+    } else {
+      requestAnimationFrame(scrollAndPulse);
+    }
+  };
 
   // ========================================================================
   // TABS & SCROLL-TRIGGERED LAZY-REVEAL ENGINE
@@ -1236,6 +1306,164 @@
     scheduleTransitionTimer(finishTransition, 3200);
   };
 
+  // ========================================================================
+  // HORIZONTAL SWIPE GESTURE TO SWITCH GAMES (TOUCH / MOBILE)
+  // ========================================================================
+
+  const GAME_ORDER = ['Azul', '7 Wonders'];
+
+  function initGameSwipe() {
+    const hintEl = $('#swipe-game-hint');
+    const arrowEl = $('#swipe-game-hint-arrow');
+    const textEl = $('#swipe-game-hint-text');
+
+    let tracking = false;
+    let axisLocked = null; // 'x' | 'y' | null
+    let startX = 0;
+    let startY = 0;
+    let lastX = 0;
+    let lastY = 0;
+    let startTime = 0;
+
+    const SWIPE_THRESHOLD = 82;
+    const FLICK_THRESHOLD = 54;
+    const FLICK_MAX_MS = 260;
+
+    function isSwipeBlocked(target) {
+      if (!target || typeof target.closest !== 'function') return true;
+      if (transitionCtrl.active) return true;
+      if ($('#mesa-splash')) return true;
+      if (!$('#new-match-page')?.classList.contains('hidden')) return true;
+      if (document.querySelector('dialog[open]')) return true;
+      if (target.closest('#location-map, .leaflet-container, .map-stage, input, textarea, select')) return true;
+
+      // Avoid hijacking horizontal scroll inside wide tables, charts, or scrollable chip/tab strips
+      let node = target;
+      while (node && node !== document.body && node !== document.documentElement) {
+        if (node.scrollWidth > node.clientWidth + 6) {
+          const style = window.getComputedStyle(node);
+          if (style.overflowX === 'auto' || style.overflowX === 'scroll') return true;
+        }
+        node = node.parentElement;
+      }
+      return false;
+    }
+
+    function targetGameForSwipe(dx) {
+      const idx = Math.max(0, GAME_ORDER.indexOf(state.activeGame));
+      // Swipe left (dx < 0) -> next game; swipe right (dx > 0) -> previous game (wraps seamlessly)
+      const nextIdx = dx < 0
+        ? (idx + 1) % GAME_ORDER.length
+        : (idx - 1 + GAME_ORDER.length) % GAME_ORDER.length;
+      return GAME_ORDER[nextIdx];
+    }
+
+    function hideHint() {
+      if (!hintEl) return;
+      hintEl.classList.remove('is-active', 'is-ready', 'from-left', 'from-right');
+      hintEl.style.opacity = '0';
+      hintEl.style.transform = 'translate3d(0, -50%, 0)';
+    }
+
+    function updateHint(dx) {
+      if (!hintEl || !textEl || !arrowEl) return;
+      const absX = Math.abs(dx);
+      if (absX < 24) {
+        hideHint();
+        return;
+      }
+      const nextGame = targetGameForSwipe(dx);
+      const fromRight = dx < 0;
+      const progress = Math.min(1, (absX - 24) / (SWIPE_THRESHOLD - 24));
+      const offset = (1 - progress) * 26 * (fromRight ? 1 : -1);
+
+      hintEl.dataset.nextTheme = nextGame === 'Azul' ? 'azul' : 'seven-wonders';
+      hintEl.classList.add('is-active');
+      hintEl.classList.toggle('from-right', fromRight);
+      hintEl.classList.toggle('from-left', !fromRight);
+      hintEl.classList.toggle('is-ready', absX >= SWIPE_THRESHOLD);
+      arrowEl.textContent = fromRight ? '›' : '‹';
+      textEl.textContent = nextGame;
+      hintEl.style.opacity = (0.35 + progress * 0.65).toFixed(2);
+      hintEl.style.transform = `translate3d(${offset.toFixed(1)}px, -50%, 0)`;
+    }
+
+    document.addEventListener('touchstart', (event) => {
+      if (!event.touches || event.touches.length !== 1) {
+        tracking = false;
+        hideHint();
+        return;
+      }
+      if (isSwipeBlocked(event.target)) {
+        tracking = false;
+        return;
+      }
+      const t = event.touches[0];
+      tracking = true;
+      axisLocked = null;
+      startX = lastX = t.clientX;
+      startY = lastY = t.clientY;
+      startTime = performance.now();
+    }, { passive: true });
+
+    document.addEventListener('touchmove', (event) => {
+      if (!tracking || !event.touches || event.touches.length !== 1) return;
+      const t = event.touches[0];
+      lastX = t.clientX;
+      lastY = t.clientY;
+      const dx = lastX - startX;
+      const dy = lastY - startY;
+      const absX = Math.abs(dx);
+      const absY = Math.abs(dy);
+
+      if (!axisLocked && (absX > 14 || absY > 14)) {
+        if (absY > absX * 0.85) {
+          axisLocked = 'y';
+          tracking = false;
+          hideHint();
+          return;
+        }
+        if (absX > absY * 1.35) {
+          axisLocked = 'x';
+        }
+      }
+
+      if (axisLocked === 'x') {
+        updateHint(dx);
+      }
+    }, { passive: true });
+
+    const finishTouch = (cancelled) => {
+      if (!tracking) {
+        hideHint();
+        return;
+      }
+      const dx = lastX - startX;
+      const dy = lastY - startY;
+      const absX = Math.abs(dx);
+      const absY = Math.abs(dy);
+      const elapsed = performance.now() - startTime;
+
+      tracking = false;
+      const wasHorizontal = axisLocked === 'x';
+      axisLocked = null;
+      hideHint();
+
+      if (cancelled || !wasHorizontal) return;
+      const passedDistance = absX >= SWIPE_THRESHOLD;
+      const passedFlick = absX >= FLICK_THRESHOLD && elapsed <= FLICK_MAX_MS;
+      if ((passedDistance || passedFlick) && absX > absY * 1.5) {
+        const nextGame = targetGameForSwipe(dx);
+        if (nextGame && nextGame !== state.activeGame) {
+          BG.switchGame(nextGame, { animate: true });
+        }
+      }
+    };
+
+    document.addEventListener('touchend', () => finishTouch(false), { passive: true });
+    document.addEventListener('touchcancel', () => finishTouch(true), { passive: true });
+  }
+
   async function start() {
     const params = new URLSearchParams(location.search);
     const reqGame = params.get('game');
@@ -1254,6 +1482,7 @@
 
     initTabs();
     initHeroParallax();
+    initGameSwipe();
     BG.views.bindModalsAndActions?.();
     BG.applyTheme(false);
 

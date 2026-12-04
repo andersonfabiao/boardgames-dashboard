@@ -50,10 +50,376 @@ html.mesa-splash-pending body {
     radial-gradient(ellipse 46% 32% at 50% 53%, rgba(224, 175, 82, 0.14) 0%, rgba(154, 100, 23, 0.05) 45%, transparent 74%);
 }
 
+/* ==========================================================================
+   DISCREET ANIMATED STATISTICAL BACKDROP (inspired by dashboard analytics)
+   Pure SVG + GPU-composited transforms/strokes, zero impact on 3D dice FPS.
+   ========================================================================== */
+
+.mesa-splash-bg-stats {
+  --stat-primary: #4aa3e3;
+  --stat-secondary: #2dd4bf;
+  --stat-accent: #7cc4fa;
+  --stat-grid: rgba(125, 196, 232, 0.16);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0.32;
+  -webkit-mask-image: radial-gradient(ellipse 88% 84% at 50% 50%, rgba(0, 0, 0, 0.34) 0%, rgba(0, 0, 0, 0.92) 42%, rgba(0, 0, 0, 0.62) 78%, transparent 100%);
+  mask-image: radial-gradient(ellipse 88% 84% at 50% 50%, rgba(0, 0, 0, 0.34) 0%, rgba(0, 0, 0, 0.92) 42%, rgba(0, 0, 0, 0.62) 78%, transparent 100%);
+  animation: splashStatsFadeIn 0.55s ease-out both;
+}
+
+.mesa-splash[data-splash-theme="seven-wonders"] .mesa-splash-bg-stats {
+  --stat-primary: #e0af52;
+  --stat-secondary: #4cb274;
+  --stat-accent: #f5d68e;
+  --stat-grid: rgba(224, 175, 82, 0.18);
+}
+
+.mesa-splash-stats-svg {
+  width: min(1080px, 96vw);
+  height: min(740px, 88vh);
+  display: block;
+  color: var(--stat-primary);
+}
+
+.ms-grid-line {
+  stroke: var(--stat-grid);
+  stroke-width: 1;
+}
+
+.ms-grid-dash {
+  stroke: var(--stat-grid);
+  stroke-width: 1;
+  stroke-dasharray: 4 6;
+  animation: splashDashFlow 2.6s linear infinite;
+}
+
+/* 1. Donut / radial gauges — sweep + continuous living orbital motion */
+.ms-ring-track {
+  fill: none;
+  stroke: var(--stat-grid);
+  stroke-width: 8;
+}
+
+.ms-ring-arc {
+  fill: none;
+  stroke: var(--stat-primary);
+  stroke-width: 8;
+  stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: rotate(-90deg);
+  stroke-dasharray: 264;
+  stroke-dashoffset: 264;
+  animation:
+    splashRingDraw 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards,
+    splashRingOrbit 2.4s ease-in-out 0.75s infinite;
+}
+
+.ms-ring-arc-2 {
+  stroke: var(--stat-secondary);
+  stroke-width: 4;
+  stroke-dasharray: 188;
+  stroke-dashoffset: 188;
+  animation:
+    splashRingDraw2 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards,
+    splashRingOrbitRev 2.2s ease-in-out 0.8s infinite;
+}
+
+/* 2. Horizontal efficiency bars — quick fill + live rebalancing pulse */
+.ms-hbar-track {
+  fill: var(--stat-grid);
+  opacity: 0.45;
+}
+
+.ms-hbar-fill {
+  fill: var(--stat-primary);
+  transform-box: fill-box;
+  transform-origin: left center;
+  transform: scaleX(0);
+  animation:
+    splashHBarGrow 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    splashHBarLive 1.65s ease-in-out 0.85s infinite alternate;
+}
+
+.ms-hbar-fill-alt {
+  fill: var(--stat-secondary);
+  animation:
+    splashHBarGrow 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    splashHBarLiveAlt 1.5s ease-in-out 0.9s infinite alternate;
+}
+
+/* 3. Vertical ranking bar chart — rise + continuous equalizer wave */
+.ms-vbar {
+  fill: var(--stat-primary);
+  opacity: 0.72;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transform: scaleY(0);
+  animation:
+    splashVBarRise 0.72s cubic-bezier(0.22, 1, 0.36, 1) var(--bar-d, 0s) forwards,
+    splashVBarWave var(--bar-spd, 1.35s) ease-in-out calc(var(--bar-d, 0s) + 0.65s) infinite alternate;
+}
+
+.ms-vbar-hi {
+  fill: var(--stat-accent);
+  opacity: 0.9;
+}
+
+.ms-vbar-sec {
+  fill: var(--stat-secondary);
+  opacity: 0.68;
+}
+
+/* 4. Score trend curve + live traveling luminous signal */
+.ms-trend-area {
+  fill: url(#ms-trend-grad);
+  opacity: 0;
+  animation: splashAreaPulse 1.8s ease-in-out 0.4s infinite alternate;
+}
+
+.ms-trend-line {
+  fill: none;
+  stroke: var(--stat-accent);
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 460;
+  stroke-dashoffset: 460;
+  animation: splashLineDraw 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
+}
+
+.ms-trend-signal {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 38 422;
+  stroke-dashoffset: 460;
+  opacity: 0.75;
+  animation: splashSignalTravel 1.65s cubic-bezier(0.4, 0, 0.2, 1) 0.45s infinite;
+}
+
+.ms-trend-ma {
+  fill: none;
+  stroke: var(--stat-secondary);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 5;
+  opacity: 0;
+  animation:
+    splashFadeSoft 0.7s ease-out 0.45s forwards,
+    splashDashFlow 2.2s linear 0.45s infinite;
+}
+
+.ms-node {
+  fill: var(--stat-accent);
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  animation:
+    splashPop 0.4s cubic-bezier(0.22, 1.35, 0.36, 1) var(--node-d, 0.3s) forwards,
+    splashNodePulse 1.2s ease-in-out calc(var(--node-d, 0.3s) + 0.4s) infinite alternate;
+}
+
+/* 5. Quadrant bubble matrix — pop + floating scatter motion */
+.ms-bubble {
+  fill: var(--stat-primary);
+  fill-opacity: 0.36;
+  stroke: var(--stat-accent);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  animation:
+    splashPop 0.5s cubic-bezier(0.22, 1.3, 0.36, 1) var(--bub-d, 0.4s) forwards,
+    splashBubbleDrift var(--bub-spd, 1.8s) ease-in-out calc(var(--bub-d, 0.4s) + 0.42s) infinite alternate;
+}
+
+.ms-bubble-sec {
+  fill: var(--stat-secondary);
+  stroke: var(--stat-secondary);
+}
+
+/* 6. Subtle stat readout labels */
+.ms-caption {
+  fill: var(--stat-accent);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  opacity: 0.78;
+}
+
+.ms-big-pct {
+  fill: var(--stat-accent);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 38px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  opacity: 0.82;
+}
+
+/* Opening tagline under the 3D dice */
+.mesa-splash-tagline {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translate3d(-50%, 10px, 0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: max-content;
+  max-width: 88vw;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  animation: splashTaglineIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.82s forwards;
+}
+
+.mesa-splash-brand-eyebrow {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(124, 196, 250, 0.72);
+}
+
+.mesa-splash[data-splash-theme="seven-wonders"] .mesa-splash-brand-eyebrow {
+  color: rgba(245, 214, 142, 0.76);
+}
+
+.mesa-splash-phrase {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1.08rem, 0.95rem + 0.65vw, 1.38rem);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: rgba(240, 246, 252, 0.92);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+}
+
+.mesa-splash[data-splash-theme="seven-wonders"] .mesa-splash-phrase {
+  color: rgba(255, 244, 222, 0.94);
+}
+
+@keyframes splashTaglineIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes splashStatsFadeIn {
+  from { opacity: 0; transform: scale(0.985); }
+  to   { opacity: 0.32; transform: scale(1); }
+}
+
+@keyframes splashDashFlow {
+  to { stroke-dashoffset: -40; }
+}
+
+@keyframes splashRingDraw {
+  to { stroke-dashoffset: 62; }
+}
+
+@keyframes splashRingDraw2 {
+  to { stroke-dashoffset: 46; }
+}
+
+@keyframes splashRingOrbit {
+  0%   { transform: rotate(-90deg); stroke-dashoffset: 62; }
+  50%  { transform: rotate(90deg); stroke-dashoffset: 118; }
+  100% { transform: rotate(270deg); stroke-dashoffset: 54; }
+}
+
+@keyframes splashRingOrbitRev {
+  0%   { transform: rotate(-90deg); stroke-dashoffset: 46; }
+  50%  { transform: rotate(-230deg); stroke-dashoffset: 96; }
+  100% { transform: rotate(-450deg); stroke-dashoffset: 42; }
+}
+
+@keyframes splashHBarGrow {
+  to { transform: scaleX(1); }
+}
+
+@keyframes splashHBarLive {
+  0%   { transform: scaleX(1); }
+  45%  { transform: scaleX(0.74); }
+  100% { transform: scaleX(1.14); }
+}
+
+@keyframes splashHBarLiveAlt {
+  0%   { transform: scaleX(1); }
+  50%  { transform: scaleX(1.18); }
+  100% { transform: scaleX(0.8); }
+}
+
+@keyframes splashVBarRise {
+  0%   { transform: scaleY(0); }
+  72%  { transform: scaleY(1.08); }
+  100% { transform: scaleY(1); }
+}
+
+@keyframes splashVBarWave {
+  0%   { transform: scaleY(1); }
+  38%  { transform: scaleY(0.58); }
+  74%  { transform: scaleY(1.18); }
+  100% { transform: scaleY(0.82); }
+}
+
+@keyframes splashLineDraw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes splashSignalTravel {
+  0%   { stroke-dashoffset: 460; opacity: 0; }
+  15%  { opacity: 0.85; }
+  85%  { opacity: 0.85; }
+  100% { stroke-dashoffset: -40; opacity: 0; }
+}
+
+@keyframes splashAreaPulse {
+  from { opacity: 0.35; }
+  to   { opacity: 0.92; }
+}
+
+@keyframes splashFadeSoft {
+  to { opacity: 0.88; }
+}
+
+@keyframes splashPop {
+  to { transform: scale(1); }
+}
+
+@keyframes splashNodePulse {
+  from { transform: scale(0.9); opacity: 0.72; }
+  to   { transform: scale(1.42); opacity: 1; }
+}
+
+@keyframes splashBubbleDrift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(var(--bx, 6px), var(--by, -7px), 0) scale(1.15); }
+  100% { transform: translate3d(calc(var(--bx, 6px) * -0.6), calc(var(--by, -7px) * -0.5), 0) scale(0.92); }
+}
+
+.mesa-splash.is-reduced .mesa-splash-bg-stats,
+.mesa-splash.is-reduced .mesa-splash-tagline {
+  display: none;
+}
+
 .mesa-splash-stage {
   position: relative;
   width: min(460px, 94vw);
-  height: 260px;
+  height: 310px;
   display: grid;
   place-items: center;
   perspective: 920px;

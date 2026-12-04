@@ -109,6 +109,220 @@
 
   const DEG = Math.PI / 180;
 
+  function buildStatsBackdropMarkup() {
+    const isPortrait = window.innerWidth < 680 && window.innerHeight > window.innerWidth;
+
+    if (isPortrait) {
+      const topBars = [
+        { x: 42, h: 42, d: 0.08, s: 1.15, cls: '' },
+        { x: 74, h: 66, d: 0.13, s: 1.32, cls: 'ms-vbar-hi' },
+        { x: 106, h: 52, d: 0.18, s: 1.08, cls: '' },
+        { x: 138, h: 78, d: 0.23, s: 1.42, cls: 'ms-vbar-sec' },
+        { x: 170, h: 58, d: 0.28, s: 1.18, cls: '' },
+        { x: 202, h: 46, d: 0.33, s: 1.28, cls: '' },
+        { x: 234, h: 72, d: 0.38, s: 1.12, cls: 'ms-vbar-hi' },
+        { x: 266, h: 54, d: 0.43, s: 1.36, cls: '' },
+        { x: 298, h: 62, d: 0.48, s: 1.22, cls: 'ms-vbar-sec' },
+        { x: 330, h: 44, d: 0.53, s: 1.10, cls: '' },
+        { x: 362, h: 36, d: 0.58, s: 1.30, cls: '' }
+      ].map((b) =>
+        `<rect class="ms-vbar ${b.cls}" x="${b.x}" y="${276 - b.h}" width="18" height="${b.h}" rx="3" style="--bar-d:${b.d}s;--bar-spd:${b.s}s"/>`
+      ).join('');
+
+      const pBubbles = [
+        { cx: 256, cy: 658, r: 7, d: 0.32, s: 1.5, bx: 5, by: -6, cls: '' },
+        { cx: 282, cy: 632, r: 10, d: 0.42, s: 1.8, bx: -6, by: -8, cls: 'ms-bubble-sec' },
+        { cx: 312, cy: 648, r: 8, d: 0.52, s: 1.6, bx: 6, by: 5, cls: '' },
+        { cx: 336, cy: 606, r: 13, d: 0.62, s: 1.9, bx: -5, by: 7, cls: '' },
+        { cx: 364, cy: 626, r: 9, d: 0.72, s: 1.55, bx: 7, by: -5, cls: 'ms-bubble-sec' }
+      ].map((b) =>
+        `<circle class="ms-bubble ${b.cls}" cx="${b.cx}" cy="${b.cy}" r="${b.r}" style="--bub-d:${b.d}s;--bub-spd:${b.s}s;--bx:${b.bx}px;--by:${b.by}px"/>`
+      ).join('');
+
+      const pNodes = [
+        [34, 666, 0.24], [66, 646, 0.36], [98, 654, 0.48],
+        [130, 622, 0.60], [162, 632, 0.72], [194, 602, 0.84]
+      ].map(([cx, cy, d]) =>
+        `<circle class="ms-node" cx="${cx}" cy="${cy}" r="3.2" style="--node-d:${d}s"/>`
+      ).join('');
+
+      return `
+        <div class="mesa-splash-bg-stats" aria-hidden="true">
+          <svg class="mesa-splash-stats-svg" viewBox="0 0 420 760" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <linearGradient id="ms-trend-grad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="currentColor" stop-opacity="0.32"/>
+                <stop offset="100%" stop-color="currentColor" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Top-left: Donut rings -->
+            <g transform="translate(88, 106)">
+              <circle class="ms-ring-track" cx="0" cy="0" r="34" stroke-width="6"/>
+              <circle class="ms-ring-arc" cx="0" cy="0" r="34" stroke-width="6"/>
+              <circle class="ms-ring-track" cx="0" cy="0" r="24" stroke-width="3.5" opacity="0.5"/>
+              <circle class="ms-ring-arc ms-ring-arc-2" cx="0" cy="0" r="24"/>
+              <text class="ms-caption" x="0" y="56" text-anchor="middle" font-size="9.5">VITÓRIAS</text>
+            </g>
+
+            <!-- Top-right: Horizontal efficiency bars -->
+            <g transform="translate(168, 72)">
+              <text class="ms-caption" x="0" y="0" font-size="9.5">APROVEITAMENTO</text>
+              <rect class="ms-hbar-track" x="0" y="12" width="214" height="11" rx="3"/>
+              <rect class="ms-hbar-fill" x="0" y="12" width="168" height="11" rx="3" style="animation-delay:0.12s, 0.82s"/>
+              <rect class="ms-hbar-track" x="0" y="32" width="214" height="11" rx="3"/>
+              <rect class="ms-hbar-fill ms-hbar-fill-alt" x="0" y="32" width="132" height="11" rx="3" style="animation-delay:0.24s, 0.96s"/>
+              <rect class="ms-hbar-track" x="0" y="52" width="214" height="11" rx="3"/>
+              <rect class="ms-hbar-fill" x="0" y="52" width="98" height="11" rx="3" style="animation-delay:0.36s, 1.1s"/>
+            </g>
+
+            <!-- Upper-mid band: Ranking bars above the dice stage -->
+            <g>
+              <line class="ms-grid-line" x1="34" y1="212" x2="386" y2="212"/>
+              <line class="ms-grid-line" x1="34" y1="244" x2="386" y2="244"/>
+              <line class="ms-grid-line" x1="34" y1="276" x2="386" y2="276"/>
+              ${topBars}
+            </g>
+
+            <!-- Bottom-left: Score evolution trend + live signal + live % -->
+            <g>
+              <text class="ms-big-pct" id="mesa-splash-pct" x="32" y="576" font-size="30">0%</text>
+              <text class="ms-caption" x="32" y="594" font-size="9">EVOLUÇÃO DE PONTOS</text>
+              <path class="ms-trend-area" d="M34 666 L66 646 L98 654 L130 622 L162 632 L194 602 L194 692 L34 692 Z"/>
+              <path class="ms-trend-line" d="M34 666 L66 646 L98 654 L130 622 L162 632 L194 602"/>
+              <path class="ms-trend-signal" d="M34 666 L66 646 L98 654 L130 622 L162 632 L194 602"/>
+              <path class="ms-trend-ma" d="M34 662 C88 648, 138 628, 194 608"/>
+              ${pNodes}
+              <line class="ms-grid-line" x1="32" y1="692" x2="202" y2="692"/>
+            </g>
+
+            <!-- Bottom-right: Quadrant bubble scatter -->
+            <g>
+              <text class="ms-caption" x="236" y="576" font-size="9">VOLUME × EFICIÊNCIA</text>
+              <line class="ms-grid-line" x1="236" y1="692" x2="386" y2="692"/>
+              <line class="ms-grid-line" x1="236" y1="590" x2="236" y2="692"/>
+              <line class="ms-grid-dash" x1="311" y1="590" x2="311" y2="692"/>
+              <line class="ms-grid-dash" x1="236" y1="641" x2="386" y2="641"/>
+              ${pBubbles}
+            </g>
+          </svg>
+        </div>
+      `;
+    }
+
+    const vBars = [
+      { x: 118, h: 68, d: 0.08, s: 1.15, cls: '' },
+      { x: 162, h: 112, d: 0.13, s: 1.32, cls: '' },
+      { x: 206, h: 92, d: 0.18, s: 1.08, cls: '' },
+      { x: 250, h: 152, d: 0.23, s: 1.42, cls: 'ms-vbar-hi' },
+      { x: 294, h: 126, d: 0.28, s: 1.18, cls: '' },
+      { x: 338, h: 104, d: 0.33, s: 1.28, cls: 'ms-vbar-sec' },
+      { x: 646, h: 146, d: 0.22, s: 1.22, cls: 'ms-vbar-hi' },
+      { x: 690, h: 118, d: 0.27, s: 1.36, cls: '' },
+      { x: 734, h: 88, d: 0.32, s: 1.10, cls: '' },
+      { x: 778, h: 132, d: 0.37, s: 1.30, cls: 'ms-vbar-sec' },
+      { x: 822, h: 96, d: 0.42, s: 1.16, cls: '' },
+      { x: 866, h: 74, d: 0.47, s: 1.38, cls: '' }
+    ];
+
+    const vBarsSvg = vBars.map((b) =>
+      `<rect class="ms-vbar ${b.cls}" x="${b.x}" y="${392 - b.h}" width="26" height="${b.h}" rx="4" style="--bar-d:${b.d}s;--bar-spd:${b.s}s"/>`
+    ).join('');
+
+    const bubbles = [
+      { cx: 706, cy: 562, r: 9, d: 0.32, s: 1.5, bx: 7, by: -8, cls: '' },
+      { cx: 744, cy: 526, r: 14, d: 0.42, s: 1.8, bx: -8, by: -9, cls: 'ms-bubble-sec' },
+      { cx: 786, cy: 552, r: 10, d: 0.52, s: 1.6, bx: 8, by: 6, cls: '' },
+      { cx: 818, cy: 498, r: 17, d: 0.62, s: 1.9, bx: -7, by: 8, cls: '' },
+      { cx: 856, cy: 534, r: 12, d: 0.72, s: 1.55, bx: 9, by: -6, cls: 'ms-bubble-sec' },
+      { cx: 892, cy: 472, r: 11, d: 0.80, s: 1.7, bx: -6, by: -7, cls: '' }
+    ];
+    const bubblesSvg = bubbles.map((b) =>
+      `<circle class="ms-bubble ${b.cls}" cx="${b.cx}" cy="${b.cy}" r="${b.r}" style="--bub-d:${b.d}s;--bub-spd:${b.s}s;--bx:${b.bx}px;--by:${b.by}px"/>`
+    ).join('');
+
+    const trendNodes = [
+      [112, 578, 0.24], [164, 548, 0.36], [218, 560, 0.48],
+      [272, 514, 0.60], [326, 528, 0.72], [380, 488, 0.84], [434, 496, 0.96]
+    ].map(([cx, cy, d]) =>
+      `<circle class="ms-node" cx="${cx}" cy="${cy}" r="3.8" style="--node-d:${d}s"/>`
+    ).join('');
+
+    return `
+      <div class="mesa-splash-bg-stats" aria-hidden="true">
+        <svg class="mesa-splash-stats-svg" viewBox="0 0 1000 680" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="ms-trend-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="currentColor" stop-opacity="0.32"/>
+              <stop offset="100%" stop-color="currentColor" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Subtle infographic grid -->
+          <g>
+            <line class="ms-grid-line" x1="88" y1="224" x2="912" y2="224"/>
+            <line class="ms-grid-line" x1="88" y1="280" x2="912" y2="280"/>
+            <line class="ms-grid-line" x1="88" y1="336" x2="912" y2="336"/>
+            <line class="ms-grid-line" x1="88" y1="392" x2="912" y2="392"/>
+          </g>
+
+          <!-- Top-left: Donut / radial rings (Fatias da vitória) -->
+          <g transform="translate(178, 118)">
+            <circle class="ms-ring-track" cx="0" cy="0" r="42"/>
+            <circle class="ms-ring-arc" cx="0" cy="0" r="42"/>
+            <circle class="ms-ring-track" cx="0" cy="0" r="30" stroke-width="4" opacity="0.5"/>
+            <circle class="ms-ring-arc ms-ring-arc-2" cx="0" cy="0" r="30"/>
+            <text class="ms-caption" x="0" y="68" text-anchor="middle">VITÓRIAS</text>
+          </g>
+
+          <g transform="translate(306, 118)">
+            <circle class="ms-ring-track" cx="0" cy="0" r="34" stroke-width="5"/>
+            <circle class="ms-ring-arc" cx="0" cy="0" r="34" stroke-width="5" style="animation-delay:0.25s, 0.95s"/>
+            <text class="ms-caption" x="0" y="68" text-anchor="middle">PÓDIO</text>
+          </g>
+
+          <!-- Top-right: Horizontal efficiency bars (Taxa de aproveitamento) -->
+          <g transform="translate(620, 74)">
+            <text class="ms-caption" x="0" y="0">APROVEITAMENTO</text>
+            <rect class="ms-hbar-track" x="0" y="14" width="272" height="14" rx="4"/>
+            <rect class="ms-hbar-fill" x="0" y="14" width="214" height="14" rx="4" style="animation-delay:0.12s, 0.82s"/>
+            <rect class="ms-hbar-track" x="0" y="40" width="272" height="14" rx="4"/>
+            <rect class="ms-hbar-fill ms-hbar-fill-alt" x="0" y="40" width="168" height="14" rx="4" style="animation-delay:0.24s, 0.96s"/>
+            <rect class="ms-hbar-track" x="0" y="66" width="272" height="14" rx="4"/>
+            <rect class="ms-hbar-fill" x="0" y="66" width="128" height="14" rx="4" style="animation-delay:0.36s, 1.1s"/>
+          </g>
+
+          <!-- Middle left & right bands: Vertical ranking bars (kept clear of center dice stage) -->
+          <g>
+            ${vBarsSvg}
+          </g>
+
+          <!-- Bottom-left: Score evolution line + live signal + live KPI % readout -->
+          <g>
+            <text class="ms-big-pct" id="mesa-splash-pct" x="108" y="476">0%</text>
+            <text class="ms-caption" x="196" y="468">EVOLUÇÃO DE PONTOS</text>
+            <path class="ms-trend-area" d="M112 578 L164 548 L218 560 L272 514 L326 528 L380 488 L434 496 L434 612 L112 612 Z"/>
+            <path class="ms-trend-line" d="M112 578 L164 548 L218 560 L272 514 L326 528 L380 488 L434 496"/>
+            <path class="ms-trend-signal" d="M112 578 L164 548 L218 560 L272 514 L326 528 L380 488 L434 496"/>
+            <path class="ms-trend-ma" d="M112 572 C190 554, 286 526, 434 498"/>
+            ${trendNodes}
+            <line class="ms-grid-line" x1="106" y1="612" x2="444" y2="612"/>
+          </g>
+
+          <!-- Bottom-right: Quadrant Volume x Efficiency bubble scatter -->
+          <g>
+            <text class="ms-caption" x="676" y="454">VOLUME × EFICIÊNCIA</text>
+            <line class="ms-grid-line" x1="676" y1="612" x2="914" y2="612"/>
+            <line class="ms-grid-line" x1="676" y1="468" x2="676" y2="612"/>
+            <line class="ms-grid-dash" x1="795" y1="468" x2="795" y2="612"/>
+            <line class="ms-grid-dash" x1="676" y1="540" x2="914" y2="540"/>
+            ${bubblesSvg}
+          </g>
+        </svg>
+      </div>
+    `;
+  }
+
   function buildDieMarkup(id, variantClass) {
     return `
       <div class="mesa-die-shadow" id="mesa-shadow-${id}"></div>
@@ -253,9 +467,14 @@
       overlay.classList.add('is-reduced');
     } else {
       overlay.innerHTML = `
+        ${buildStatsBackdropMarkup()}
         <div class="mesa-splash-stage" aria-hidden="true">
           ${buildDieMarkup(2, 'mesa-die-variant-dark')}
           ${buildDieMarkup(1, 'mesa-die-variant-ivory')}
+          <div class="mesa-splash-tagline">
+            <span class="mesa-splash-brand-eyebrow">MESA DE JOGOS</span>
+            <span class="mesa-splash-phrase">Cada jogatina vira história!</span>
+          </div>
         </div>
       `;
     }
@@ -358,15 +577,24 @@
       return { cfg, mover, cube, shadow, shades };
     });
 
+    const pctEl = overlay.querySelector('#mesa-splash-pct');
     const startTime = performance.now();
-    const FADE_START_MS = 2250;
-    const REMOVE_AT_MS = 2780;
+    const FADE_START_MS = 2750;
+    const REMOVE_AT_MS = 3280;
     let fadeTriggered = false;
 
     const tick = (now) => {
       if (removed || skipping) return;
       const elapsedMs = now - startTime;
       const elapsed = elapsedMs / 1000;
+
+      if (pctEl) {
+        const pProg = Math.min(1, elapsed / 1.25);
+        const basePct = (1 - Math.pow(1 - pProg, 3)) * 84;
+        const liveWave = elapsed > 0.9 ? Math.sin((elapsed - 0.9) * 4.4) * 5.5 : 0;
+        const pVal = Math.max(0, Math.min(99, Math.round(basePct + liveWave)));
+        pctEl.textContent = `${pVal}%`;
+      }
 
       for (let i = 0; i < diceNodes.length; i++) {
         const { cfg, mover, cube, shadow, shades } = diceNodes[i];

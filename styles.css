@@ -3638,3 +3638,134 @@ body.is-game-entering .stats-grid {
     transform: translateY(0);
   }
 }
+
+/* ==========================================================================
+   CLICKABLE KPI CARDS & TARGET PANEL JUMP HIGHLIGHT
+   ========================================================================== */
+
+.stat-card.is-clickable {
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stat-card.is-clickable:active {
+  transform: translateY(-1px) scale(0.985);
+}
+
+.stat-card.is-clickable:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring), var(--shadow-hover);
+}
+
+.panel,
+.history-section {
+  scroll-margin-top: calc(var(--header-h) + 84px);
+}
+
+.panel-jump-highlight {
+  animation: panelJumpPulse 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes panelJumpPulse {
+  0% {
+    box-shadow: var(--shadow), 0 0 0 0 rgba(74, 163, 227, 0.55);
+    border-color: var(--accent);
+  }
+  45% {
+    box-shadow: var(--shadow-hover), 0 0 0 6px rgba(74, 163, 227, 0.24);
+    border-color: var(--accent);
+  }
+  100% {
+    box-shadow: var(--shadow);
+  }
+}
+
+body[data-theme="seven-wonders"] .panel-jump-highlight {
+  animation-name: panelJumpPulseWonders;
+}
+
+@keyframes panelJumpPulseWonders {
+  0% {
+    box-shadow: var(--shadow), 0 0 0 0 rgba(224, 175, 82, 0.58);
+    border-color: var(--accent);
+  }
+  45% {
+    box-shadow: var(--shadow-hover), 0 0 0 6px rgba(224, 175, 82, 0.24);
+    border-color: var(--accent);
+  }
+  100% {
+    box-shadow: var(--shadow);
+  }
+}
+
+/* ==========================================================================
+   HORIZONTAL SWIPE GAME SWITCH HINT PILL
+   ========================================================================== */
+
+.swipe-game-hint {
+  position: fixed;
+  top: 50%;
+  z-index: 460;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  color: var(--ink-strong);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, -50%, 0);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.swipe-game-hint.from-right {
+  right: 14px;
+  left: auto;
+  flex-direction: row-reverse;
+}
+
+.swipe-game-hint.from-left {
+  left: 14px;
+  right: auto;
+  flex-direction: row;
+}
+
+.swipe-game-hint.is-active {
+  visibility: visible;
+}
+
+.swipe-game-hint.is-ready {
+  border-color: var(--accent);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), 0 0 18px rgba(74, 163, 227, 0.35);
+}
+
+.swipe-game-hint[data-next-theme="seven-wonders"].is-ready {
+  border-color: #e0af52;
+  color: #f7db94;
+  background: rgba(24, 19, 13, 0.92);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5), 0 0 20px rgba(224, 175, 82, 0.32);
+}
+
+.swipe-game-hint[data-next-theme="azul"].is-ready {
+  border-color: #4aa3e3;
+  color: #d6edff;
+  background: rgba(11, 21, 34, 0.92);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 20px rgba(74, 163, 227, 0.34);
+}
+
+.swipe-game-hint-arrow {
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--accent);
+}

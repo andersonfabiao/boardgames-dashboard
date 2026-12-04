@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" id="theme-color-meta" content="#0f4c81">
-  <meta name="app-version" content="20261203c">
+  <meta name="app-version" content="20261203e">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
@@ -14,16 +14,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="styles.css?v=20261203a">
-  <link rel="stylesheet" href="splash.css?v=20261203c">
-  <script src="splash.js?v=20261203c"></script>
+  <link rel="stylesheet" href="styles.css?v=20261203d">
+  <link rel="stylesheet" href="splash.css?v=20261203e">
+  <script src="splash.js?v=20261203e"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="supabase-config.js" defer></script>
-  <script src="app.js?v=20261203a" defer></script>
+  <script src="app.js?v=20261203d" defer></script>
   <script src="charts.js" defer></script>
-  <script src="views.js?v=20261203a" defer></script>
+  <script src="views.js?v=20261203d" defer></script>
 </head>
 <body data-theme="azul" data-mode="dark">
   <div class="ambient-pattern" aria-hidden="true"></div>
@@ -325,7 +325,7 @@
       <!-- TAB 1: VISÃO GERAL -->
       <section class="tab-panel" role="tabpanel" id="panel-overview" aria-labelledby="tab-btn-overview">
         <div class="charts-grid">
-          <article class="panel">
+          <article class="panel" id="panel-ranking-wins">
             <div class="panel-heading">
               <div class="panel-title-group">
                 <p class="eyebrow">RANKING DE VITÓRIAS</p>
@@ -337,7 +337,7 @@
             <div class="chart-wrap chart-wrap-tall"><canvas id="ranking-chart" role="img" aria-label="Vitórias e partidas por jogador"></canvas></div>
           </article>
 
-          <article class="panel">
+          <article class="panel" id="panel-winrate">
             <div class="panel-heading">
               <div class="panel-title-group">
                 <p class="eyebrow">EFICIÊNCIA</p>
@@ -356,7 +356,7 @@
             <p class="panel-note" id="winrate-note"></p>
           </article>
 
-          <article class="panel span-full">
+          <article class="panel span-full" id="panel-trend">
             <div class="panel-heading">
               <div class="panel-title-group">
                 <p class="eyebrow">HISTÓRICO DE PONTOS</p>
@@ -412,7 +412,7 @@
       <!-- TAB 2: DESEMPENHO -->
       <section class="tab-panel" role="tabpanel" id="panel-performance" aria-labelledby="tab-btn-performance" hidden>
         <div class="charts-grid">
-          <article class="panel">
+          <article class="panel" id="panel-score-range">
             <div class="panel-heading">
               <div class="panel-title-group">
                 <p class="eyebrow">AMPLITUDE DE PONTOS</p>
@@ -511,7 +511,7 @@
             <div class="chart-wrap"><canvas id="timeline-chart" role="img" aria-label="Atividade por temporada"></canvas></div>
           </article>
 
-          <article class="panel">
+          <article class="panel" id="panel-streaks">
             <div class="panel-heading">
               <div class="panel-title-group">
                 <p class="eyebrow">PÓDIO & SEQUÊNCIAS</p>
@@ -608,7 +608,7 @@
       </section>
 
       <!-- 6. GENERAL MATCH HISTORY (CARDS ON MOBILE + ZEBRA TABLE ON DESKTOP) -->
-      <section class="history-section" aria-label="Tabela geral de partidas">
+      <section class="history-section" id="history-section" aria-label="Tabela geral de partidas">
         <div class="history-heading">
           <div>
             <p class="eyebrow">ARQUIVO COMPLETO</p>
@@ -798,6 +798,11 @@
         <p class="game-transition-label" id="game-transition-label">Carregando Azul…</p>
       </div>
     </div>
+  </div>
+
+  <div class="swipe-game-hint" id="swipe-game-hint" aria-hidden="true">
+    <span class="swipe-game-hint-arrow" id="swipe-game-hint-arrow"></span>
+    <span class="swipe-game-hint-text" id="swipe-game-hint-text"></span>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
