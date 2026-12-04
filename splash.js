@@ -472,8 +472,13 @@
           ${buildDieMarkup(2, 'mesa-die-variant-dark')}
           ${buildDieMarkup(1, 'mesa-die-variant-ivory')}
           <div class="mesa-splash-tagline">
-            <span class="mesa-splash-brand-eyebrow">MESA DE JOGOS</span>
-            <span class="mesa-splash-phrase">Cada jogatina vira história!</span>
+            <span class="mesa-splash-phrase">
+              <span class="mesa-splash-word-mask"><span class="mesa-splash-word" style="--wd:0.72s">Cada</span></span>
+              <span class="mesa-splash-word-mask"><span class="mesa-splash-word" style="--wd:0.86s">jogatina</span></span>
+              <span class="mesa-splash-word-mask"><span class="mesa-splash-word" style="--wd:1.00s">vira</span></span>
+              <span class="mesa-splash-word-mask"><span class="mesa-splash-word mesa-splash-word-accent" style="--wd:1.14s">história!</span></span>
+            </span>
+            <span class="mesa-splash-phrase-line" aria-hidden="true"></span>
           </div>
         </div>
       `;

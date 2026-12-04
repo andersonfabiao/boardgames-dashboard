@@ -263,59 +263,145 @@ html.mesa-splash-pending body {
   opacity: 0.82;
 }
 
-/* Opening tagline under the 3D dice */
+/* Modern iOS kinetic typography under the 3D dice */
 .mesa-splash-tagline {
   position: absolute;
   left: 50%;
-  bottom: 18px;
-  transform: translate3d(-50%, 10px, 0);
+  bottom: 16px;
+  transform: translate3d(-50%, 0, 0);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 10px;
   width: max-content;
-  max-width: 88vw;
+  max-width: 90vw;
   text-align: center;
-  opacity: 0;
   pointer-events: none;
-  animation: splashTaglineIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.82s forwards;
-}
-
-.mesa-splash-brand-eyebrow {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: rgba(124, 196, 250, 0.72);
-}
-
-.mesa-splash[data-splash-theme="seven-wonders"] .mesa-splash-brand-eyebrow {
-  color: rgba(245, 214, 142, 0.76);
 }
 
 .mesa-splash-phrase {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(1.08rem, 0.95rem + 0.65vw, 1.38rem);
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  column-gap: 0.3em;
+  row-gap: 2px;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: clamp(1.2rem, 1.02rem + 0.85vw, 1.66rem);
   font-weight: 600;
-  letter-spacing: 0.03em;
-  color: rgba(240, 246, 252, 0.92);
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+  letter-spacing: -0.025em;
+  line-height: 1.22;
+  -webkit-font-smoothing: antialiased;
 }
 
-.mesa-splash[data-splash-theme="seven-wonders"] .mesa-splash-phrase {
-  color: rgba(255, 244, 222, 0.94);
+.mesa-splash-word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding: 0.08em 0.02em 0.14em;
+  margin: -0.08em -0.02em -0.14em;
 }
 
-@keyframes splashTaglineIn {
-  from {
+.mesa-splash-word {
+  display: inline-block;
+  color: transparent;
+  background-image: linear-gradient(
+    110deg,
+    rgba(241, 246, 252, 0.96) 0%,
+    rgba(241, 246, 252, 0.96) 38%,
+    #ffffff 50%,
+    rgba(205, 224, 244, 0.94) 62%,
+    rgba(241, 246, 252, 0.96) 100%
+  );
+  background-size: 240% 100%;
+  background-position: 115% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  opacity: 0;
+  transform: translate3d(0, 118%, 0) scale(0.94);
+  filter: blur(5px);
+  will-change: transform, opacity, filter, background-position;
+  animation:
+    splashWordReveal 0.62s cubic-bezier(0.16, 1, 0.3, 1) var(--wd, 0.72s) forwards,
+    splashWordShimmer 1.15s cubic-bezier(0.4, 0, 0.2, 1) 1.52s forwards;
+}
+
+.mesa-splash-word-accent {
+  font-weight: 700;
+  background-image: linear-gradient(
+    110deg,
+    #7cc4fa 0%,
+    #38bdf8 34%,
+    #ffffff 50%,
+    #5eead4 68%,
+    #7cc4fa 100%
+  );
+}
+
+.mesa-splash[data-splash-theme="seven-wonders"] .mesa-splash-word {
+  background-image: linear-gradient(
+    110deg,
+    rgba(255, 246, 229, 0.96) 0%,
+    rgba(255, 246, 229, 0.96) 38%,
+    #ffffff 50%,
+    rgba(243, 219, 176, 0.92) 62%,
+    rgba(255, 246, 229, 0.96) 100%
+  );
+}
+
+.mesa-splash[data-splash-theme="seven-wonders"] .mesa-splash-word-accent {
+  background-image: linear-gradient(
+    110deg,
+    #f5d68e 0%,
+    #e0af52 34%,
+    #fffdf5 50%,
+    #f0c975 68%,
+    #f5d68e 100%
+  );
+}
+
+.mesa-splash-phrase-line {
+  display: block;
+  width: min(148px, 42vw);
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent 0%, rgba(124, 196, 250, 0.85) 32%, rgba(94, 234, 212, 0.9) 68%, transparent 100%);
+  transform-origin: center;
+  transform: scaleX(0);
+  opacity: 0;
+  animation: splashLineExpand 0.65s cubic-bezier(0.16, 1, 0.3, 1) 1.24s forwards;
+}
+
+.mesa-splash[data-splash-theme="seven-wonders"] .mesa-splash-phrase-line {
+  background: linear-gradient(90deg, transparent 0%, rgba(224, 175, 82, 0.88) 32%, rgba(247, 219, 148, 0.92) 68%, transparent 100%);
+}
+
+@keyframes splashWordReveal {
+  0% {
     opacity: 0;
-    transform: translate3d(-50%, 10px, 0);
+    transform: translate3d(0, 118%, 0) scale(0.94);
+    filter: blur(5px);
   }
-  to {
+  65% {
     opacity: 1;
-    transform: translate3d(-50%, 0, 0);
+    filter: blur(0);
   }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes splashWordShimmer {
+  0%   { background-position: 115% 0; }
+  100% { background-position: -35% 0; }
+}
+
+@keyframes splashLineExpand {
+  0%   { transform: scaleX(0); opacity: 0; }
+  40%  { opacity: 0.92; }
+  100% { transform: scaleX(1); opacity: 0.78; }
 }
 
 @keyframes splashStatsFadeIn {
