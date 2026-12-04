@@ -863,6 +863,16 @@
       openNewMatchPage();
     });
     $('#admin-action-import')?.addEventListener('click', () => {
+      if (supabaseClient) {
+        if (!state.databaseOnline) {
+          BG.showToast('A conexão com a base ainda não está disponível.');
+          return;
+        }
+        if (!state.adminUser) {
+          BG.showToast('Apenas administradores podem importar partidas.');
+          return;
+        }
+      }
       $('#admin-dialog')?.close();
       const fileInput = $('#import-file-input');
       if (fileInput) {
@@ -1043,31 +1053,15 @@
       BG.showToast('Arquivo de dados exportado.');
     });
 
-    // Import JSON
-    $('#import-button')?.addEventListener('click', () => {
-      if (supabaseClient) {
-        if (!state.databaseOnline) {
-          BG.showToast('A conexão com a base ainda não está disponível.');
-          return;
-        }
-        if (!state.adminUser) {
-          BG.showToast('Entre na área do administrador para importar partidas.');
-          $('#admin-message').textContent = '';
-          $('#admin-dialog')?.showModal();
-          return;
-        }
-      }
-      const fileInput = $('#import-file-input');
-      if (fileInput) {
-        fileInput.value = '';
-        fileInput.click();
-      }
-    });
-
+    // Import JSON (restricted to Admin area)
     $('#import-file-input')?.addEventListener('change', async (event) => {
       const file = event.target.files?.[0];
       event.target.value = '';
       if (!file) return;
+      if (supabaseClient && (!state.databaseOnline || !state.adminUser)) {
+        BG.showToast('Entre na área do administrador para importar partidas.');
+        return;
+      }
 
       let imported;
       try {

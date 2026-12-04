@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" id="theme-color-meta" content="#0f4c81">
-  <meta name="app-version" content="20261203f">
+  <meta name="app-version" content="20261203g">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
@@ -14,16 +14,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="styles.css?v=20261203d">
+  <link rel="stylesheet" href="styles.css?v=20261203g">
   <link rel="stylesheet" href="splash.css?v=20261203f">
   <script src="splash.js?v=20261203f"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="supabase-config.js" defer></script>
-  <script src="app.js?v=20261203d" defer></script>
+  <script src="app.js?v=20261203g" defer></script>
   <script src="charts.js" defer></script>
-  <script src="views.js?v=20261203d" defer></script>
+  <script src="views.js?v=20261203g" defer></script>
 </head>
 <body data-theme="azul" data-mode="dark">
   <div class="ambient-pattern" aria-hidden="true"></div>
@@ -68,11 +68,6 @@
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           <span class="btn-label">Exportar</span>
         </button>
-        <button class="quiet-button" id="import-button" type="button" title="Importar dados em JSON" aria-label="Importar dados">
-          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          <span class="btn-label">Importar</span>
-        </button>
-        <input type="file" id="import-file-input" class="hidden" accept=".json,application/json">
         <button class="quiet-button" id="admin-button" type="button" title="Área do administrador" aria-label="Área do administrador">
           <svg class="ico admin-icon-locked" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           <svg class="ico admin-icon-unlocked" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
@@ -712,8 +707,9 @@
           </button>
           <button type="button" class="quiet-button" id="admin-action-import">
             <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <span>Importar JSON</span>
+            <span>Importar dados (JSON)</span>
           </button>
+          <input type="file" id="import-file-input" class="hidden" accept=".json,application/json">
           <button type="button" class="quiet-button admin-signout-btn" id="admin-action-signout">
             <span>Sair da área admin</span>
           </button>
@@ -804,6 +800,11 @@
     <span class="swipe-game-hint-arrow" id="swipe-game-hint-arrow"></span>
     <span class="swipe-game-hint-text" id="swipe-game-hint-text"></span>
   </div>
+
+  <button type="button" class="back-to-top" id="back-to-top" aria-label="Voltar ao topo" title="Voltar ao topo">
+    <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+    <span>Topo</span>
+  </button>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>

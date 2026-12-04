@@ -1464,6 +1464,24 @@
     document.addEventListener('touchcancel', () => finishTouch(true), { passive: true });
   }
 
+  function initBackToTop() {
+    const btn = $('#back-to-top');
+    if (!btn) return;
+    let raf = 0;
+    const sync = () => {
+      raf = 0;
+      const show = window.scrollY > 320 && !document.body.classList.contains('page-open');
+      btn.classList.toggle('is-visible', show);
+    };
+    window.addEventListener('scroll', () => {
+      if (!raf) raf = requestAnimationFrame(sync);
+    }, { passive: true });
+    btn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    sync();
+  }
+
   async function start() {
     const params = new URLSearchParams(location.search);
     const reqGame = params.get('game');
@@ -1483,6 +1501,7 @@
     initTabs();
     initHeroParallax();
     initGameSwipe();
+    initBackToTop();
     BG.views.bindModalsAndActions?.();
     BG.applyTheme(false);
 
