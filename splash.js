@@ -473,6 +473,13 @@
               <span class="mesa-splash-word-mask"><span class="mesa-splash-word mesa-splash-word-accent" style="--wd:1.84s">história!</span></span>
             </span>
             <span class="mesa-splash-phrase-line" aria-hidden="true"></span>
+            <div class="mesa-shuffle-loader" id="mesa-shuffle-loader" aria-hidden="true">
+              <span class="mesa-shuffle-block" data-idx="0"></span>
+              <span class="mesa-shuffle-block" data-idx="1"></span>
+              <span class="mesa-shuffle-block" data-idx="2"></span>
+              <span class="mesa-shuffle-block" data-idx="3"></span>
+              <span class="mesa-shuffle-block" data-idx="4"></span>
+            </div>
           </div>
         </div>
       `;
@@ -676,6 +683,62 @@
     };
 
     rafId = requestAnimationFrame(tick);
+
+    // Hover.dev-style Shuffle Loader: 5 rounded tiles rhythmically lift, swap slots & settle
+    const shuffleBlocks = [...overlay.querySelectorAll('.mesa-shuffle-block')];
+    if (shuffleBlocks.length === 5) {
+      const PITCH = 18; // 10px block + 8px gap
+      const order = [0, 1, 2, 3, 4]; // slot -> block index
+      const pairs = [
+        [1, 3], [0, 2], [2, 4], [1, 4], [0, 3], [2, 3], [0, 4], [1, 2]
+      ];
+      let stepIdx = 0;
+
+      const placeBlock = (blockEl, slot, y = 0, scale = 1) => {
+        blockEl.style.transform = `translate3d(${slot * PITCH}px, ${y}px, 0) scale(${scale})`;
+      };
+
+      // Initial resting positions
+      order.forEach((bIdx, slot) => placeBlock(shuffleBlocks[bIdx], slot, 0, 1));
+
+      const runShuffleStep = () => {
+        if (removed || skipping) return;
+        const [slotA, slotB] = pairs[stepIdx % pairs.length];
+        stepIdx++;
+        const blockA = shuffleBlocks[order[slotA]];
+        const blockB = shuffleBlocks[order[slotB]];
+
+        // 1. Lift A up & drop B down
+        blockA.classList.add('is-swapping');
+        blockB.classList.add('is-swapping');
+        placeBlock(blockA, slotA, -11, 1.15);
+        placeBlock(blockB, slotB, 11, 1.15);
+
+        // 2. Cross horizontally into each other's slot
+        timers.push(window.setTimeout(() => {
+          if (removed || skipping) return;
+          const tmp = order[slotA];
+          order[slotA] = order[slotB];
+          order[slotB] = tmp;
+          placeBlock(blockA, slotB, -11, 1.15);
+          placeBlock(blockB, slotA, 11, 1.15);
+        }, 145));
+
+        // 3. Settle cleanly back into the line
+        timers.push(window.setTimeout(() => {
+          if (removed || skipping) return;
+          placeBlock(blockA, slotB, 0, 1);
+          placeBlock(blockB, slotA, 0, 1);
+          blockA.classList.remove('is-swapping');
+          blockB.classList.remove('is-swapping');
+        }, 325));
+
+        // 4. Queue next swap smoothly
+        timers.push(window.setTimeout(runShuffleStep, 540));
+      };
+
+      timers.push(window.setTimeout(runShuffleStep, 1250));
+    }
 
     // Hard safety cleanup in case tab was backgrounded mid-animation
     timers.push(window.setTimeout(() => {

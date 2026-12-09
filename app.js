@@ -421,13 +421,72 @@
   };
 
   BG.showToast = (message, durationMs) => {
-    const node = $('#toast');
-    if (!node) return;
-    node.textContent = message;
-    node.classList.add('show');
-    clearTimeout(state.toastTimer);
-    const ms = durationMs || (String(message).length > 65 ? 5500 : 3000);
-    state.toastTimer = setTimeout(() => node.classList.remove('show'), ms);
+    const stack = $('#toast');
+    if (!stack) return;
+    const text = String(message || '').trim();
+    if (!text) return;
+    const ms = durationMs || (text.length > 65 ? 5500 : 3400);
+
+    const isError = /não foi possível|não consegui|erro|expirou|indisponível|não tem acesso/i.test(text);
+    const isSuccess = !isError && /!|ativado|salva|importada|cadastrado|atualizado/i.test(text);
+    const tone = isError ? 'is-error' : isSuccess ? 'is-success' : 'is-info';
+    const iconSvg = isError
+      ? '<svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+      : isSuccess
+        ? '<svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>'
+        : '<svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+
+    // Cap visible stack to 3 notifications cleanly
+    const existing = [...stack.querySelectorAll('.toast-item:not(.is-leaving)')];
+    while (existing.length >= 3) {
+      const oldest = existing.shift();
+      oldest?.remove();
+    }
+
+    const item = document.createElement('div');
+    item.className = `toast-item ${tone}`;
+    item.setAttribute('role', 'status');
+    item.style.setProperty('--toast-ms', `${ms}ms`);
+    item.innerHTML = `
+      <span class="toast-icon">${iconSvg}</span>
+      <span class="toast-text">${escapeHtml(text)}</span>
+      <button type="button" class="toast-close" aria-label="Fechar notificação">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <span class="toast-progress" aria-hidden="true"></span>
+    `;
+
+    let remaining = ms;
+    let startedAt = performance.now();
+    let timerId = null;
+    let dismissed = false;
+
+    const dismiss = () => {
+      if (dismissed) return;
+      dismissed = true;
+      if (timerId) clearTimeout(timerId);
+      item.classList.add('is-leaving');
+      window.setTimeout(() => item.remove(), 250);
+    };
+
+    const scheduleDismiss = (delay) => {
+      if (timerId) clearTimeout(timerId);
+      startedAt = performance.now();
+      timerId = window.setTimeout(dismiss, Math.max(200, delay));
+    };
+
+    item.addEventListener('mouseenter', () => {
+      if (dismissed) return;
+      if (timerId) clearTimeout(timerId);
+      remaining = Math.max(250, remaining - (performance.now() - startedAt));
+    });
+    item.addEventListener('mouseleave', () => {
+      if (!dismissed) scheduleDismiss(remaining);
+    });
+    item.querySelector('.toast-close')?.addEventListener('click', dismiss);
+
+    stack.appendChild(item);
+    scheduleDismiss(ms);
   };
 
   BG.normalizeMatches = (list) => {
@@ -502,7 +561,7 @@
     if (modeBtn) {
       modeBtn.setAttribute('aria-label', nextAction);
       modeBtn.setAttribute('title', nextAction);
-      modeBtn.setAttribute('aria-pressed', String(mode === 'dark'));
+      modeBtn.setAttribute('aria-checked', String(mode === 'dark'));
     }
     if (modeLbl) modeLbl.textContent = mode === 'dark' ? 'Claro' : 'Escuro';
 
@@ -980,6 +1039,8 @@
 
     grid.querySelectorAll('.stat-card.is-clickable').forEach((cardEl) => {
       const activate = () => {
+        grid.querySelectorAll('.stat-card.is-selected').forEach((el) => el.classList.remove('is-selected'));
+        cardEl.classList.add('is-selected');
         BG.jumpToTarget({
           tab: cardEl.dataset.targetTab || null,
           targetId: cardEl.dataset.targetId || ''
@@ -997,6 +1058,15 @@
     BG.observeCountUps(grid);
   }
 
+  BG.selectPanelCard = (panelEl) => {
+    $$('.panel.is-selected').forEach((el) => {
+      if (el !== panelEl) el.classList.remove('is-selected');
+    });
+    if (panelEl && panelEl.classList.contains('panel')) {
+      panelEl.classList.add('is-selected');
+    }
+  };
+
   BG.jumpToTarget = ({ tab = null, targetId = '' } = {}) => {
     if (!targetId) return;
     const switchingTab = Boolean(tab && state.activeTab !== tab);
@@ -1007,6 +1077,7 @@
     const scrollAndPulse = () => {
       const targetEl = $(`#${targetId}`);
       if (!targetEl) return;
+      BG.selectPanelCard(targetEl);
       targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
       window.dispatchEvent(new Event('scroll'));
 
@@ -1016,7 +1087,7 @@
       window.setTimeout(() => {
         targetEl.classList.remove('panel-jump-highlight');
         window.dispatchEvent(new Event('scroll'));
-      }, 1200);
+      }, 1800);
     };
 
     if (switchingTab) {
@@ -1314,7 +1385,9 @@
       adminBtn.setAttribute('title', labelTitle);
       adminBtn.setAttribute('aria-label', labelTitle);
     }
-    if (adminLabel) adminLabel.textContent = state.adminUser ? 'Admin ativo' : state.signedInUser ? 'Conta' : 'Admin';
+    const nextAdminLabel = state.adminUser ? 'Admin ativo' : state.signedInUser ? 'Conta' : 'Admin';
+    if (adminBtn) adminBtn.dataset.targetLabel = nextAdminLabel;
+    if (adminLabel) adminLabel.textContent = nextAdminLabel;
     const isNewMatchOpen = !$('#new-match-page')?.classList.contains('hidden');
     const hideAdd = Boolean(supabaseClient) && (!state.databaseOnline || !state.adminUser);
     $('#open-form')?.classList.toggle('hidden', hideAdd);
@@ -1739,6 +1812,134 @@
     document.addEventListener('touchcancel', () => finishTouch(true), { passive: true });
   }
 
+  function initEncryptAdminButton() {
+    const btn = $('#admin-button');
+    const labelEl = $('#admin-button-label');
+    if (!btn || !labelEl) return;
+
+    const CHARS = '!@#$%^&*():{};|,.<>/?0123456789ABCDEF';
+    const CYCLES_PER_LETTER = 2;
+    const SHUFFLE_TIME = 42;
+    let intervalId = null;
+    let beamTimer = null;
+
+    const getTargetText = () => btn.dataset.targetLabel || labelEl.textContent || 'Admin';
+
+    const stopScramble = () => {
+      if (intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
+      labelEl.textContent = getTargetText();
+      labelEl.classList.remove('is-scrambling');
+    };
+
+    const triggerBeam = (ms = 650) => {
+      btn.classList.add('is-encrypting');
+      if (beamTimer) clearTimeout(beamTimer);
+      beamTimer = window.setTimeout(() => btn.classList.remove('is-encrypting'), ms);
+    };
+
+    const scramble = () => {
+      const reducedMotion = Boolean(
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      );
+      if (reducedMotion) return;
+
+      stopScramble();
+      const targetText = getTargetText();
+      let pos = 0;
+      labelEl.classList.add('is-scrambling');
+      triggerBeam(targetText.length * CYCLES_PER_LETTER * SHUFFLE_TIME + 180);
+
+      intervalId = window.setInterval(() => {
+        const scrambled = targetText
+          .split('')
+          .map((char, idx) => {
+            if (char === ' ' || pos / CYCLES_PER_LETTER > idx) return char;
+            return CHARS[Math.floor(Math.random() * CHARS.length)];
+          })
+          .join('');
+        labelEl.textContent = scrambled;
+        pos++;
+        if (pos >= targetText.length * CYCLES_PER_LETTER) {
+          stopScramble();
+        }
+      }, SHUFFLE_TIME);
+    };
+
+    btn.addEventListener('mouseenter', scramble);
+    btn.addEventListener('focus', scramble);
+    btn.addEventListener('click', scramble);
+    btn.addEventListener('mouseleave', () => {
+      stopScramble();
+      btn.classList.remove('is-encrypting');
+    });
+  }
+
+  function initPanelCardSelection() {
+    document.addEventListener('click', (event) => {
+      const panelEl = event.target?.closest?.('.panel');
+      if (panelEl) {
+        BG.selectPanelCard(panelEl);
+      }
+    });
+  }
+
+  function initHoverTiltAndSpotlights() {
+    const finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!finePointer || reducedMotion) return;
+
+    let activeCard = null;
+    const resetCard = (el) => {
+      if (!el) return;
+      el.classList.remove('is-spotlit', 'is-tilting');
+      el.style.removeProperty('--tilt-rx');
+      el.style.removeProperty('--tilt-ry');
+    };
+
+    document.addEventListener('pointermove', (event) => {
+      // 1. Hover Tilt + Spotlight on KPI cards & Personal Record highlight
+      const card = event.target?.closest?.('.stat-card, .highlight-content');
+      if (activeCard && activeCard !== card) {
+        resetCard(activeCard);
+        activeCard = null;
+      }
+      if (card) {
+        activeCard = card;
+        const rect = card.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          const x = event.clientX - rect.left;
+          const y = event.clientY - rect.top;
+          const nx = (x / rect.width) * 2 - 1;  // -1..1
+          const ny = (y / rect.height) * 2 - 1; // -1..1
+          const maxTilt = card.classList.contains('highlight-content') ? 3.5 : 5;
+          card.style.setProperty('--spot-x', `${x.toFixed(1)}px`);
+          card.style.setProperty('--spot-y', `${y.toFixed(1)}px`);
+          card.style.setProperty('--tilt-rx', `${(-ny * maxTilt).toFixed(2)}deg`);
+          card.style.setProperty('--tilt-ry', `${(nx * maxTilt).toFixed(2)}deg`);
+          card.classList.add('is-spotlit', 'is-tilting');
+        }
+      }
+
+      // 2. Spotlight tracking on primary CTA buttons (.add-button)
+      const cta = event.target?.closest?.('.add-button');
+      if (cta) {
+        const rect = cta.getBoundingClientRect();
+        cta.style.setProperty('--btn-x', `${(event.clientX - rect.left).toFixed(1)}px`);
+        cta.style.setProperty('--btn-y', `${(event.clientY - rect.top).toFixed(1)}px`);
+      }
+    }, { passive: true });
+
+    document.addEventListener('pointerout', (event) => {
+      if (activeCard && !activeCard.contains(event.relatedTarget)) {
+        resetCard(activeCard);
+        activeCard = null;
+      }
+    }, { passive: true });
+  }
+
   function initBackToTop() {
     const btn = $('#back-to-top');
     if (!btn) return;
@@ -1776,6 +1977,9 @@
     initTabs();
     initHeroParallax();
     initGameSwipe();
+    initEncryptAdminButton();
+    initPanelCardSelection();
+    initHoverTiltAndSpotlights();
     initBackToTop();
     BG.views.bindModalsAndActions?.();
     BG.applyTheme(false);
@@ -1800,9 +2004,14 @@
     });
     $('#clear-filters-btn')?.addEventListener('click', BG.clearFilters);
 
-    // Manual Light / Dark mode toggle (persists preference)
-    $('#theme-mode-toggle')?.addEventListener('click', () => {
-      const nextMode = BG.getEffectiveMode() === 'dark' ? 'light' : 'dark';
+    // Hover.dev-style Slider Toggle (Light / Dark mode with persistent preference)
+    $('#theme-mode-toggle')?.addEventListener('click', (event) => {
+      const currentMode = BG.getEffectiveMode();
+      const clickedOpt = event.target?.closest?.('[data-set-mode]');
+      const requestedMode = clickedOpt?.dataset?.setMode;
+      const nextMode = requestedMode && requestedMode !== currentMode
+        ? requestedMode
+        : (currentMode === 'dark' ? 'light' : 'dark');
       state.colorMode = nextMode;
       try { localStorage.setItem(COLOR_MODE_KEY, nextMode); } catch (_) {}
       BG.applyTheme(false);
