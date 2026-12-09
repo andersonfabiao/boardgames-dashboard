@@ -314,64 +314,6 @@
     `;
   }
 
-  function buildGameBannerMarkup() {
-    const games = [
-      {
-        id: 'azul',
-        title: 'Azul',
-        meta: 'Azulejos · 2–4 jog.',
-        webp: './assets/caixa_azul.webp',
-        fallback: './assets/caixa_azul.png',
-        width: 195,
-        height: 240,
-        artClass: 'mesa-splash-box-art-cutout'
-      },
-      {
-        id: 'seven-wonders',
-        title: '7 Wonders',
-        meta: 'Civilizações · 3–7 jog.',
-        webp: './assets/caixa_7wonders.webp',
-        fallback: './assets/caixa_7wonders.jpg',
-        width: 240,
-        height: 240,
-        artClass: 'mesa-splash-box-art-cover'
-      }
-    ];
-
-    // Repeat the pair twice per group so each half-track comfortably exceeds the banner width
-    const cardsHtml = [0, 1].map(() => games.map((g) => `
-      <div class="mesa-splash-game-card mesa-splash-game-card-${g.id}">
-        <div class="mesa-splash-box-frame">
-          <picture>
-            <source srcset="${g.webp}" type="image/webp">
-            <img
-              class="mesa-splash-box-art ${g.artClass}"
-              src="${g.fallback}"
-              alt=""
-              width="${g.width}"
-              height="${g.height}"
-              decoding="async"
-              fetchpriority="high"
-            >
-          </picture>
-        </div>
-        <div class="mesa-splash-game-meta">
-          <span class="mesa-splash-game-title">${g.title}</span>
-          <span class="mesa-splash-game-sub">${g.meta}</span>
-        </div>
-      </div>
-    `).join('')).join('');
-
-    return `
-      <div class="mesa-splash-marquee" aria-hidden="true">
-        <div class="mesa-splash-marquee-track">
-          <div class="mesa-splash-marquee-group">${cardsHtml}</div>
-          <div class="mesa-splash-marquee-group" aria-hidden="true">${cardsHtml}</div>
-        </div>
-      </div>
-    `;
-  }
-
   function buildDieMarkup(id, variantClass) {
     return `
       <div class="mesa-die-shadow" id="mesa-shadow-${id}"></div>
@@ -529,7 +471,6 @@
             <span class="mesa-splash-phrase-line" aria-hidden="true"></span>
           </div>
         </div>
-        ${buildGameBannerMarkup()}
       `;
     }
 
