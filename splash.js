@@ -4,7 +4,6 @@
    ========================================================================== */
 
 (() => {
-  const SPLASH_KEY = 'mesa_splash_seen_v2';
   const RELOAD_VER_KEY = 'mesa_reloaded_ver_v1';
 
   const safeSessionGet = (key) => {
@@ -12,9 +11,6 @@
   };
   const safeSessionSet = (key, val) => {
     try { window.sessionStorage.setItem(key, val); } catch (_) {}
-  };
-  const safeSessionRemove = (key) => {
-    try { window.sessionStorage.removeItem(key); } catch (_) {}
   };
 
   // ========================================================================
@@ -51,7 +47,6 @@
       if (safeSessionGet(RELOAD_VER_KEY) === remoteVersion) return;
 
       safeSessionSet(RELOAD_VER_KEY, remoteVersion);
-      safeSessionRemove(SPLASH_KEY);
 
       if ('caches' in window && window.caches?.keys) {
         try {
@@ -83,12 +78,8 @@
   // 2. REALISTIC 3D DICE PHYSICS ENGINE (60/120fps rAF, zero frame kinks)
   // ========================================================================
 
-  const alreadySeen = safeSessionGet(SPLASH_KEY) === '1';
-
-  if (!alreadySeen) {
-    safeSessionSet(SPLASH_KEY, '1');
-    document.documentElement.classList.add('mesa-splash-pending', 'mesa-splash-preboot');
-  }
+  // Always show the opening splash on initial load and every page reload
+  document.documentElement.classList.add('mesa-splash-pending', 'mesa-splash-preboot');
 
   // Overhead studio key light (normalized)
   const LIGHT = (() => {
@@ -126,7 +117,7 @@
         { x: 330, h: 44, d: 0.53, s: 1.10, cls: '' },
         { x: 362, h: 36, d: 0.58, s: 1.30, cls: '' }
       ].map((b) =>
-        `<rect class="ms-vbar ${b.cls}" x="${b.x}" y="${276 - b.h}" width="18" height="${b.h}" rx="3" style="--bar-d:${b.d}s;--bar-spd:${b.s}s"/>`
+        `<rect class="ms-vbar ${b.cls}" x="${b.x}" y="${276 - b.h}" width="18" height="${b.h}" rx="3" style="--bar-d:${(b.d * 1.4).toFixed(2)}s;--bar-spd:${(b.s * 1.45).toFixed(2)}s"/>`
       ).join('');
 
       const pBubbles = [
@@ -136,14 +127,14 @@
         { cx: 336, cy: 606, r: 13, d: 0.62, s: 1.9, bx: -5, by: 7, cls: '' },
         { cx: 364, cy: 626, r: 9, d: 0.72, s: 1.55, bx: 7, by: -5, cls: 'ms-bubble-sec' }
       ].map((b) =>
-        `<circle class="ms-bubble ${b.cls}" cx="${b.cx}" cy="${b.cy}" r="${b.r}" style="--bub-d:${b.d}s;--bub-spd:${b.s}s;--bx:${b.bx}px;--by:${b.by}px"/>`
+        `<circle class="ms-bubble ${b.cls}" cx="${b.cx}" cy="${b.cy}" r="${b.r}" style="--bub-d:${(b.d * 1.4).toFixed(2)}s;--bub-spd:${(b.s * 1.45).toFixed(2)}s;--bx:${b.bx}px;--by:${b.by}px"/>`
       ).join('');
 
       const pNodes = [
         [34, 666, 0.24], [66, 646, 0.36], [98, 654, 0.48],
         [130, 622, 0.60], [162, 632, 0.72], [194, 602, 0.84]
       ].map(([cx, cy, d]) =>
-        `<circle class="ms-node" cx="${cx}" cy="${cy}" r="3.2" style="--node-d:${d}s"/>`
+        `<circle class="ms-node" cx="${cx}" cy="${cy}" r="3.2" style="--node-d:${(d * 1.4).toFixed(2)}s"/>`
       ).join('');
 
       return `
@@ -169,11 +160,11 @@
             <g transform="translate(168, 72)">
               <text class="ms-caption" x="0" y="0" font-size="9.5">APROVEITAMENTO</text>
               <rect class="ms-hbar-track" x="0" y="12" width="214" height="11" rx="3"/>
-              <rect class="ms-hbar-fill" x="0" y="12" width="168" height="11" rx="3" style="animation-delay:0.12s, 0.82s"/>
+              <rect class="ms-hbar-fill" x="0" y="12" width="168" height="11" rx="3" style="animation-delay:0.18s, 1.35s"/>
               <rect class="ms-hbar-track" x="0" y="32" width="214" height="11" rx="3"/>
-              <rect class="ms-hbar-fill ms-hbar-fill-alt" x="0" y="32" width="132" height="11" rx="3" style="animation-delay:0.24s, 0.96s"/>
+              <rect class="ms-hbar-fill ms-hbar-fill-alt" x="0" y="32" width="132" height="11" rx="3" style="animation-delay:0.36s, 1.55s"/>
               <rect class="ms-hbar-track" x="0" y="52" width="214" height="11" rx="3"/>
-              <rect class="ms-hbar-fill" x="0" y="52" width="98" height="11" rx="3" style="animation-delay:0.36s, 1.1s"/>
+              <rect class="ms-hbar-fill" x="0" y="52" width="98" height="11" rx="3" style="animation-delay:0.54s, 1.75s"/>
             </g>
 
             <!-- Upper-mid band: Ranking bars above the dice stage -->
@@ -226,7 +217,7 @@
     ];
 
     const vBarsSvg = vBars.map((b) =>
-      `<rect class="ms-vbar ${b.cls}" x="${b.x}" y="${392 - b.h}" width="26" height="${b.h}" rx="4" style="--bar-d:${b.d}s;--bar-spd:${b.s}s"/>`
+      `<rect class="ms-vbar ${b.cls}" x="${b.x}" y="${392 - b.h}" width="26" height="${b.h}" rx="4" style="--bar-d:${(b.d * 1.4).toFixed(2)}s;--bar-spd:${(b.s * 1.45).toFixed(2)}s"/>`
     ).join('');
 
     const bubbles = [
@@ -238,14 +229,14 @@
       { cx: 892, cy: 472, r: 11, d: 0.80, s: 1.7, bx: -6, by: -7, cls: '' }
     ];
     const bubblesSvg = bubbles.map((b) =>
-      `<circle class="ms-bubble ${b.cls}" cx="${b.cx}" cy="${b.cy}" r="${b.r}" style="--bub-d:${b.d}s;--bub-spd:${b.s}s;--bx:${b.bx}px;--by:${b.by}px"/>`
+      `<circle class="ms-bubble ${b.cls}" cx="${b.cx}" cy="${b.cy}" r="${b.r}" style="--bub-d:${(b.d * 1.4).toFixed(2)}s;--bub-spd:${(b.s * 1.45).toFixed(2)}s;--bx:${b.bx}px;--by:${b.by}px"/>`
     ).join('');
 
     const trendNodes = [
       [112, 578, 0.24], [164, 548, 0.36], [218, 560, 0.48],
       [272, 514, 0.60], [326, 528, 0.72], [380, 488, 0.84], [434, 496, 0.96]
     ].map(([cx, cy, d]) =>
-      `<circle class="ms-node" cx="${cx}" cy="${cy}" r="3.8" style="--node-d:${d}s"/>`
+      `<circle class="ms-node" cx="${cx}" cy="${cy}" r="3.8" style="--node-d:${(d * 1.4).toFixed(2)}s"/>`
     ).join('');
 
     return `
@@ -277,7 +268,7 @@
 
           <g transform="translate(306, 118)">
             <circle class="ms-ring-track" cx="0" cy="0" r="34" stroke-width="5"/>
-            <circle class="ms-ring-arc" cx="0" cy="0" r="34" stroke-width="5" style="animation-delay:0.25s, 0.95s"/>
+            <circle class="ms-ring-arc" cx="0" cy="0" r="34" stroke-width="5" style="animation-delay:0.35s, 1.45s"/>
             <text class="ms-caption" x="0" y="68" text-anchor="middle">PÓDIO</text>
           </g>
 
@@ -285,11 +276,11 @@
           <g transform="translate(620, 74)">
             <text class="ms-caption" x="0" y="0">APROVEITAMENTO</text>
             <rect class="ms-hbar-track" x="0" y="14" width="272" height="14" rx="4"/>
-            <rect class="ms-hbar-fill" x="0" y="14" width="214" height="14" rx="4" style="animation-delay:0.12s, 0.82s"/>
+            <rect class="ms-hbar-fill" x="0" y="14" width="214" height="14" rx="4" style="animation-delay:0.18s, 1.35s"/>
             <rect class="ms-hbar-track" x="0" y="40" width="272" height="14" rx="4"/>
-            <rect class="ms-hbar-fill ms-hbar-fill-alt" x="0" y="40" width="168" height="14" rx="4" style="animation-delay:0.24s, 0.96s"/>
+            <rect class="ms-hbar-fill ms-hbar-fill-alt" x="0" y="40" width="168" height="14" rx="4" style="animation-delay:0.36s, 1.55s"/>
             <rect class="ms-hbar-track" x="0" y="66" width="272" height="14" rx="4"/>
-            <rect class="ms-hbar-fill" x="0" y="66" width="128" height="14" rx="4" style="animation-delay:0.36s, 1.1s"/>
+            <rect class="ms-hbar-fill" x="0" y="66" width="128" height="14" rx="4" style="animation-delay:0.54s, 1.75s"/>
           </g>
 
           <!-- Middle left & right bands: Vertical ranking bars (kept clear of center dice stage) -->
@@ -448,7 +439,6 @@
 
   function mountSplash() {
     checkForFreshBuild(true);
-    if (alreadySeen) return;
 
     const overlay = document.createElement('div');
     overlay.className = 'mesa-splash';
@@ -473,10 +463,10 @@
           ${buildDieMarkup(1, 'mesa-die-variant-ivory')}
           <div class="mesa-splash-tagline">
             <span class="mesa-splash-phrase">
-              <span class="mesa-splash-word-mask"><span class="mesa-splash-word" style="--wd:0.72s">Cada</span></span>
-              <span class="mesa-splash-word-mask"><span class="mesa-splash-word" style="--wd:0.86s">jogatina</span></span>
-              <span class="mesa-splash-word-mask"><span class="mesa-splash-word" style="--wd:1.00s">vira</span></span>
-              <span class="mesa-splash-word-mask"><span class="mesa-splash-word mesa-splash-word-accent" style="--wd:1.14s">história!</span></span>
+              <span class="mesa-splash-word-mask"><span class="mesa-splash-word" style="--wd:1.15s">Cada</span></span>
+              <span class="mesa-splash-word-mask"><span class="mesa-splash-word" style="--wd:1.38s">jogatina</span></span>
+              <span class="mesa-splash-word-mask"><span class="mesa-splash-word" style="--wd:1.61s">vira</span></span>
+              <span class="mesa-splash-word-mask"><span class="mesa-splash-word mesa-splash-word-accent" style="--wd:1.84s">história!</span></span>
             </span>
             <span class="mesa-splash-phrase-line" aria-hidden="true"></span>
           </div>
@@ -541,7 +531,7 @@
       {
         id: 2,
         delay: 0.0,
-        rollDuration: 1.62,
+        rollDuration: 2.35,
         xStart: throwStart,
         xEnd: spread,
         yStart: -44,
@@ -553,12 +543,12 @@
         ryDelta: 410,
         rzDelta: -860, // faster roll traveling further right (leads the pair — zero overlap!)
         shadeScale: 0.36,
-        bounce: createBounceSolver({ h0: 154, vy0: 145, gravity: 1900, restitution: 0.50, bounces: 3 })
+        bounce: createBounceSolver({ h0: 154, vy0: 100, gravity: 904, restitution: 0.50, bounces: 3 })
       },
       {
         id: 1,
-        delay: 0.13,
-        rollDuration: 1.50,
+        delay: 0.20,
+        rollDuration: 2.18,
         xStart: throwStart - 22,
         xEnd: -spread,
         yStart: -12,
@@ -570,7 +560,7 @@
         ryDelta: -360,
         rzDelta: -720, // clockwise rolling left -> right, settles cleanly on left
         shadeScale: 0.28,
-        bounce: createBounceSolver({ h0: 132, vy0: 105, gravity: 1960, restitution: 0.47, bounces: 3 })
+        bounce: createBounceSolver({ h0: 132, vy0: 72, gravity: 932, restitution: 0.47, bounces: 3 })
       }
     ];
 
@@ -584,8 +574,8 @@
 
     const pctEl = overlay.querySelector('#mesa-splash-pct');
     const startTime = performance.now();
-    const FADE_START_MS = 2750;
-    const REMOVE_AT_MS = 3280;
+    const FADE_START_MS = 4350;
+    const REMOVE_AT_MS = 5120;
     let fadeTriggered = false;
 
     const tick = (now) => {
@@ -594,9 +584,9 @@
       const elapsed = elapsedMs / 1000;
 
       if (pctEl) {
-        const pProg = Math.min(1, elapsed / 1.25);
+        const pProg = Math.min(1, elapsed / 2.1);
         const basePct = (1 - Math.pow(1 - pProg, 3)) * 84;
-        const liveWave = elapsed > 0.9 ? Math.sin((elapsed - 0.9) * 4.4) * 5.5 : 0;
+        const liveWave = elapsed > 1.5 ? Math.sin((elapsed - 1.5) * 3.0) * 5.5 : 0;
         const pVal = Math.max(0, Math.min(99, Math.round(basePct + liveWave)));
         pctEl.textContent = `${pVal}%`;
       }
@@ -612,7 +602,7 @@
         }
 
         // Smooth fade-in as the die enters frame
-        const enterOpacity = Math.min(1, t / 0.12);
+        const enterOpacity = Math.min(1, t / 0.18);
         const u = Math.min(1, t / cfg.rollDuration);
 
         // Smooth physical horizontal deceleration (fast airborne flight, natural felt friction roll)
