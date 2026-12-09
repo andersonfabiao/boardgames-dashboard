@@ -498,7 +498,8 @@ html.mesa-splash-pending body {
 }
 
 .mesa-splash.is-reduced .mesa-splash-bg-stats,
-.mesa-splash.is-reduced .mesa-splash-tagline {
+.mesa-splash.is-reduced .mesa-splash-tagline,
+.mesa-splash.is-reduced .mesa-splash-marquee {
   display: none;
 }
 
@@ -510,7 +511,191 @@ html.mesa-splash-pending body {
   place-items: center;
   perspective: 920px;
   perspective-origin: 50% 34%;
+  transform: translate3d(0, -24px, 0);
   pointer-events: none;
+}
+
+/* ==========================================================================
+   BOTTOM GAME-BOX MARQUEE BANNER (slow seamless glide + smoky side fade)
+   ========================================================================== */
+
+.mesa-splash-marquee {
+  --mq-gap: 14px;
+  position: absolute;
+  left: 50%;
+  bottom: max(20px, calc(env(safe-area-inset-bottom, 0px) + 18px));
+  transform: translate3d(-50%, 0, 0);
+  width: min(640px, 92vw);
+  padding: 6px 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.22) 9%,
+    #000 22%,
+    #000 78%,
+    rgba(0, 0, 0, 0.22) 91%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.22) 9%,
+    #000 22%,
+    #000 78%,
+    rgba(0, 0, 0, 0.22) 91%,
+    transparent 100%
+  );
+  animation: splashMarqueeReveal 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both;
+}
+
+.mesa-splash-marquee-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+  animation: splashMarqueeScroll 26s linear infinite;
+}
+
+.mesa-splash-marquee-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--mq-gap);
+  padding-right: var(--mq-gap);
+}
+
+.mesa-splash-game-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 70px;
+  padding: 8px 16px 8px 10px;
+  border-radius: 16px;
+  flex-shrink: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(13, 27, 45, 0.56) 100%
+  );
+  border: 1px solid rgba(124, 196, 250, 0.18);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.13);
+}
+
+.mesa-splash[data-splash-theme="seven-wonders"] .mesa-splash-game-card {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 244, 219, 0.08) 0%,
+    rgba(26, 20, 13, 0.62) 100%
+  );
+  border-color: rgba(224, 175, 82, 0.22);
+}
+
+.mesa-splash-game-card-azul {
+  border-color: rgba(74, 163, 227, 0.26);
+}
+
+.mesa-splash-game-card-seven-wonders {
+  border-color: rgba(224, 175, 82, 0.26);
+}
+
+.mesa-splash-box-frame {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(0, 0, 0, 0.24) 100%
+  );
+}
+
+.mesa-splash-box-frame picture {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.mesa-splash-box-art {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.mesa-splash-box-art-cutout {
+  width: auto;
+  height: 52px;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.55));
+}
+
+.mesa-splash-box-art-cover {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 7px;
+  box-shadow:
+    0 5px 10px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(245, 214, 142, 0.26);
+}
+
+.mesa-splash-game-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  text-align: left;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Plus Jakarta Sans', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mesa-splash-game-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  color: rgba(244, 248, 252, 0.94);
+  white-space: nowrap;
+}
+
+.mesa-splash-game-sub {
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  line-height: 1.2;
+  color: rgba(186, 210, 232, 0.72);
+  white-space: nowrap;
+}
+
+.mesa-splash[data-splash-theme="seven-wonders"] .mesa-splash-game-sub {
+  color: rgba(238, 214, 168, 0.72);
+}
+
+@keyframes splashMarqueeReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes splashMarqueeScroll {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-50%, 0, 0); }
 }
 
 /* ==========================================================================
@@ -690,6 +875,39 @@ html.mesa-splash-pending body {
 }
 
 @media (max-width: 480px) {
+  .mesa-splash-stage {
+    transform: translate3d(0, -30px, 0);
+  }
+  .mesa-splash-marquee {
+    --mq-gap: 11px;
+    width: 94vw;
+    bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 14px));
+  }
+  .mesa-splash-game-card {
+    height: 60px;
+    gap: 10px;
+    padding: 6px 13px 6px 8px;
+    border-radius: 14px;
+  }
+  .mesa-splash-box-frame {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+  }
+  .mesa-splash-box-art-cutout {
+    height: 44px;
+  }
+  .mesa-splash-box-art-cover {
+    width: 41px;
+    height: 41px;
+    border-radius: 6px;
+  }
+  .mesa-splash-game-title {
+    font-size: 0.82rem;
+  }
+  .mesa-splash-game-sub {
+    font-size: 0.64rem;
+  }
   .mesa-die-mover {
     --die-size: 62px;
     --die-half: 31px;
@@ -709,5 +927,14 @@ html.mesa-splash-pending body {
   .mesa-die-shadow {
     width: 86px;
     height: 32px;
+  }
+}
+
+@media (max-height: 600px) {
+  .mesa-splash-stage {
+    transform: translate3d(0, -28px, 0) scale(0.92);
+  }
+  .mesa-splash-marquee {
+    bottom: 10px;
   }
 }
