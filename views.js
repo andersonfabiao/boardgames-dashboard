@@ -262,6 +262,8 @@
       ? `${total} de ${matches.length} partidas`
       : `${total} ${total === 1 ? 'partida' : 'partidas'}`;
 
+    const shareSvg = '<svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>';
+
     $('#history-head').innerHTML = `<tr>
       <th>Data</th>
       <th>Partida</th>
@@ -270,6 +272,7 @@
       ${wonders ? '<th>Maravilha</th>' : austria ? '<th>Edição</th>' : '<th>Modo</th>'}
       <th>Placar dos participantes</th>
       <th>Local</th>
+      <th class="col-share">Card</th>
     </tr>`;
 
     const showAll = state.historyPageSize === 'all';
@@ -308,10 +311,13 @@
               ${fifthCell}
               <td class="rank-list">${rank.map((p) => `<span class="${p.won ? 'rank-winner' : ''}">${escapeHtml(p.name)} (${p.score})</span>`).join(' · ')}</td>
               <td>${venueHtml}</td>
+              <td class="col-share">
+                <button type="button" class="share-row-btn" data-share-match="${escapeHtml(m.id)}" title="Compartilhar placar desta partida" aria-label="Compartilhar placar da partida ${escapeHtml(m.id)}">${shareSvg}</button>
+              </td>
             </tr>
           `;
         }).join('')
-      : '<tr><td colspan="7" class="empty-row">Nenhuma partida encontrada para os filtros escolhidos.</td></tr>';
+      : '<tr><td colspan="8" class="empty-row">Nenhuma partida encontrada para os filtros escolhidos.</td></tr>';
 
     // Mobile stacked expandable cards (< 768px)
     if (mobileCards) {
@@ -341,6 +347,9 @@
                     : `<span>${escapeHtml(venueLabel)}</span>`
                   }
                   <span>· ${rank.length} jogadores</span>
+                  <button type="button" class="match-card-share-btn" data-share-match="${escapeHtml(m.id)}" aria-label="Compartilhar placar">
+                    ${shareSvg}<span>Compartilhar</span>
+                  </button>
                 </div>
                 <details class="match-card-details">
                   <summary>${ICONS.chevron}<span>Ver detalhes</span></summary>
@@ -359,9 +368,16 @@
         : '<div class="chart-empty">Nenhuma partida encontrada para os filtros escolhidos.</div>';
     }
 
-    // Bind venue-to-map jumps on both table & mobile cards
+    // Bind venue-to-map jumps & share match card buttons on both table & mobile cards
     $$('[data-focus-venue]').forEach((btn) => {
       btn.addEventListener('click', () => BG.views.focusMapLocation(btn.dataset.focusVenue, true));
+    });
+    const pageById = new Map(pageItems.map((m) => [String(m.id), m]));
+    $$('[data-share-match]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const match = pageById.get(btn.dataset.shareMatch);
+        if (match) BG.views.openShareMatchDialog?.(match);
+      });
     });
 
     // Pagination bar
@@ -1238,6 +1254,320 @@
       localStorage.removeItem(BG.STORE_KEY);
       localStorage.removeItem(BG.LEGACY_STORE_KEY);
       location.reload();
+    });
+
+    // ======================================================================
+    // SHARE MATCH CARD (PNG Canvas Generator + Native Share / WhatsApp)
+    // ======================================================================
+    let currentShareMatch = null;
+    const shareDialog = $('#share-match-dialog');
+    const shareCanvas = $('#share-match-canvas');
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad);
+      ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad);
+      ctx.arcTo(x, y, x + w, y, rad);
+      ctx.closePath();
+    }
+
+    function buildWhatsAppText(match) {
+      const rank = match.players.slice().sort((a, b) => a.rank - b.rank || b.score - a.score);
+      const dateFmt = match.date
+        ? new Date(`${match.date}T12:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
+        : 'Sem data';
+      const venue = [match.venue, match.city].filter(Boolean).join(' · ');
+      const medals = ['🥇', '🥈', '🥉'];
+      const variantPrefix = match.game === '7 Wonders' ? `Lado ${match.variant || 'A'}` : (match.variant || (match.game === 'Grand Austria Hotel' ? 'Base' : 'Padrão'));
+      const lines = [
+        `🎲 *MESA DE JOGOS — ${match.game}*`,
+        `📅 ${dateFmt} · ${variantPrefix}`,
+        ...(venue ? [`📍 ${venue}`] : []),
+        '',
+        ...rank.map((p, i) => {
+          const badge = medals[i] || `${i + 1}º`;
+          const extra = p.wonder ? ` _(${p.wonder})_` : '';
+          return `${badge} ${p.won ? `*${p.name}*` : p.name}${extra} — *${p.score} pts*`;
+        }),
+        '',
+        '📊 https://andersonfabiao.github.io/boardgames-dashboard'
+      ];
+      return lines.join('\n');
+    }
+
+    function renderMatchShareCanvas(match) {
+      if (!shareCanvas) return;
+      const rank = match.players.slice().sort((a, b) => a.rank - b.rank || b.score - a.score);
+      const winners = rank.filter((p) => p.won);
+      const primary = winners[0] || rank[0];
+      const winnerNames = winners.length > 1 ? winners.map((w) => w.name).join(' & ') : (primary?.name || '—');
+
+      const W = 1080;
+      const rowH = 92;
+      const rowGap = 16;
+      const listStartY = 548;
+      const listHeight = Math.max(1, rank.length) * (rowH + rowGap) - rowGap;
+      const H = Math.max(1080, listStartY + listHeight + 132);
+      shareCanvas.width = W;
+      shareCanvas.height = H;
+
+      const ctx = shareCanvas.getContext('2d');
+      if (!ctx) return;
+
+      const isWonders = match.game === '7 Wonders';
+      const isAustria = match.game === 'Grand Austria Hotel';
+      const palette = isWonders
+        ? { bg1: '#261d12', bg2: '#110d09', accent: '#e0af52', accent2: '#f7db94', soft: 'rgba(224, 175, 82, 0.14)', border: 'rgba(224, 175, 82, 0.4)', ink: '#fff6e5', muted: '#c6b28e' }
+        : isAustria
+          ? { bg1: '#3a1417', bg2: '#150a0b', accent: '#e5a93c', accent2: '#d64541', soft: 'rgba(214, 69, 65, 0.18)', border: 'rgba(229, 169, 60, 0.42)', ink: '#fff8ee', muted: '#d2b79e' }
+          : { bg1: '#143356', bg2: '#091321', accent: '#4aa3e3', accent2: '#2dd4bf', soft: 'rgba(74, 163, 227, 0.16)', border: 'rgba(125, 196, 232, 0.36)', ink: '#f8fbff', muted: '#9eb6ce' };
+
+      // 1. Background radial gradient
+      const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.18, 60, W * 0.5, H * 0.45, Math.max(W, H) * 0.8);
+      bgGrad.addColorStop(0, palette.bg1);
+      bgGrad.addColorStop(1, palette.bg2);
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle top radial glow
+      const halo = ctx.createRadialGradient(W * 0.5, 290, 20, W * 0.5, 290, 420);
+      halo.addColorStop(0, palette.soft);
+      halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = halo;
+      ctx.fillRect(0, 0, W, H);
+
+      // 2. Ornate outer frame
+      drawRoundRect(ctx, 42, 42, W - 84, H - 84, 38);
+      ctx.strokeStyle = palette.border;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // 3. Header (Kicker + Game Title + Variant Pill)
+      ctx.fillStyle = palette.accent;
+      ctx.font = '700 24px "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('MESA DE JOGOS  ·  PLACAR OFICIAL', 88, 120);
+
+      ctx.fillStyle = palette.ink;
+      const titleFont = (isWonders || isAustria) ? 'Cinzel, Georgia, serif' : '"Plus Jakarta Sans", -apple-system, sans-serif';
+      const titleSize = match.game.length > 14 ? 54 : 66;
+      ctx.font = `800 ${titleSize}px ${titleFont}`;
+      ctx.fillText(match.game, 88, 192);
+
+      // Variant pill top-right
+      const variantText = isWonders ? `LADO ${match.variant || 'A'}` : (match.variant || (isAustria ? 'Base' : 'Padrão')).toUpperCase();
+      ctx.font = '700 22px "Plus Jakarta Sans", -apple-system, sans-serif';
+      const pillW = Math.max(120, ctx.measureText(variantText).width + 44);
+      const pillX = W - 88 - pillW;
+      drawRoundRect(ctx, pillX, 92, pillW, 46, 23);
+      ctx.fillStyle = palette.soft;
+      ctx.fill();
+      ctx.strokeStyle = palette.border;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.fillStyle = palette.accent2;
+      ctx.textAlign = 'center';
+      ctx.fillText(variantText, pillX + pillW / 2, 123);
+
+      // Date & Venue line
+      const dateFmt = match.date
+        ? new Date(`${match.date}T12:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })
+        : 'Sem data';
+      const venueStr = [match.venue, match.city].filter(Boolean).join(', ');
+      ctx.textAlign = 'left';
+      ctx.fillStyle = palette.muted;
+      ctx.font = '500 25px "Plus Jakarta Sans", -apple-system, sans-serif';
+      ctx.fillText(`${dateFmt}${venueStr ? `  ·  ${venueStr}` : ''}`, 88, 240);
+
+      // 4. Winner Spotlight Card
+      const heroY = 282;
+      const heroH = 216;
+      drawRoundRect(ctx, 84, heroY, W - 168, heroH, 28);
+      const cardGrad = ctx.createLinearGradient(84, heroY, W - 84, heroY + heroH);
+      cardGrad.addColorStop(0, 'rgba(255, 255, 255, 0.08)');
+      cardGrad.addColorStop(1, palette.soft);
+      ctx.fillStyle = cardGrad;
+      ctx.fill();
+      ctx.strokeStyle = palette.border;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Crown glyph + winner label
+      ctx.fillStyle = palette.accent;
+      ctx.font = '700 22px "Plus Jakarta Sans", -apple-system, sans-serif';
+      ctx.fillText(winners.length > 1 ? '★  EMPATE NA LIDERANÇA' : '★  VENCEDOR DA PARTIDA', 124, heroY + 56);
+
+      ctx.fillStyle = palette.ink;
+      const wNameSize = winnerNames.length > 18 ? 42 : 54;
+      ctx.font = `800 ${wNameSize}px "Plus Jakarta Sans", -apple-system, sans-serif`;
+      ctx.fillText(winnerNames, 124, heroY + 128);
+
+      const subLine = primary?.wonder
+        ? `Maravilha: ${primary.wonder}  ·  ${rank.length} jogadores na mesa`
+        : `${rank.length} jogadores na mesa`;
+      ctx.fillStyle = palette.muted;
+      ctx.font = '500 24px "Plus Jakarta Sans", -apple-system, sans-serif';
+      ctx.fillText(subLine, 124, heroY + 176);
+
+      // Giant Score on right of spotlight box
+      ctx.textAlign = 'right';
+      ctx.fillStyle = palette.accent2;
+      ctx.font = '800 92px "Plus Jakarta Sans", -apple-system, sans-serif';
+      ctx.fillText(String(primary?.score ?? 0), W - 124, heroY + 132);
+      ctx.fillStyle = palette.muted;
+      ctx.font = '700 22px "Plus Jakarta Sans", -apple-system, sans-serif';
+      ctx.fillText('PONTOS', W - 124, heroY + 172);
+
+      // 5. Ranked Scoreboard List
+      const maxScore = Math.max(...rank.map((p) => Math.max(1, p.score)), 1);
+      rank.forEach((p, idx) => {
+        const y = listStartY + idx * (rowH + rowGap);
+        drawRoundRect(ctx, 84, y, W - 168, rowH, 20);
+        ctx.fillStyle = p.won ? 'rgba(255, 255, 255, 0.09)' : 'rgba(255, 255, 255, 0.04)';
+        ctx.fill();
+        ctx.strokeStyle = p.won ? palette.border : 'rgba(255, 255, 255, 0.09)';
+        ctx.lineWidth = p.won ? 2 : 1;
+        ctx.stroke();
+
+        // Rank number
+        ctx.textAlign = 'center';
+        ctx.fillStyle = p.won ? palette.accent2 : palette.muted;
+        ctx.font = '800 28px "Plus Jakarta Sans", -apple-system, sans-serif';
+        ctx.fillText(`${idx + 1}º`, 132, y + 56);
+
+        // Player color dot/avatar
+        const pColor = BG.getPlayerColor ? BG.getPlayerColor(p.name) : palette.accent;
+        ctx.beginPath();
+        ctx.arc(194, y + 46, 24, 0, Math.PI * 2);
+        ctx.fillStyle = pColor;
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 23px "Plus Jakarta Sans", -apple-system, sans-serif';
+        ctx.fillText(p.name.charAt(0).toUpperCase(), 194, y + 54);
+
+        // Name + Wonder
+        ctx.textAlign = 'left';
+        ctx.fillStyle = palette.ink;
+        ctx.font = `${p.won ? '800' : '600'} 28px "Plus Jakarta Sans", -apple-system, sans-serif`;
+        const label = p.wonder ? `${p.name}  ·  ${p.wonder}` : p.name;
+        ctx.fillText(label, 238, y + 42);
+
+        // Score bar
+        const barX = 238;
+        const barY = y + 58;
+        const barMaxW = 540;
+        drawRoundRect(ctx, barX, barY, barMaxW, 12, 6);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.fill();
+        const barW = Math.max(18, Math.round((Math.max(0, p.score) / maxScore) * barMaxW));
+        drawRoundRect(ctx, barX, barY, barW, 12, 6);
+        ctx.fillStyle = p.won ? palette.accent : pColor;
+        ctx.fill();
+
+        // Score readout right
+        ctx.textAlign = 'right';
+        ctx.fillStyle = p.won ? palette.accent2 : palette.ink;
+        ctx.font = '800 32px "Plus Jakarta Sans", -apple-system, sans-serif';
+        ctx.fillText(`${p.score} pts`, W - 118, y + 57);
+      });
+
+      // 6. Footer watermark
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(84, H - 96);
+      ctx.lineTo(W - 84, H - 96);
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = palette.muted;
+      ctx.font = '600 20px "Plus Jakarta Sans", -apple-system, sans-serif';
+      ctx.fillText('andersonfabiao.github.io/boardgames-dashboard', 88, H - 62);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = palette.accent;
+      ctx.font = '700 20px "Plus Jakarta Sans", -apple-system, sans-serif';
+      ctx.fillText('CADA JOGATINA VIRA HISTÓRIA!', W - 88, H - 62);
+    }
+
+    function canvasToPngBlob() {
+      return new Promise((resolve) => {
+        if (!shareCanvas) return resolve(null);
+        shareCanvas.toBlob((blob) => resolve(blob), 'image/png', 1);
+      });
+    }
+
+    function shareFileName(match) {
+      const slug = String(match?.game || 'partida').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const d = match?.date || 'placar';
+      return `placar-${slug}-${d}.png`;
+    }
+
+    async function downloadCurrentSharePng() {
+      if (!currentShareMatch) return;
+      const blob = await canvasToPngBlob();
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = shareFileName(currentShareMatch);
+      a.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      BG.showToast('Imagem PNG do placar salva!');
+    }
+
+    BG.views.openShareMatchDialog = (match) => {
+      if (!shareDialog || !match) return;
+      currentShareMatch = match;
+      renderMatchShareCanvas(match);
+      if (shareDialog.open) shareDialog.close();
+      shareDialog.showModal();
+    };
+
+    $('#close-share-dialog')?.addEventListener('click', () => shareDialog?.close());
+    shareDialog?.addEventListener('click', (event) => {
+      if (event.target === shareDialog) shareDialog.close();
+    });
+
+    $('#share-native-btn')?.addEventListener('click', async () => {
+      if (!currentShareMatch) return;
+      const blob = await canvasToPngBlob();
+      if (!blob) return;
+      const file = new File([blob], shareFileName(currentShareMatch), { type: 'image/png' });
+      const text = buildWhatsAppText(currentShareMatch);
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: `Placar — ${currentShareMatch.game}`,
+            text
+          });
+          BG.showToast('Placar compartilhado!');
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+      await downloadCurrentSharePng();
+    });
+
+    $('#share-download-btn')?.addEventListener('click', downloadCurrentSharePng);
+
+    $('#share-whatsapp-btn')?.addEventListener('click', async () => {
+      if (!currentShareMatch) return;
+      const text = buildWhatsAppText(currentShareMatch);
+      let copied = false;
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(text);
+          copied = true;
+        }
+      } catch (_) {}
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(waUrl, '_blank', 'noopener');
+      BG.showToast(copied ? 'Texto copiado e aberto para o WhatsApp!' : 'Resumo aberto para o WhatsApp!');
     });
   };
 })();

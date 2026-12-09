@@ -835,7 +835,7 @@
           countUpObserver.unobserve(el);
           triggerCountUpEl(el);
         });
-      }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+      }, { threshold: 0.01, rootMargin: '0px 0px 40px 0px' });
     }
 
     nodes.forEach((el) => {
@@ -1304,6 +1304,79 @@
   // MAIN RENDER & BOOTSTRAP
   // ========================================================================
 
+  function renderGameEmptyState(isEmpty) {
+    const emptyEl = $('#game-empty-state');
+    const filterWrap = $('.filter-bar-wrap');
+    const statsGrid = $('#stats-grid');
+    const tabsWrap = $('#tabs-bar-wrap');
+    const historySec = $('#history-section');
+    const panels = $$('.tab-panel');
+
+    if (emptyEl) emptyEl.classList.toggle('hidden', !isEmpty);
+    filterWrap?.classList.toggle('hidden', isEmpty);
+    statsGrid?.classList.toggle('hidden', isEmpty);
+    tabsWrap?.classList.toggle('hidden', isEmpty);
+    historySec?.classList.toggle('hidden', isEmpty);
+    panels.forEach((p) => {
+      if (isEmpty) p.hidden = true;
+      else p.hidden = p.id !== `panel-${state.activeTab}`;
+    });
+
+    if (!isEmpty || !emptyEl) return;
+
+    const themeKey = BG.themeKeyForGame(state.activeGame);
+    const emblemMap = {
+      azul: { webp: './assets/emblem-azul.webp', jpg: './assets/emblem-azul.jpg' },
+      'seven-wonders': { webp: './assets/emblem-7wonders.webp', jpg: './assets/emblem-7wonders.jpg' },
+      'grand-austria': { webp: './assets/emblem-grand-austria.webp', jpg: './assets/emblem-grand-austria.jpg' }
+    };
+    const emb = emblemMap[themeKey] || emblemMap.azul;
+    const canAddDirectly = !supabaseClient || Boolean(state.adminUser && state.databaseOnline);
+    const ctaLabel = canAddDirectly ? 'Registrar primeira partida' : 'Entrar como admin para registrar';
+    const featurePills = state.activeGame === 'Grand Austria Hotel'
+      ? ['Placar oficial (6 categorias)', 'DNA do Hotel & Radar', 'Ranking, confrontos & mapa']
+      : ['Indicadores automáticos', 'Evolução & recordes', 'Ranking, confrontos & mapa'];
+
+    emptyEl.innerHTML = `
+      <div class="empty-state-card panel is-selected">
+        <div class="empty-state-visual" aria-hidden="true">
+          <div class="empty-state-ring"></div>
+          <div class="empty-state-medallion">
+            <picture>
+              <source srcset="${emb.webp}" type="image/webp">
+              <img src="${emb.jpg}" alt="" width="96" height="96" decoding="async" class="medallion-img">
+            </picture>
+          </div>
+        </div>
+        <p class="eyebrow">NOVA MESA PRONTA</p>
+        <h2 class="empty-state-title">Estreie o ${escapeHtml(state.activeGame)}!</h2>
+        <p class="empty-state-copy">
+          Ainda não há partidas registradas neste jogo. Assim que o primeiro placar for salvo, todos os indicadores, gráficos de desempenho, confrontos e mapa serão preenchidos automaticamente.
+        </p>
+        <div class="empty-state-pills" aria-hidden="true">
+          ${featurePills.map((p) => `<span class="empty-state-pill">${escapeHtml(p)}</span>`).join('')}
+        </div>
+        <div class="empty-state-actions">
+          <button type="button" class="add-button empty-state-cta" id="empty-state-cta">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${canAddDirectly
+              ? '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>'
+              : '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'
+            }</svg>
+            <span>${ctaLabel}</span>
+          </button>
+        </div>
+      </div>
+    `;
+
+    $('#empty-state-cta')?.addEventListener('click', () => {
+      if (canAddDirectly) {
+        $('#open-form')?.click();
+      } else {
+        $('#admin-button')?.click();
+      }
+    });
+  }
+
   BG.render = () => {
     BG.rebuildPlayerColorMap();
     const base = BG.gameMatches();
@@ -1318,11 +1391,17 @@
     if (titleEl) titleEl.textContent = state.activeGame;
     $('#hero-meta-text').textContent = base.length
       ? `${base.length} ${base.length === 1 ? 'partida registrada' : 'partidas registradas'}`
-      : 'Nenhuma partida registrada ainda';
+      : '0 partidas';
     $('#hero-players').textContent = base.length
       ? `${players.length} ${players.length === 1 ? 'jogador' : 'jogadores'}`
       : 'pronto para estrear';
 
+    if (base.length === 0) {
+      renderGameEmptyState(true);
+      return;
+    }
+
+    renderGameEmptyState(false);
     BG.updateFilterStatus(filterState);
     renderKPIs(matches, person);
     BG.renderActiveTab();
@@ -1393,6 +1472,7 @@
     $('#open-form')?.classList.toggle('hidden', hideAdd);
     $('#open-form-fab')?.classList.toggle('hidden', hideAdd || isNewMatchOpen);
     BG.views.syncAdminDialog?.();
+    if (BG.gameMatches().length === 0) renderGameEmptyState(true);
 
     if (state.adminUser) {
       cleanAuthParamsFromUrl();
