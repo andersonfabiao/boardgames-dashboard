@@ -238,6 +238,7 @@
     const tableWrap = $('#history-table-wrap');
     const paginationEl = $('#history-pagination');
     const wonders = state.activeGame === '7 Wonders';
+    const austria = state.activeGame === 'Grand Austria Hotel';
 
     const query = state.historySearch.trim().toLowerCase();
     let list = matches.slice();
@@ -266,7 +267,7 @@
       <th>Partida</th>
       <th>Vencedor</th>
       <th>Pontuação</th>
-      ${wonders ? '<th>Maravilha</th>' : '<th>Modo</th>'}
+      ${wonders ? '<th>Maravilha</th>' : austria ? '<th>Edição</th>' : '<th>Modo</th>'}
       <th>Placar dos participantes</th>
       <th>Local</th>
     </tr>`;
@@ -291,7 +292,7 @@
           const dateFmt = m.date ? new Date(`${m.date}T12:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
           const fifthCell = wonders
             ? `<td>${primary?.wonder ? `<span class="wonder-pill">${ICONS.landmark}${escapeHtml(primary.wonder)}</span>` : '—'}</td>`
-            : `<td><span class="mode-pill">${escapeHtml(m.variant || 'Padrão')}</span></td>`;
+            : `<td><span class="mode-pill">${escapeHtml(m.variant || (austria ? 'Base' : 'Padrão'))}</span></td>`;
           const venueLabel = m.venue || m.city || '—';
           const hasCoords = Number.isFinite(m.latitude) && Number.isFinite(m.longitude);
           const venueHtml = hasCoords
@@ -328,7 +329,7 @@
               <article class="match-card">
                 <div class="match-card-top">
                   <span>${dateFmt} · #${escapeHtml(m.id.slice(-3))}</span>
-                  <span class="${wonders ? 'wonder-pill' : 'mode-pill'}">${escapeHtml(wonders ? (primary?.wonder || `Lado ${m.variant}`) : (m.variant || 'Padrão'))}</span>
+                  <span class="${wonders ? 'wonder-pill' : 'mode-pill'}">${escapeHtml(wonders ? (primary?.wonder || `Lado ${m.variant}`) : (m.variant || (austria ? 'Base' : 'Padrão')))}</span>
                 </div>
                 <div class="match-card-main">
                   <span class="match-card-winner">${ICONS.crown}<span>${escapeHtml(winnerNames)}</span></span>
@@ -464,6 +465,51 @@
     { key: 'guilds',   label: 'Guildas',  accent: '#6d2b85', icon: VP_ICONS.guilds }
   ];
 
+  // Official Grand Austria Hotel scoring icons & categories (Lookout Games / Yucata)
+  const AUSTRIA_VP_ICONS = {
+    track: `
+      <svg class="vp-ico" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 17L6 8.5l4.2 3.8L12 6l1.8 6.3L18 8.5 20 17Z" fill="#e5a93c" stroke="#4f320a" stroke-width="1.3" stroke-linejoin="round"/>
+        <rect x="5" y="18" width="14" height="2.4" rx="1.2" fill="#f5cf7b"/>
+      </svg>`,
+    staff: `
+      <svg class="vp-ico" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="8" r="3.6" fill="#d8b4f8" stroke="#3c1b54" stroke-width="1.3"/>
+        <path d="M5.5 20c.8-4 3.4-6 6.5-6s5.7 2 6.5 6Z" fill="#9b6bc2" stroke="#3c1b54" stroke-width="1.3" stroke-linejoin="round"/>
+      </svg>`,
+    rooms: `
+      <svg class="vp-ico" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="8.5" cy="12" r="4.2" fill="rgba(214,69,65,0.28)" stroke="#e86f6b" stroke-width="1.8"/>
+        <path d="M12.7 12H21M17.2 12v3.6M20 12v2.6" stroke="#e86f6b" stroke-width="1.9" stroke-linecap="round"/>
+      </svg>`,
+    krones: `
+      <svg class="vp-ico vp-ico-coin" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.5" fill="#e5a93c" stroke="#5c3b09" stroke-width="1.5"/>
+        <text x="12" y="15.5" text-anchor="middle" font-size="10.5" font-weight="800" fill="#3a2305">K</text>
+      </svg>`,
+    kitchen: `
+      <svg class="vp-ico" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3.5" y="4.5" width="7.5" height="7.5" rx="1.8" fill="#c88a45" stroke="#3a200a" stroke-width="1"/>
+        <rect x="13" y="4.5" width="7.5" height="7.5" rx="1.8" fill="#f6efe2" stroke="#5b4a3a" stroke-width="1"/>
+        <rect x="3.5" y="13.5" width="7.5" height="7.5" rx="1.8" fill="#9e1e2b" stroke="#3d090f" stroke-width="1"/>
+        <rect x="13" y="13.5" width="7.5" height="7.5" rx="1.8" fill="#3a2216" stroke="#d9b78a" stroke-width="1"/>
+      </svg>`,
+    cafe: `
+      <svg class="vp-ico" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.5" fill="#b8322a" stroke="#450d0b" stroke-width="1.4"/>
+        <path d="M7.5 12h9" stroke="#fff4e6" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>`
+  };
+
+  const AUSTRIA_SCORE_CATEGORIES = [
+    { key: 'track',   label: 'Trilha (PV)',   accent: '#e5a93c', icon: AUSTRIA_VP_ICONS.track },
+    { key: 'staff',   label: 'Funcionários',  accent: '#9b6bc2', icon: AUSTRIA_VP_ICONS.staff },
+    { key: 'rooms',   label: 'Quartos',       accent: '#d64541', icon: AUSTRIA_VP_ICONS.rooms },
+    { key: 'krones',  label: 'Coroas (5:1)',  accent: '#d4a024', icon: AUSTRIA_VP_ICONS.krones },
+    { key: 'kitchen', label: 'Cozinha (2:1)', accent: '#c88a45', icon: AUSTRIA_VP_ICONS.kitchen },
+    { key: 'cafe',    label: 'Café (-5)',     accent: '#b8322a', icon: AUSTRIA_VP_ICONS.cafe }
+  ];
+
   function buildPlayerOptionsHtml(selected = '') {
     const players = BG.allKnownPlayers ? BG.allKnownPlayers() : BG.uniquePlayers(state.allMatches);
     return '<option value="">Selecione o jogador…</option>' + players.map((p) => {
@@ -487,19 +533,26 @@
   }
 
   function toggleFormGame() {
-    const wonders = $('#form-game').value === '7 Wonders';
-    $('#variant-label').classList.toggle('hidden', wonders);
+    const game = $('#form-game').value;
+    const isAzul = game === 'Azul';
+    const wonders = game === '7 Wonders';
+    const austria = game === 'Grand Austria Hotel';
+    $('#variant-label').classList.toggle('hidden', !isAzul);
     $('#side-label').classList.toggle('hidden', !wonders);
-    $('#wonders-score-hint')?.classList.toggle('hidden', !wonders);
+    $('#austria-mode-label')?.classList.toggle('hidden', !austria);
+    $('#wonders-score-hint')?.classList.toggle('hidden', !(wonders || austria));
     $('#player-entries').innerHTML = '';
     addPlayerRow();
     addPlayerRow();
   }
 
   function addPlayerRow() {
-    const wonders = $('#form-game').value === '7 Wonders';
+    const game = $('#form-game').value;
+    const wonders = game === '7 Wonders';
+    const austria = game === 'Grand Austria Hotel';
+    const hasCategories = wonders || austria;
     const row = document.createElement('div');
-    row.className = `player-row${wonders ? ' is-wonders' : ''}`;
+    row.className = `player-row${wonders ? ' is-wonders' : austria ? ' is-austria' : ''}`;
     const playerOptions = buildPlayerOptionsHtml();
 
     if (wonders) {
@@ -519,6 +572,26 @@
         </div>
         <div class="category-inputs">
           ${WONDERS_SCORE_CATEGORIES.map(({ key, label, accent, icon }) => `
+            <label class="category-chip" style="--cat-accent:${accent}">
+              <span class="category-chip-head">${icon}<span>${label}</span></span>
+              <input type="number" step="1" data-category="${key}" placeholder="0" aria-label="${label}">
+            </label>
+          `).join('')}
+        </div>
+      `;
+    } else if (austria) {
+      row.innerHTML = `
+        <div class="player-row-top">
+          <select class="player-name" aria-label="Jogador" required>${playerOptions}</select>
+          <div class="player-total-box" title="Total calculado automaticamente pela soma das categorias (aceita penalidades negativas no Café)">
+            ${AUSTRIA_VP_ICONS.track}
+            <input class="player-score" type="number" readonly tabindex="-1" value="0" aria-label="Pontuação total calculada">
+            <span class="player-total-unit">pts</span>
+          </div>
+          <button type="button" class="remove-player" aria-label="Remover jogador">${ICONS.trash}</button>
+        </div>
+        <div class="category-inputs">
+          ${AUSTRIA_SCORE_CATEGORIES.map(({ key, label, accent, icon }) => `
             <label class="category-chip" style="--cat-accent:${accent}">
               <span class="category-chip-head">${icon}<span>${label}</span></span>
               <input type="number" step="1" data-category="${key}" placeholder="0" aria-label="${label}">
@@ -550,7 +623,7 @@
       input.addEventListener('input', syncScoreFromCategories);
       input.addEventListener('change', syncScoreFromCategories);
     });
-    if (wonders) syncScoreFromCategories();
+    if (hasCategories) syncScoreFromCategories();
 
     row.querySelector('.remove-player').addEventListener('click', () => {
       if ($('#player-entries').children.length > 2) row.remove();
@@ -938,7 +1011,7 @@
       event.preventDefault();
       $('#form-message').textContent = '';
       const game = $('#form-game').value;
-      const isWonders = game === '7 Wonders';
+      const hasCategoryScorepad = game === '7 Wonders' || game === 'Grand Austria Hotel';
       const rows = [...$('#player-entries').querySelectorAll('.player-row')];
       if (rows.length < 2) {
         $('#form-message').textContent = 'Inclua ao menos dois jogadores.';
@@ -954,7 +1027,7 @@
         const categoryInputs = [...row.querySelectorAll('[data-category]')];
         const scoreInput = row.querySelector('.player-score');
         let score = 0;
-        if (isWonders && categoryInputs.length) {
+        if (hasCategoryScorepad && categoryInputs.length) {
           categoryInputs.forEach((input) => {
             const raw = input.value.trim();
             const val = raw === '' ? 0 : number(raw);
@@ -1009,7 +1082,11 @@
         id: `${Date.now()}`,
         game,
         date: $('#form-date').value,
-        variant: game === 'Azul' ? $('#form-variant').value : $('#form-side').value,
+        variant: game === 'Azul'
+          ? $('#form-variant').value
+          : game === 'Grand Austria Hotel'
+            ? ($('#form-austria-mode')?.value || 'Base')
+            : $('#form-side').value,
         venue,
         city: $('#form-city').value.trim(),
         latitude,

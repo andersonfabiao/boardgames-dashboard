@@ -446,8 +446,12 @@
     overlay.setAttribute('role', 'presentation');
     overlay.setAttribute('aria-hidden', 'true');
 
-    const isWondersUrl = new URLSearchParams(location.search).get('game')?.toLowerCase().includes('wonder');
-    overlay.dataset.splashTheme = isWondersUrl ? 'seven-wonders' : 'azul';
+    const reqGameParam = (new URLSearchParams(location.search).get('game') || '').toLowerCase();
+    overlay.dataset.splashTheme = reqGameParam.includes('wonder')
+      ? 'seven-wonders'
+      : (reqGameParam.includes('austria') || reqGameParam.includes('grand') || reqGameParam.includes('hotel'))
+        ? 'grand-austria'
+        : 'azul';
 
     const reducedMotion = Boolean(
       window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -482,6 +486,10 @@
     let removed = false;
     let skipping = false;
 
+    const notifyOverlayClear = () => {
+      try { window.dispatchEvent(new CustomEvent('mesa:overlay-clear')); } catch (_) {}
+    };
+
     const cleanup = () => {
       if (removed) return;
       removed = true;
@@ -491,6 +499,7 @@
       window.removeEventListener('keydown', onKeySkip);
       document.documentElement.classList.remove('mesa-splash-pending');
       overlay.remove();
+      notifyOverlayClear();
     };
 
     const skipSplash = () => {
@@ -500,6 +509,7 @@
       timers.forEach((id) => clearTimeout(id));
       overlay.classList.remove('is-fading-out');
       overlay.classList.add('is-skipping');
+      notifyOverlayClear();
       timers.push(window.setTimeout(cleanup, 190));
     };
 
@@ -654,6 +664,7 @@
       if (!fadeTriggered && elapsedMs >= FADE_START_MS) {
         fadeTriggered = true;
         overlay.classList.add('is-fading-out');
+        notifyOverlayClear();
       }
 
       if (elapsedMs >= REMOVE_AT_MS) {

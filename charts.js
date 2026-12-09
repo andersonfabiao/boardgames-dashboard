@@ -661,7 +661,7 @@
                     <span>${escapeHtml(p.name)}</span>
                     <small>(${p.wins}/${p.played})</small>
                   </span>
-                  <span class="metric-val"><strong>${formatDecimal(p.winRate, 1)}%</strong></span>
+                  <span class="metric-val"><strong data-count-up="${p.winRate.toFixed(1)}" data-decimals="1" data-suffix="%" data-duration="1450" data-delay="${i * 60}">${formatDecimal(p.winRate, 1)}%</strong></span>
                 </div>
                 <div class="meter-track" role="progressbar" aria-valuenow="${p.winRate.toFixed(1)}" aria-valuemin="0" aria-valuemax="100" aria-label="${escapeHtml(p.name)}: ${formatDecimal(p.winRate, 1)}% de aproveitamento">
                   <div class="meter-fill" style="--target-w:${Math.min(100, p.winRate).toFixed(1)}%;--row-i:${i};background:${color}"></div>
@@ -1068,7 +1068,7 @@
             <div class="metric-row">
               <div class="metric-row-head">
                 <span class="metric-name"><span>${i + 1}º</span> ${escapeHtml(r.name)} <small>(${r.count} jogos)</small></span>
-                <span class="metric-val">Méd ${formatDecimal(r.mean, 1)} · <strong>±${formatDecimal(r.dev, 1)}</strong></span>
+                <span class="metric-val">Méd <span data-count-up="${r.mean.toFixed(1)}" data-decimals="1" data-duration="1400" data-delay="${i * 60}">${formatDecimal(r.mean, 1)}</span> · <strong data-count-up="${r.dev.toFixed(1)}" data-decimals="1" data-prefix="±" data-duration="1400" data-delay="${i * 60 + 80}">±${formatDecimal(r.dev, 1)}</strong></span>
               </div>
               <div class="meter-track"><div class="meter-fill" style="--target-w:${stability}%;--row-i:${i};background:${grad}"></div></div>
             </div>
@@ -1076,22 +1076,24 @@
         }).join('')
       : '<div class="chart-empty">São necessárias pelo menos 2 partidas por jogador.</div>';
 
-    // 3. Pontuação por categoria (7 Wonders Radar/Barras) ou Comparativo Padrão × Aleatório (Azul)
+    // 3. Pontuação por categoria (7 Wonders / Grand Austria Hotel Radar/Barras) ou Comparativo Padrão × Aleatório (Azul)
     const radarToggle = $('#wonders-radar-toggle');
     const breakdownLegend = $('#breakdown-legend');
     let drawBreakdown = () => {};
 
-    if (state.activeGame === '7 Wonders') {
+    if (state.activeGame === '7 Wonders' || state.activeGame === 'Grand Austria Hotel') {
+      const isAustria = state.activeGame === 'Grand Austria Hotel';
+      const activeCatMeta = isAustria ? (BG.AUSTRIA_CATEGORY_META || CATEGORY_META) : CATEGORY_META;
       radarToggle?.classList.remove('hidden');
-      const catTot = new Map(CATEGORY_META.map(([k]) => [k, 0]));
-      const catCnt = new Map(CATEGORY_META.map(([k]) => [k, 0]));
-      const winTot = new Map(CATEGORY_META.map(([k]) => [k, 0]));
-      const winCnt = new Map(CATEGORY_META.map(([k]) => [k, 0]));
-      const perTot = new Map(CATEGORY_META.map(([k]) => [k, 0]));
-      const perCnt = new Map(CATEGORY_META.map(([k]) => [k, 0]));
+      const catTot = new Map(activeCatMeta.map(([k]) => [k, 0]));
+      const catCnt = new Map(activeCatMeta.map(([k]) => [k, 0]));
+      const winTot = new Map(activeCatMeta.map(([k]) => [k, 0]));
+      const winCnt = new Map(activeCatMeta.map(([k]) => [k, 0]));
+      const perTot = new Map(activeCatMeta.map(([k]) => [k, 0]));
+      const perCnt = new Map(activeCatMeta.map(([k]) => [k, 0]));
       for (const m of matches) {
         for (const p of m.players) {
-          for (const [k] of CATEGORY_META) {
+          for (const [k] of activeCatMeta) {
             if (p.categories[k] !== undefined && p.categories[k] !== null) {
               const v = number(p.categories[k]);
               catTot.set(k, catTot.get(k) + v); catCnt.set(k, catCnt.get(k) + 1);
@@ -1102,14 +1104,14 @@
         }
       }
 
-      $('#breakdown-kicker').textContent = 'DNA DA CIVILIZAÇÃO';
+      $('#breakdown-kicker').textContent = isAustria ? 'DNA DO HOTEL' : 'DNA DA CIVILIZAÇÃO';
       if (state.wondersRadarMode === 'radar') {
         $('#breakdown-title').textContent = person === 'all' ? 'Perfil — Vencedores × Mesa' : `Perfil — ${person} × Mesa`;
-        $('#breakdown-subtitle').textContent = 'Média de pontos nas 7 categorias do jogo';
-        const tableAvg = CATEGORY_META.map(([k]) => catCnt.get(k) ? Number((catTot.get(k) / catCnt.get(k)).toFixed(1)) : 0);
+        $('#breakdown-subtitle').textContent = `Média de pontos nas ${activeCatMeta.length} categorias do jogo`;
+        const tableAvg = activeCatMeta.map(([k]) => catCnt.get(k) ? Number((catTot.get(k) / catCnt.get(k)).toFixed(1)) : 0);
         const focusAvg = person === 'all'
-          ? CATEGORY_META.map(([k]) => winCnt.get(k) ? Number((winTot.get(k) / winCnt.get(k)).toFixed(1)) : 0)
-          : CATEGORY_META.map(([k]) => perCnt.get(k) ? Number((perTot.get(k) / perCnt.get(k)).toFixed(1)) : 0);
+          ? activeCatMeta.map(([k]) => winCnt.get(k) ? Number((winTot.get(k) / winCnt.get(k)).toFixed(1)) : 0)
+          : activeCatMeta.map(([k]) => perCnt.get(k) ? Number((perTot.get(k) / perCnt.get(k)).toFixed(1)) : 0);
         const datasets = [
           { label: person === 'all' ? 'Vencedores' : person, data: focusAvg, borderColor: theme.radarPrimary, backgroundColor: theme.radarPrimaryFill, borderWidth: 2.2, pointRadius: 3 },
           { label: 'Média da mesa', data: tableAvg, borderColor: theme.radarSecondary, backgroundColor: theme.radarSecondaryFill, borderWidth: 1.8, borderDash: [4, 4], pointRadius: 2.5 }
@@ -1118,7 +1120,7 @@
           const chart = drawChart(
             'score-share-chart',
             'radar',
-            { labels: CATEGORY_META.map(([, l]) => l), datasets },
+            { labels: activeCatMeta.map(([, l]) => l), datasets },
             {
               responsive: true,
               maintainAspectRatio: false,
@@ -1134,15 +1136,15 @@
               plugins: { legend: { display: false }, tooltip: { ...styles.tooltip, callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${formatDecimal(ctx.parsed.r, 1)} pts/jogo` } } }
             },
             [],
-            'Radar das 7 categorias de pontuação no 7 Wonders.'
+            `Radar das ${activeCatMeta.length} categorias de pontuação no ${state.activeGame}.`
           );
           buildChipLegend('breakdown-legend', datasets.map((d) => ({ label: d.label, color: d.borderColor })), chart, 'dataset');
         };
       } else {
         $('#breakdown-title').textContent = 'Pontos totais por categoria';
-        $('#breakdown-subtitle').textContent = 'Soma acumulada nas 7 categorias';
+        $('#breakdown-subtitle').textContent = `Soma acumulada nas ${activeCatMeta.length} categorias`;
         if (breakdownLegend) breakdownLegend.innerHTML = '';
-        const rows = CATEGORY_META.map(([k, label, color]) => ({
+        const rows = activeCatMeta.map(([k, label, color]) => ({
           label, color, value: catTot.get(k), avg: catCnt.get(k) ? catTot.get(k) / catCnt.get(k) : 0
         })).sort((a, b) => b.value - a.value);
         drawBreakdown = () => drawChart(
@@ -1217,7 +1219,11 @@
     // 4. Recorde pessoal + breakdown list
     const scopedScores = matches.flatMap((m) => m.players.map((p) => ({ ...p, match: m }))).filter((p) => person === 'all' || p.name === person);
     const best = scopedScores.reduce((top, cur) => (!top || cur.score > top.score ? cur : top), null);
-    $('#highlight-title').textContent = state.activeGame === 'Azul' ? 'Mestre dos azulejos' : 'Pontuação lendária';
+    $('#highlight-title').textContent = state.activeGame === 'Azul'
+      ? 'Mestre dos azulejos'
+      : state.activeGame === 'Grand Austria Hotel'
+        ? 'Mestre hoteleiro'
+        : 'Pontuação lendária';
     $('#highlight-content').innerHTML = best
       ? `
         <div class="avatar" style="background:${BG.getPlayerColor(best.name)}">${escapeHtml(best.name.charAt(0).toUpperCase())}</div>
@@ -1229,21 +1235,24 @@
             ${best.match.venue ? ' · ' + escapeHtml(best.match.venue) : ''}
           </div>
         </div>
-        <div class="highlight-number">${best.score}</div>
+        <div class="highlight-number" data-count-up="${best.score}" data-decimals="0" data-duration="1850">${best.score}</div>
       `
       : '<span class="highlight-description">Sem partidas neste filtro.</span>';
 
-    // Category avg mini-rows (7 Wonders) or Top 3 personal records (Azul)
-    if (state.activeGame === '7 Wonders') {
-      const catList = CATEGORY_META.map(([k, label, color]) => {
+    // Category avg mini-rows (7 Wonders / Grand Austria Hotel) or Top 4 personal records (Azul)
+    if (state.activeGame === '7 Wonders' || state.activeGame === 'Grand Austria Hotel') {
+      const activeCatMeta = state.activeGame === 'Grand Austria Hotel'
+        ? (BG.AUSTRIA_CATEGORY_META || CATEGORY_META)
+        : CATEGORY_META;
+      const catList = activeCatMeta.map(([k, label, color]) => {
         const vals = scopedScores.map((p) => p.categories[k]).filter((v) => v !== undefined && v !== null).map(number);
         return { label, color, avg: vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0 };
       }).sort((a, b) => b.avg - a.avg);
-      const maxC = Math.max(...catList.map((c) => c.avg), 1);
+      const maxC = Math.max(...catList.map((c) => Math.abs(c.avg)), 1);
       $('#category-list').innerHTML = catList.map((c, i) => `
         <div class="metric-row">
-          <div class="metric-row-head"><span class="metric-name"><span class="legend-swatch" style="background:${c.color}"></span>${c.label}</span><span class="metric-val"><strong>${formatDecimal(c.avg, 1)}</strong> pts/jogo</span></div>
-          <div class="meter-track"><div class="meter-fill" style="--target-w:${((c.avg / maxC) * 100).toFixed(1)}%;--row-i:${i};background:${c.color}"></div></div>
+          <div class="metric-row-head"><span class="metric-name"><span class="legend-swatch" style="background:${c.color}"></span>${c.label}</span><span class="metric-val"><strong data-count-up="${c.avg.toFixed(1)}" data-decimals="1" data-duration="1400" data-delay="${i * 60}">${formatDecimal(c.avg, 1)}</strong> pts/jogo</span></div>
+          <div class="meter-track"><div class="meter-fill" style="--target-w:${((Math.max(0, c.avg) / maxC) * 100).toFixed(1)}%;--row-i:${i};background:${c.color}"></div></div>
         </div>
       `).join('');
     } else {
@@ -1253,7 +1262,7 @@
         <div class="metric-row">
           <div class="metric-row-head">
             <span class="metric-name"><span>${i + 1}º</span> ${escapeHtml(s.name)} <small>${s.match.date ? new Date(`${s.match.date}T12:00:00`).toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' }) : ''}</small></span>
-            <span class="metric-val"><strong>${s.score} pts</strong></span>
+            <span class="metric-val"><strong data-count-up="${s.score}" data-decimals="0" data-suffix=" pts" data-duration="1450" data-delay="${i * 70}">${s.score} pts</strong></span>
           </div>
           <div class="meter-track"><div class="meter-fill" style="--target-w:${((s.score / maxS) * 100).toFixed(1)}%;--row-i:${i};background:${BG.getPlayerColor(s.name)}"></div></div>
         </div>
@@ -1278,12 +1287,17 @@
     destroyChart('table-size-chart');
     destroyChart('timeline-chart');
 
-    // 1. Partidas por modo / lado
+    // 1. Partidas por modo / lado / edição
     const isAzul = state.activeGame === 'Azul';
-    $('#mode-chart-title').textContent = isAzul ? 'Partidas por modo (Padrão × Aleatório)' : 'Partidas por lado do tabuleiro (A × B)';
+    const isAustria = state.activeGame === 'Grand Austria Hotel';
+    $('#mode-chart-title').textContent = isAzul
+      ? 'Partidas por modo (Padrão × Aleatório)'
+      : isAustria
+        ? "Partidas por edição (Base × Let's Waltz!)"
+        : 'Partidas por lado do tabuleiro (A × B)';
     const modeMap = new Map();
     for (const m of matches) {
-      const k = m.variant || (isAzul ? 'Padrão' : 'A');
+      const k = m.variant || (isAzul ? 'Padrão' : isAustria ? 'Base' : 'A');
       modeMap.set(k, (modeMap.get(k) || 0) + 1);
     }
     const modeEntries = [...modeMap].sort((a, b) => b[1] - a[1]);
@@ -1415,9 +1429,9 @@
       .slice().sort((a, b) => b.podiumPct - a.podiumPct)[0];
 
     $('#streak-highlights').innerHTML = `
-      <div class="streak-chip"><span class="streak-chip-label">Maior sequência</span><strong>${bestStreak ? `${escapeHtml(bestStreak.name)} · ${bestStreak.best}×` : '—'}</strong></div>
-      <div class="streak-chip"><span class="streak-chip-label">Sequência atual</span><strong>${activeS ? `${escapeHtml(activeS.name)} · ${activeS.cur}×` : '—'}</strong></div>
-      <div class="streak-chip"><span class="streak-chip-label">Líder de pódio</span><strong>${topPodium ? `${escapeHtml(topPodium.name)} · ${formatDecimal(topPodium.podiumPct, 0)}%` : '—'}</strong></div>
+      <div class="streak-chip"><span class="streak-chip-label">Maior sequência</span><strong>${bestStreak ? `${escapeHtml(bestStreak.name)} · <span data-count-up="${bestStreak.best}" data-decimals="0" data-suffix="×" data-duration="1400">${bestStreak.best}×</span>` : '—'}</strong></div>
+      <div class="streak-chip"><span class="streak-chip-label">Sequência atual</span><strong>${activeS ? `${escapeHtml(activeS.name)} · <span data-count-up="${activeS.cur}" data-decimals="0" data-suffix="×" data-duration="1400" data-delay="90">${activeS.cur}×</span>` : '—'}</strong></div>
+      <div class="streak-chip"><span class="streak-chip-label">Líder de pódio</span><strong>${topPodium ? `${escapeHtml(topPodium.name)} · <span data-count-up="${topPodium.podiumPct.toFixed(0)}" data-decimals="0" data-suffix="%" data-duration="1500" data-delay="180">${formatDecimal(topPodium.podiumPct, 0)}%</span>` : '—'}</strong></div>
     `;
 
     const display = (scoped.filter((s) => s.played >= 3).length ? scoped.filter((s) => s.played >= 3) : scoped)
@@ -1432,7 +1446,7 @@
                 <span class="metric-name">${escapeHtml(s.name)} <small>(1º: ${s.wins} · 2º: ${s.seconds})</small></span>
                 <span class="metric-val">
                   ${s.best > 1 ? `<span class="streak-pill" title="Maior sequência">${ICONS.flame}${s.best}×</span>` : ''}
-                  <strong>${formatDecimal(s.podiumPct, 1)}%</strong>
+                  <strong data-count-up="${s.podiumPct.toFixed(1)}" data-decimals="1" data-suffix="%" data-duration="1450" data-delay="${i * 65}">${formatDecimal(s.podiumPct, 1)}%</strong>
                 </span>
               </div>
               <div class="meter-track" title="1º lugar: ${formatDecimal(s.firstPct, 1)}% · 2º lugar: ${formatDecimal(s.secondPct, 1)}%">

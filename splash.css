@@ -35,6 +35,10 @@ html.mesa-splash-pending body {
   background: radial-gradient(circle at 50% 48%, #241b11 0%, #120f0b 62%, #090705 100%);
 }
 
+.mesa-splash[data-splash-theme="grand-austria"] {
+  background: radial-gradient(circle at 50% 48%, #341315 0%, #170b0c 62%, #0c0506 100%);
+}
+
 /* Soft overhead tabletop spotlight */
 .mesa-splash::before {
   content: "";
@@ -48,6 +52,11 @@ html.mesa-splash-pending body {
 .mesa-splash[data-splash-theme="seven-wonders"]::before {
   background:
     radial-gradient(ellipse 46% 32% at 50% 53%, rgba(224, 175, 82, 0.14) 0%, rgba(154, 100, 23, 0.05) 45%, transparent 74%);
+}
+
+.mesa-splash[data-splash-theme="grand-austria"]::before {
+  background:
+    radial-gradient(ellipse 46% 32% at 50% 53%, rgba(229, 169, 60, 0.15) 0%, rgba(168, 35, 32, 0.08) 45%, transparent 74%);
 }
 
 /* ==========================================================================
@@ -72,7 +81,8 @@ html.mesa-splash-pending body {
   animation: splashStatsFadeIn 0.85s ease-out both;
 }
 
-.mesa-splash[data-splash-theme="seven-wonders"] .mesa-splash-bg-stats {
+.mesa-splash[data-splash-theme="seven-wonders"] .mesa-splash-bg-stats,
+.mesa-splash[data-splash-theme="grand-austria"] .mesa-splash-bg-stats {
   --stat-primary: #e0af52;
   --stat-secondary: #4cb274;
   --stat-accent: #f5d68e;
@@ -338,7 +348,8 @@ html.mesa-splash-pending body {
   );
 }
 
-.mesa-splash[data-splash-theme="seven-wonders"] .mesa-splash-word {
+.mesa-splash[data-splash-theme="seven-wonders"] .mesa-splash-word,
+.mesa-splash[data-splash-theme="grand-austria"] .mesa-splash-word {
   background-image: linear-gradient(
     110deg,
     rgba(255, 246, 229, 0.96) 0%,
@@ -349,7 +360,8 @@ html.mesa-splash-pending body {
   );
 }
 
-.mesa-splash[data-splash-theme="seven-wonders"] .mesa-splash-word-accent {
+.mesa-splash[data-splash-theme="seven-wonders"] .mesa-splash-word-accent,
+.mesa-splash[data-splash-theme="grand-austria"] .mesa-splash-word-accent {
   background-image: linear-gradient(
     110deg,
     #f5d68e 0%,
@@ -372,7 +384,8 @@ html.mesa-splash-pending body {
   animation: splashLineExpand 0.95s cubic-bezier(0.16, 1, 0.3, 1) 1.95s forwards;
 }
 
-.mesa-splash[data-splash-theme="seven-wonders"] .mesa-splash-phrase-line {
+.mesa-splash[data-splash-theme="seven-wonders"] .mesa-splash-phrase-line,
+.mesa-splash[data-splash-theme="grand-austria"] .mesa-splash-phrase-line {
   background: linear-gradient(90deg, transparent 0%, rgba(224, 175, 82, 0.88) 32%, rgba(247, 219, 148, 0.92) 68%, transparent 100%);
 }
 

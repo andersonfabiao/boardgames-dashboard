@@ -50,6 +50,8 @@
   // Color-blind-safe harmonized palettes (Okabe-Ito inspired, 8 distinct hues)
   const AZUL_PALETTE = ['#0f4c81', '#e69f00', '#009e73', '#d55e00', '#56b4e9', '#cc79a7', '#3b5b92', '#8c6d46'];
   const WONDERS_PALETTE = ['#e6b84c', '#4cb274', '#4fa3e0', '#e06658', '#b07cd8', '#e5924c', '#3bb3a9', '#c2a67d'];
+  const AUSTRIA_PALETTE = ['#e5a93c', '#e05a52', '#49b87a', '#5da7e0', '#d182b6', '#e68c45', '#46bfb5', '#c8b18e'];
+  const SUPPORTED_GAMES = ['Azul', '7 Wonders', 'Grand Austria Hotel'];
 
   const CATEGORY_META = [
     ['military', 'Militar',  '#d55e00'],
@@ -59,6 +61,16 @@
     ['trade',    'Comércio', '#d4a72c'],
     ['guilds',   'Guildas',  '#9b6bc2'],
     ['science',  'Ciência',  '#2a9d6f']
+  ];
+
+  // Grand Austria Hotel official scoring breakdown (Lookout Games / Yucata)
+  const AUSTRIA_CATEGORY_META = [
+    ['track',   'Trilha',       '#e5a93c'],
+    ['staff',   'Funcionários', '#9b6bc2'],
+    ['rooms',   'Quartos',      '#d64541'],
+    ['krones',  'Coroas',       '#d4a024'],
+    ['kitchen', 'Cozinha',      '#c88a45'],
+    ['cafe',    'Café (-5)',    '#b8322a']
   ];
 
   // Inline Lucide-style SVG icon map (zero text-glyph icons)
@@ -123,7 +135,9 @@
     STORE_KEY,
     LEGACY_STORE_KEY,
     PLAYERS_STORE_KEY,
+    SUPPORTED_GAMES,
     CATEGORY_META,
+    AUSTRIA_CATEGORY_META,
     ICONS,
     supabaseClient,
     state,
@@ -162,11 +176,88 @@
   };
   BG.uniqueSortedValues = (matches, key) => [...new Set(matches.map((m) => String(m[key] || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
+  BG.themeKeyForGame = (game = state.activeGame) => {
+    if (game === '7 Wonders') return 'seven-wonders';
+    if (game === 'Grand Austria Hotel') return 'grand-austria';
+    return 'azul';
+  };
+
   BG.getEffectiveMode = () => state.colorMode || 'dark';
 
   BG.getThemeConfig = () => {
     const isAzul = state.activeGame === 'Azul';
+    const isAustria = state.activeGame === 'Grand Austria Hotel';
     const isDark = BG.getEffectiveMode() === 'dark';
+    if (isAustria && isDark) {
+      return {
+        isAzul: false,
+        isAustria: true,
+        isDark: true,
+        palette: AUSTRIA_PALETTE,
+        text: '#f5e9da',
+        muted: '#ccb29a',
+        grid: 'rgba(229, 169, 60, 0.13)',
+        surface: '#251518',
+        track: 'rgba(229, 169, 60, 0.17)',
+        tooltipBg: '#180c0d',
+        tooltipTitle: '#fce29d',
+        tooltipBody: '#f5e9da',
+        tooltipBorder: '#d48924',
+        centerNumber: '#f5cf7b',
+        centerLabel: '#ccb29a',
+        barPrimary: '#b8322a',
+        barPrimaryEnd: '#e5a93c',
+        barSecondary: '#49b87a',
+        barLocation: '#d48924',
+        refLine: 'rgba(243, 200, 106, 0.74)',
+        refBg: '#d48924',
+        refText: '#1c0c0d',
+        areaTop: 'rgba(214, 69, 65, 0.25)',
+        areaBottom: 'rgba(214, 69, 65, 0.0)',
+        radarPrimary: '#e5a93c',
+        radarPrimaryFill: 'rgba(229, 169, 60, 0.28)',
+        radarSecondary: '#e05a52',
+        radarSecondaryFill: 'rgba(224, 90, 82, 0.16)',
+        dumbbellTrack: 'rgba(229, 169, 60, 0.30)',
+        dumbbellMin: '#ae927b',
+        dumbbellMax: '#49b87a'
+      };
+    }
+    if (isAustria && !isDark) {
+      return {
+        isAzul: false,
+        isAustria: true,
+        isDark: false,
+        palette: ['#9e221e', '#b87a14', '#1f7a4c', '#26619c', '#88438e', '#c76121', '#1c7c77', '#6a5244'],
+        text: '#2c1816',
+        muted: '#705348',
+        grid: 'rgba(158, 34, 30, 0.11)',
+        surface: '#fffdf9',
+        track: '#ebdcca',
+        tooltipBg: '#241112',
+        tooltipTitle: '#fce29d',
+        tooltipBody: '#f5e9da',
+        tooltipBorder: '#b87a14',
+        centerNumber: '#9e221e',
+        centerLabel: '#705348',
+        barPrimary: '#9e221e',
+        barPrimaryEnd: '#c9861f',
+        barSecondary: '#1f7a4c',
+        barLocation: '#9e221e',
+        refLine: 'rgba(158, 34, 30, 0.72)',
+        refBg: '#9e221e',
+        refText: '#ffffff',
+        areaTop: 'rgba(158, 34, 30, 0.20)',
+        areaBottom: 'rgba(158, 34, 30, 0.0)',
+        radarPrimary: '#9e221e',
+        radarPrimaryFill: 'rgba(158, 34, 30, 0.22)',
+        radarSecondary: '#b87a14',
+        radarSecondaryFill: 'rgba(184, 122, 20, 0.14)',
+        dumbbellTrack: '#dfcab2',
+        dumbbellMin: '#8f7264',
+        dumbbellMax: '#1f7a4c'
+      };
+    }
     if (!isAzul && isDark) {
       return {
         isAzul: false,
@@ -341,11 +432,11 @@
 
   BG.normalizeMatches = (list) => {
     if (!Array.isArray(list)) throw new Error('O arquivo de dados precisa conter uma lista de partidas.');
-    return list.filter((m) => m && ['Azul', '7 Wonders'].includes(m.game) && Array.isArray(m.players)).map((m, i) => ({
+    return list.filter((m) => m && SUPPORTED_GAMES.includes(m.game) && Array.isArray(m.players)).map((m, i) => ({
       id: String(m.id || `${m.game}-${m.date || 'sem-data'}-${i}`),
       game: m.game,
       date: m.date || m.match_date || '',
-      variant: m.variant || (m.game === 'Azul' ? 'Padrão' : 'A'),
+      variant: m.variant || (m.game === 'Azul' ? 'Padrão' : m.game === 'Grand Austria Hotel' ? 'Base' : 'A'),
       venue: m.venue || '',
       city: m.city || '',
       latitude: finiteCoordinate(m.latitude),
@@ -390,14 +481,19 @@
   };
 
   BG.applyTheme = (triggerFlash = false) => {
-    const isAzul = state.activeGame === 'Azul';
+    const themeKey = BG.themeKeyForGame(state.activeGame);
     const mode = BG.getEffectiveMode();
-    document.body.dataset.theme = isAzul ? 'azul' : 'seven-wonders';
+    document.body.dataset.theme = themeKey;
     document.body.dataset.mode = mode;
 
     const meta = $('#theme-color-meta');
     if (meta) {
-      meta.setAttribute('content', isAzul ? (mode === 'dark' ? '#0b1522' : '#0f4c81') : (mode === 'dark' ? '#120f0b' : '#f8f3e8'));
+      const themeColors = {
+        azul: mode === 'dark' ? '#0b1522' : '#0f4c81',
+        'seven-wonders': mode === 'dark' ? '#120f0b' : '#f8f3e8',
+        'grand-austria': mode === 'dark' ? '#160c0d' : '#faf4eb'
+      };
+      meta.setAttribute('content', themeColors[themeKey] || '#0b1522');
     }
 
     const modeBtn = $('#theme-mode-toggle');
@@ -415,7 +511,12 @@
       if (veil) {
         veil.className = 'theme-veil';
         void veil.offsetWidth;
-        veil.classList.add(isAzul ? 'flash-azul' : 'flash-wonders');
+        const flashClass = themeKey === 'azul'
+          ? 'flash-azul'
+          : themeKey === 'grand-austria'
+            ? 'flash-austria'
+            : 'flash-wonders';
+        veil.classList.add(flashClass);
       }
     }
   };
@@ -426,7 +527,6 @@
 
   BG.buildFilterOptions = () => {
     const base = BG.gameMatches();
-    const isAzul = state.activeGame === 'Azul';
 
     const fillSelect = (id, values, allLabel = 'Todos') => {
       const sel = $(id);
@@ -441,7 +541,13 @@
     fillSelect('#player-filter', BG.uniquePlayers(base), 'Todos');
     const variants = [...new Set(base.map((m) => m.variant).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
     const variantLabel = $('#variant-filter-label');
-    if (variantLabel) variantLabel.textContent = isAzul ? 'Modo' : 'Lado';
+    if (variantLabel) {
+      variantLabel.textContent = state.activeGame === 'Azul'
+        ? 'Modo'
+        : state.activeGame === 'Grand Austria Hotel'
+          ? 'Edição'
+          : 'Lado';
+    }
     fillSelect('#variant-filter', variants, 'Todos');
 
     const venues = [...new Set(base.map((m) => m.venue || m.city).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
@@ -533,22 +639,160 @@
     return `<svg class="kpi-minibars" viewBox="0 0 ${w} ${h}" aria-hidden="true">${rects}</svg>`;
   }
 
-  function animateCounter(el, target, decimals = 0, suffix = '') {
-    if (!Number.isFinite(target)) {
-      el.textContent = (decimals ? target.toFixed(decimals).replace('.', ',') : String(Math.round(target))) + suffix;
+  // Hover.dev-inspired Count Up Stats Engine (viewport-triggered + overlay-aware)
+  const countUpRafs = new WeakMap();
+  const deferredCountUps = new Set();
+  let countUpObserver = null;
+
+  function isOverlayBlocking() {
+    const splash = $('#mesa-splash');
+    if (splash && !splash.classList.contains('is-fading-out') && !splash.classList.contains('is-skipping') && !splash.classList.contains('is-reduced-out')) {
+      return true;
+    }
+    const trans = $('#game-transition');
+    if (trans && trans.classList.contains('is-visible')) return true;
+    return false;
+  }
+
+  function formatCountValue(value, decimals = 0, prefix = '', suffix = '', signed = false) {
+    const safeVal = Number.isFinite(value) ? value : 0;
+    const signPrefix = signed && safeVal >= 0 ? '+' : '';
+    const rounded = decimals > 0
+      ? safeVal.toFixed(decimals).replace('.', ',')
+      : String(Math.round(safeVal));
+    // Avoid "-0" or "-0,0" during animation start
+    const cleanNum = (rounded === '-0' || rounded === '-0,0') ? rounded.slice(1) : rounded;
+    return `${prefix}${signPrefix}${cleanNum}${suffix}`;
+  }
+
+  function animateCounter(el, target, opts = {}) {
+    if (!el) return;
+    const decimals = Number(opts.decimals ?? el.dataset.decimals ?? 0) || 0;
+    const prefix = opts.prefix ?? el.dataset.prefix ?? '';
+    const suffix = opts.suffix ?? el.dataset.suffix ?? '';
+    const signed = opts.signed ?? (el.dataset.signed === '1');
+    const duration = Math.max(300, Number(opts.duration ?? el.dataset.duration ?? 1750) || 1750);
+    const delay = Math.max(0, Number(opts.delay ?? el.dataset.delay ?? 0) || 0);
+
+    const prevHandle = countUpRafs.get(el);
+    if (prevHandle) {
+      if (prevHandle.raf) cancelAnimationFrame(prevHandle.raf);
+      if (prevHandle.timer) clearTimeout(prevHandle.timer);
+      countUpRafs.delete(el);
+    }
+
+    const reducedMotion = Boolean(
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+
+    if (!Number.isFinite(target) || reducedMotion) {
+      el.textContent = formatCountValue(target, decimals, prefix, suffix, signed);
+      el.classList.remove('is-counting');
+      el.dataset.counted = '1';
       return;
     }
-    const duration = 340;
-    const startTime = performance.now();
-    function step(now) {
-      const progress = Math.max(0, Math.min(1, (now - startTime) / duration));
-      const eased = 1 - Math.pow(1 - progress, 3);
-      const current = target * eased;
-      el.textContent = (decimals ? current.toFixed(decimals).replace('.', ',') : String(Math.round(current))) + suffix;
-      if (progress < 1) requestAnimationFrame(step);
+
+    el.dataset.counted = '1';
+    el.textContent = formatCountValue(0, decimals, prefix, suffix, signed);
+
+    const startAnim = () => {
+      if (!el.isConnected) return;
+      el.classList.remove('is-counted');
+      el.classList.add('is-counting');
+      const startTime = performance.now();
+      const handle = { raf: 0, timer: 0 };
+      countUpRafs.set(el, handle);
+
+      const step = (now) => {
+        if (!el.isConnected) return;
+        const progress = Math.max(0, Math.min(1, (now - startTime) / duration));
+        // Hover.dev-style easeOutQuart: brisk launch, smooth odometer deceleration
+        const eased = 1 - Math.pow(1 - progress, 4);
+        const current = target * eased;
+        el.textContent = formatCountValue(current, decimals, prefix, suffix, signed);
+        if (progress < 1) {
+          handle.raf = requestAnimationFrame(step);
+        } else {
+          el.textContent = formatCountValue(target, decimals, prefix, suffix, signed);
+          el.classList.remove('is-counting');
+          el.classList.add('is-counted');
+          countUpRafs.delete(el);
+        }
+      };
+      handle.raf = requestAnimationFrame(step);
+    };
+
+    if (delay > 0) {
+      const handle = { raf: 0, timer: window.setTimeout(startAnim, delay) };
+      countUpRafs.set(el, handle);
+    } else {
+      startAnim();
     }
-    requestAnimationFrame(step);
   }
+
+  function triggerCountUpEl(el) {
+    if (!el || !el.isConnected || el.dataset.counted === '1') return;
+    if (isOverlayBlocking()) {
+      deferredCountUps.add(el);
+      return;
+    }
+    const target = Number(el.dataset.countUp);
+    animateCounter(el, target);
+  }
+
+  function flushDeferredCountUps() {
+    if (isOverlayBlocking() || deferredCountUps.size === 0) return;
+    const list = [...deferredCountUps];
+    deferredCountUps.clear();
+    list.forEach((el) => {
+      if (!el.isConnected || el.dataset.counted === '1') return;
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight || 900;
+      if (rect.height > 0 && rect.top < vh * 1.05 && rect.bottom > -40) {
+        triggerCountUpEl(el);
+      } else if (countUpObserver) {
+        countUpObserver.observe(el);
+      } else {
+        triggerCountUpEl(el);
+      }
+    });
+  }
+
+  window.addEventListener('mesa:overlay-clear', () => {
+    // Small beat so the user sees the counters roll right as the overlay fades away
+    window.setTimeout(flushDeferredCountUps, 110);
+  });
+
+  BG.observeCountUps = (root = document) => {
+    if (!root) return;
+    const nodes = [...root.querySelectorAll('[data-count-up]')];
+    if (!nodes.length) return;
+
+    if (!countUpObserver && 'IntersectionObserver' in window) {
+      countUpObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          countUpObserver.unobserve(el);
+          triggerCountUpEl(el);
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    }
+
+    nodes.forEach((el) => {
+      if (el.dataset.counted === '1') return;
+      const decimals = Number(el.dataset.decimals || 0) || 0;
+      const prefix = el.dataset.prefix || '';
+      const suffix = el.dataset.suffix || '';
+      const signed = el.dataset.signed === '1';
+      el.textContent = formatCountValue(0, decimals, prefix, suffix, signed);
+      if (countUpObserver) {
+        countUpObserver.observe(el);
+      } else {
+        triggerCountUpEl(el);
+      }
+    });
+  };
 
   const MONTHS_PT = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   function formatMonthYear(dateStr) {
@@ -638,6 +882,7 @@
         textValue: leader ? leader.name : '—',
         detail: leader ? `${leader.wins} vit. em ${leader.played} jogos` : 'Sem partidas',
         badge: leader ? `${leader.wins} vit.` : '0',
+        badgeCount: leader ? { target: leader.wins, decimals: 0, suffix: ' vit.' } : null,
         badgeClass: 'delta-up',
         targetTab: 'overview',
         targetId: 'panel-ranking-wins',
@@ -652,6 +897,7 @@
           ? `${bestEfficiency.wins}/${bestEfficiency.played} jogos${eligibleWinRate.length ? ' · mín. 5' : ''}`
           : 'Sem partidas',
         badge: bestEfficiency ? `${formatDecimal(bestEfficiency.winRate, 1)}%` : '0%',
+        badgeCount: bestEfficiency ? { target: bestEfficiency.winRate, decimals: 1, suffix: '%' } : null,
         badgeClass: 'delta-up',
         targetTab: 'overview',
         targetId: 'panel-winrate',
@@ -679,6 +925,7 @@
         visual: buildSparklineAreaSvg(matchMeans.slice(-14), theme.palette[0], 'mean'),
         detail: recentSlice.length ? `Últimas 5: ${formatDecimal(recentMean, 1)} pts` : 'Sem histórico recente',
         badge: `${meanDelta >= 0 ? '+' : ''}${formatDecimal(meanDelta, 1)} pts`,
+        badgeCount: matches.length ? { target: meanDelta, decimals: 1, suffix: ' pts', signed: true } : null,
         badgeClass: meanDelta > 0.2 ? 'delta-up' : meanDelta < -0.2 ? 'delta-down' : 'delta-neutral',
         targetTab: 'overview',
         targetId: 'panel-trend',
@@ -689,6 +936,9 @@
         icon: ICONS.flame,
         color: theme.palette[3],
         textValue: bestOverallStreak ? `${bestOverallStreak[0]} (${bestOverallStreak[1].best}×)` : '—',
+        textHtml: bestOverallStreak
+          ? `${escapeHtml(bestOverallStreak[0])} (<span data-count-up="${bestOverallStreak[1].best}" data-decimals="0" data-suffix="×" data-duration="1550" data-delay="360">0×</span>)`
+          : '—',
         detail: activeWinner ? `Último vencedor: ${activeWinner}` : 'Sem vencedor recente',
         badge: latestDateLabel,
         badgeClass: 'delta-neutral',
@@ -713,14 +963,17 @@
         </div>
         <div class="stat-main">
           ${card.textValue !== undefined
-            ? `<div class="stat-value stat-value-text" title="${escapeHtml(card.textValue)}">${escapeHtml(card.textValue)}</div>`
-            : `<div class="stat-value" data-target="${card.numeric}" data-decimals="${card.decimals}">0</div>`
+            ? `<div class="stat-value stat-value-text" title="${escapeHtml(card.textValue)}">${card.textHtml || escapeHtml(card.textValue)}</div>`
+            : `<div class="stat-value" data-count-up="${card.numeric}" data-decimals="${card.decimals}" data-duration="1750" data-delay="${i * 75}">0</div>`
           }
           ${card.visual ? `<div class="stat-micro">${card.visual}</div>` : ''}
         </div>
         <div class="stat-foot">
           <span class="stat-detail" title="${escapeHtml(card.detail)}">${escapeHtml(card.detail)}</span>
-          <span class="delta-badge ${card.badgeClass}">${escapeHtml(card.badge)}</span>
+          ${card.badgeCount
+            ? `<span class="delta-badge ${card.badgeClass}" data-count-up="${card.badgeCount.target}" data-decimals="${card.badgeCount.decimals}" data-suffix="${escapeHtml(card.badgeCount.suffix || '')}" data-signed="${card.badgeCount.signed ? '1' : '0'}" data-duration="1500" data-delay="${i * 75 + 120}">${escapeHtml(card.badge)}</span>`
+            : `<span class="delta-badge ${card.badgeClass}">${escapeHtml(card.badge)}</span>`
+          }
         </div>
       </article>
     `).join('');
@@ -741,9 +994,7 @@
       });
     });
 
-    grid.querySelectorAll('.stat-value[data-target]').forEach((el) => {
-      animateCounter(el, Number(el.dataset.target), Number(el.dataset.decimals));
-    });
+    BG.observeCountUps(grid);
   }
 
   BG.jumpToTarget = ({ tab = null, targetId = '' } = {}) => {
@@ -837,6 +1088,7 @@
         panelEl.classList.add('is-revealed');
         const fns = panelDrawMap.get(panelEl);
         if (fns) fns.forEach((fn) => fn());
+        BG.observeCountUps(panelEl);
         if (pendingPanels.size === 0 && revealTimers.size === 0) {
           cleanup();
           panelObservers.delete(tabName);
@@ -995,10 +1247,10 @@
     if (titleEl) titleEl.textContent = state.activeGame;
     $('#hero-meta-text').textContent = base.length
       ? `${base.length} ${base.length === 1 ? 'partida registrada' : 'partidas registradas'}`
-      : 'Histórico indisponível';
+      : 'Nenhuma partida registrada ainda';
     $('#hero-players').textContent = base.length
       ? `${players.length} ${players.length === 1 ? 'jogador' : 'jogadores'}`
-      : 'dados locais';
+      : 'pronto para estrear';
 
     BG.updateFilterStatus(filterState);
     renderKPIs(matches, person);
@@ -1139,7 +1391,7 @@
 
   BG.switchGame = (nextGame, options = {}) => {
     const { animate = true } = options;
-    if (!nextGame || !['Azul', '7 Wonders'].includes(nextGame)) return;
+    if (!nextGame || !SUPPORTED_GAMES.includes(nextGame)) return;
     if (state.activeGame === nextGame && !transitionCtrl.active) return;
     if (transitionCtrl.active && transitionCtrl.activeGamePending === nextGame) return;
 
@@ -1164,8 +1416,13 @@
       return;
     }
 
-    const isAzul = nextGame === 'Azul';
-    const activeVideo = isAzul ? videoAzul : videoWonders;
+    const themeKey = BG.themeKeyForGame(nextGame);
+    const activeVideo = themeKey === 'azul'
+      ? videoAzul
+      : themeKey === 'seven-wonders'
+        ? videoWonders
+        : null;
+    const isAnimatedScene = themeKey === 'grand-austria';
     let dataCommitted = false;
     let finishing = false;
 
@@ -1176,10 +1433,14 @@
     syncNavGameButtons(nextGame);
 
     // Configure themed transition overlay
-    overlay.dataset.target = isAzul ? 'azul' : 'seven-wonders';
+    overlay.dataset.target = themeKey;
     overlay.setAttribute('aria-hidden', 'false');
     if (labelEl) {
-      labelEl.textContent = isAzul ? 'Carregando Azul…' : 'Carregando 7\u00A0Wonders…';
+      labelEl.textContent = themeKey === 'azul'
+        ? 'Carregando Azul…'
+        : themeKey === 'grand-austria'
+          ? 'Carregando Grand\u00A0Austria\u00A0Hotel…'
+          : 'Carregando 7\u00A0Wonders…';
     }
     if (progressEl) {
       progressEl.style.transition = 'none';
@@ -1210,6 +1471,7 @@
 
       overlay.classList.remove('is-visible');
       overlay.classList.add('is-leaving');
+      try { window.dispatchEvent(new CustomEvent('mesa:overlay-clear')); } catch (_) {}
 
       scheduleTransitionTimer(() => {
         if (transitionCtrl.token !== myToken) return;
@@ -1230,8 +1492,8 @@
       }, 620);
     };
 
-    // Show overlay smoothly
-    overlay.classList.remove('is-leaving');
+    // Show overlay smoothly (reset CSS animations cleanly for replays)
+    overlay.classList.remove('is-leaving', 'is-visible');
     void overlay.offsetWidth;
     overlay.classList.add('is-visible');
 
@@ -1247,7 +1509,7 @@
       if (event.key === 'Escape') onSkip();
     };
 
-    // Play the optimized themed video
+    // Play the optimized themed video or CSS/SVG Viennese cinematic scene
     let videoListenersAttached = false;
     const onTimeUpdate = () => {
       if (!activeVideo || transitionCtrl.token !== myToken) return;
@@ -1275,7 +1537,20 @@
     overlay.addEventListener('click', onSkip);
     window.addEventListener('keydown', onKeyDown);
 
-    if (activeVideo) {
+    if (isAnimatedScene) {
+      const reducedMotion = Boolean(
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      );
+      const sceneMs = reducedMotion ? 650 : 2350;
+      requestAnimationFrame(() => {
+        if (transitionCtrl.token !== myToken) return;
+        if (progressEl) {
+          progressEl.style.transition = `transform ${(sceneMs / 1000).toFixed(2)}s cubic-bezier(0.22, 1, 0.36, 1)`;
+          progressEl.style.transform = 'scaleX(1)';
+        }
+      });
+      scheduleTransitionTimer(finishTransition, sceneMs);
+    } else if (activeVideo) {
       activeVideo.muted = true;
       activeVideo.playsInline = true;
       try { activeVideo.currentTime = 0; } catch (_) {}
@@ -1310,7 +1585,7 @@
   // HORIZONTAL SWIPE GESTURE TO SWITCH GAMES (TOUCH / MOBILE)
   // ========================================================================
 
-  const GAME_ORDER = ['Azul', '7 Wonders'];
+  const GAME_ORDER = SUPPORTED_GAMES.slice();
 
   function initGameSwipe() {
     const hintEl = $('#swipe-game-hint');
@@ -1377,7 +1652,7 @@
       const progress = Math.min(1, (absX - 24) / (SWIPE_THRESHOLD - 24));
       const offset = (1 - progress) * 26 * (fromRight ? 1 : -1);
 
-      hintEl.dataset.nextTheme = nextGame === 'Azul' ? 'azul' : 'seven-wonders';
+      hintEl.dataset.nextTheme = BG.themeKeyForGame(nextGame);
       hintEl.classList.add('is-active');
       hintEl.classList.toggle('from-right', fromRight);
       hintEl.classList.toggle('from-left', !fromRight);
@@ -1484,14 +1759,14 @@
 
   async function start() {
     const params = new URLSearchParams(location.search);
-    const reqGame = params.get('game');
-    if (reqGame && reqGame.toLowerCase().includes('wonder')) {
+    const reqGame = (params.get('game') || '').toLowerCase();
+    if (reqGame.includes('wonder')) {
       state.activeGame = '7 Wonders';
-      $$('.nav-game').forEach((b) => {
-        const active = b.dataset.game === state.activeGame;
-        b.classList.toggle('active', active);
-        b.setAttribute('aria-pressed', String(active));
-      });
+    } else if (reqGame.includes('austria') || reqGame.includes('grand') || reqGame.includes('hotel')) {
+      state.activeGame = 'Grand Austria Hotel';
+    }
+    if (state.activeGame !== 'Azul') {
+      syncNavGameButtons(state.activeGame);
     }
     const reqTab = params.get('tab');
     if (reqTab && ['overview', 'performance', 'table', 'duels', 'locations'].includes(reqTab)) {
