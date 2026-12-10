@@ -1695,7 +1695,7 @@
       const reducedMotion = Boolean(
         window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
       );
-      const sceneMs = reducedMotion ? 650 : 2350;
+      const sceneMs = reducedMotion ? 650 : 3050;
       requestAnimationFrame(() => {
         if (transitionCtrl.token !== myToken) return;
         if (progressEl) {
@@ -1732,7 +1732,7 @@
     };
 
     // Hard safety timeout guarantees the transition never hangs even on stalled networks
-    scheduleTransitionTimer(finishTransition, 3200);
+    scheduleTransitionTimer(finishTransition, 4200);
   };
 
   // ========================================================================

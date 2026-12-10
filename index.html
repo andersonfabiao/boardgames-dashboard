@@ -8,7 +8,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Mesa de Jogos">
-  <meta name="app-version" content="20261210a">
+  <meta name="app-version" content="20261210c">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
@@ -21,16 +21,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="styles.css?v=20261210a">
-  <link rel="stylesheet" href="splash.css?v=20261210a">
-  <script src="splash.js?v=20261210a"></script>
+  <link rel="stylesheet" href="styles.css?v=20261210c">
+  <link rel="stylesheet" href="splash.css?v=20261210c">
+  <script src="splash.js?v=20261210c"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="supabase-config.js" defer></script>
-  <script src="app.js?v=20261210a" defer></script>
-  <script src="charts.js?v=20261210a" defer></script>
-  <script src="views.js?v=20261210a" defer></script>
+  <script src="app.js?v=20261210c" defer></script>
+  <script src="charts.js?v=20261210c" defer></script>
+  <script src="views.js?v=20261210c" defer></script>
 </head>
 <body data-theme="azul" data-mode="dark">
   <div class="ambient-pattern" aria-hidden="true"></div>
@@ -123,6 +123,12 @@
             <span class="ember"></span><span class="ember"></span><span class="ember"></span>
             <span class="ember"></span><span class="ember"></span><span class="ember"></span>
           </div>
+          <div class="austria-ambient" aria-hidden="true">
+            <div class="austria-flag-wave"></div>
+            <span class="alpine-flake"></span><span class="alpine-flake"></span><span class="alpine-flake"></span>
+            <span class="alpine-flake"></span><span class="alpine-flake"></span><span class="alpine-flake"></span>
+            <span class="alpine-flake"></span><span class="alpine-flake"></span>
+          </div>
         </div>
 
         <div class="hero-copy">
@@ -137,7 +143,6 @@
             </picture>
             <div class="hero-logo-wrap-austria" aria-hidden="true">
               <div class="austria-logo-crest">
-                <span class="austria-logo-eyebrow">Simone Luciani &amp; Virginio Gigli</span>
                 <span class="austria-logo-top">GRAND</span>
                 <span class="austria-logo-main">AUSTRIA</span>
                 <span class="austria-logo-bottom">
@@ -921,16 +926,17 @@
   <!-- CINEMATIC GAME SWITCH TRANSITION OVERLAY -->
   <div class="game-transition" id="game-transition" data-target="azul" aria-hidden="true" role="status" aria-live="polite">
     <div class="game-transition-aura" aria-hidden="true"></div>
+    <div class="gt-austria-curtains" aria-hidden="true">
+      <div class="gt-austria-curtain gt-austria-curtain-left"></div>
+      <div class="gt-austria-curtain gt-austria-curtain-right"></div>
+    </div>
     <div class="game-transition-stage">
       <div class="game-transition-media">
         <video id="transition-video-azul" class="game-transition-video game-transition-video-azul" src="./assets/transition-azul.mp4" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
         <video id="transition-video-wonders" class="game-transition-video game-transition-video-wonders" src="./assets/transition-7wonders.mp4" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
 
-        <!-- GRAND AUSTRIA HOTEL CINEMATIC VIENNESE TRANSITION SCENE -->
+        <!-- GRAND AUSTRIA HOTEL MINIMALIST TRANSITION SCENE -->
         <div id="transition-scene-austria" class="game-transition-scene-austria" aria-hidden="true">
-          <div class="gt-austria-curtain gt-austria-curtain-left"></div>
-          <div class="gt-austria-curtain gt-austria-curtain-right"></div>
-
           <div class="gt-austria-showcase">
             <div class="gt-austria-ring"></div>
             <div class="gt-austria-arch">
@@ -941,36 +947,7 @@
               <span class="gt-austria-sheen"></span>
             </div>
 
-            <!-- Authentic Yucata / Lookout Games Iconography Parade -->
-            <div class="gt-austria-icons">
-              <span class="gt-austria-badge" style="--i:0" title="Strudel (Ação 1)">
-                <svg viewBox="0 0 28 28"><rect x="4" y="9" width="20" height="11" rx="4.5" fill="#c88a45" stroke="#5b3412" stroke-width="1.5"/><path d="M9 12.5c2 1.8 4 1.8 6 0M15 16c1.5 1.2 3 1.2 4.5 0" fill="none" stroke="#f7dfb8" stroke-width="1.4" stroke-linecap="round"/></svg>
-                <span>Strudel</span>
-              </span>
-              <span class="gt-austria-badge" style="--i:1" title="Bolo (Ação 1)">
-                <svg viewBox="0 0 28 28"><path d="M5 17L14 8l9 9v4a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z" fill="#f7efe2" stroke="#6f4d35" stroke-width="1.5" stroke-linejoin="round"/><path d="M5 17h18" stroke="#c93b37" stroke-width="2"/><circle cx="14" cy="7.5" r="2.1" fill="#c93b37"/></svg>
-                <span>Bolo</span>
-              </span>
-              <span class="gt-austria-badge" style="--i:2" title="Vinho (Ação 2)">
-                <svg viewBox="0 0 28 28"><path d="M9 5h10l-1 7a4.2 4.2 0 0 1-8 0Z" fill="#9e1e2b" stroke="#f5d68e" stroke-width="1.4"/><path d="M14 16v6M10 22h8" stroke="#f5d68e" stroke-width="1.6" stroke-linecap="round"/></svg>
-                <span>Vinho</span>
-              </span>
-              <span class="gt-austria-badge" style="--i:3" title="Café (Ação 2)">
-                <svg viewBox="0 0 28 28"><path d="M6 10h12v7a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5Z" fill="#3a2216" stroke="#f5d68e" stroke-width="1.4"/><path d="M18 12h2.5a2.5 2.5 0 0 1 0 5H18" fill="none" stroke="#f5d68e" stroke-width="1.5"/><path d="M9.5 6.5c0 1.4 1.2 1.4 1.2 2.6M13.5 5.8c0 1.5 1.2 1.5 1.2 2.8" fill="none" stroke="#f3c86a" stroke-width="1.3" stroke-linecap="round"/></svg>
-                <span>Café</span>
-              </span>
-              <span class="gt-austria-badge" style="--i:4" title="Quartos (Ação 3)">
-                <svg viewBox="0 0 32 38"><rect x="4.5" y="2.5" width="23" height="33" rx="2" fill="#5e5764" stroke="#f5d68e" stroke-width="1.7"/><rect x="11" y="4" width="10" height="30" fill="#6f6776"/><path d="M13 13.5c0-1.6 1.3-2.9 3-2.9s3 1.3 3 2.9v12.8a1.2 1.2 0 0 1-1.2 1.2h-3.6a1.2 1.2 0 0 1-1.2-1.2Z" fill="#47414d" stroke="#f5d68e" stroke-width="1"/><circle cx="16" cy="13.5" r="2.5" fill="#2b2630" stroke="#f5d68e" stroke-width="1"/></svg>
-                <span>Quartos</span>
-              </span>
-              <span class="gt-austria-badge" style="--i:5" title="Imperador (Ação 4)">
-                <img src="./assets/imperador.png" alt="" decoding="async">
-                <span>Imperador</span>
-              </span>
-            </div>
-
             <div class="gt-austria-title">
-              <span class="gt-austria-kicker">VIENA · BELLE ÉPOQUE</span>
               <span class="gt-austria-name">GRAND AUSTRIA HOTEL</span>
             </div>
           </div>
