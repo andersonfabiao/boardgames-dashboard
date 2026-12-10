@@ -263,6 +263,8 @@
       : `${total} ${total === 1 ? 'partida' : 'partidas'}`;
 
     const shareSvg = '<svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>';
+    const editSvg = '<svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+    const canEdit = canEditMatches();
 
     $('#history-head').innerHTML = `<tr>
       <th>Data</th>
@@ -272,7 +274,7 @@
       ${wonders ? '<th>Maravilha</th>' : austria ? '<th>Edição</th>' : '<th>Modo</th>'}
       <th>Placar dos participantes</th>
       <th>Local</th>
-      <th class="col-share">Card</th>
+      <th class="col-share${canEdit ? ' has-edit' : ''}">${canEdit ? 'Ações' : 'Card'}</th>
     </tr>`;
 
     const showAll = state.historyPageSize === 'all';
@@ -311,8 +313,11 @@
               ${fifthCell}
               <td class="rank-list">${rank.map((p) => `<span class="${p.won ? 'rank-winner' : ''}">${escapeHtml(p.name)} (${p.score})</span>`).join(' · ')}</td>
               <td>${venueHtml}</td>
-              <td class="col-share">
-                <button type="button" class="share-row-btn" data-share-match="${escapeHtml(m.id)}" title="Compartilhar placar desta partida" aria-label="Compartilhar placar da partida ${escapeHtml(m.id)}">${shareSvg}</button>
+              <td class="col-share${canEdit ? ' has-edit' : ''}">
+                <div class="history-row-actions">
+                  ${canEdit ? `<button type="button" class="edit-row-btn" data-edit-match="${escapeHtml(m.id)}" title="Editar esta partida" aria-label="Editar partida ${escapeHtml(m.id)}">${editSvg}</button>` : ''}
+                  <button type="button" class="share-row-btn" data-share-match="${escapeHtml(m.id)}" title="Compartilhar placar desta partida" aria-label="Compartilhar placar da partida ${escapeHtml(m.id)}">${shareSvg}</button>
+                </div>
               </td>
             </tr>
           `;
@@ -347,9 +352,12 @@
                     : `<span>${escapeHtml(venueLabel)}</span>`
                   }
                   <span>· ${rank.length} jogadores</span>
-                  <button type="button" class="match-card-share-btn" data-share-match="${escapeHtml(m.id)}" aria-label="Compartilhar placar">
-                    ${shareSvg}<span>Compartilhar</span>
-                  </button>
+                  <div class="match-card-actions">
+                    ${canEdit ? `<button type="button" class="match-card-edit-btn" data-edit-match="${escapeHtml(m.id)}" aria-label="Editar partida">${editSvg}<span>Editar</span></button>` : ''}
+                    <button type="button" class="match-card-share-btn" data-share-match="${escapeHtml(m.id)}" aria-label="Compartilhar placar">
+                      ${shareSvg}<span>Compartilhar</span>
+                    </button>
+                  </div>
                 </div>
                 <details class="match-card-details">
                   <summary>${ICONS.chevron}<span>Ver detalhes</span></summary>
@@ -377,6 +385,12 @@
       btn.addEventListener('click', () => {
         const match = pageById.get(btn.dataset.shareMatch);
         if (match) BG.views.openShareMatchDialog?.(match);
+      });
+    });
+    $$('[data-edit-match]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const match = pageById.get(btn.dataset.editMatch);
+        if (match) openEditMatchPage(match);
       });
     });
 
@@ -653,7 +667,10 @@
     });
   }
 
-  function toggleFormGame() {
+  let editingMatch = null;
+  const canEditMatches = () => !supabaseClient || Boolean(state.adminUser && state.databaseOnline);
+
+  function toggleFormGame(skipDefaultRows = false) {
     const game = $('#form-game').value;
     const isAzul = game === 'Azul';
     const wonders = game === '7 Wonders';
@@ -663,26 +680,31 @@
     $('#austria-mode-label')?.classList.toggle('hidden', !austria);
     $('#wonders-score-hint')?.classList.toggle('hidden', !(wonders || austria));
     $('#player-entries').innerHTML = '';
-    addPlayerRow();
-    addPlayerRow();
+    if (!skipDefaultRows) {
+      addPlayerRow();
+      addPlayerRow();
+    }
   }
 
-  function addPlayerRow() {
+  function addPlayerRow(prefill = null) {
+    const data = prefill && typeof prefill === 'object' && !(prefill instanceof Event) ? prefill : null;
     const game = $('#form-game').value;
     const wonders = game === '7 Wonders';
     const austria = game === 'Grand Austria Hotel';
     const hasCategories = wonders || austria;
     const row = document.createElement('div');
     row.className = `player-row${wonders ? ' is-wonders' : austria ? ' is-austria' : ''}`;
-    const playerOptions = buildPlayerOptionsHtml();
+    const playerOptions = buildPlayerOptionsHtml(data?.name || '');
 
     if (wonders) {
+      const baseWonders = ['Rhodos', 'Alexandria', 'Ephésios', 'Gizé', 'Halicarnassos', 'Babilônia', 'Olímpia'];
+      const wonderList = data?.wonder && !baseWonders.includes(data.wonder) ? [...baseWonders, data.wonder] : baseWonders;
       row.innerHTML = `
         <div class="player-row-top">
           <select class="player-name" aria-label="Jogador" required>${playerOptions}</select>
           <select class="player-wonder" aria-label="Maravilha">
             <option value="">Maravilha</option>
-            ${['Rhodos', 'Alexandria', 'Ephésios', 'Gizé', 'Halicarnassos', 'Babilônia', 'Olímpia'].map((w) => `<option>${w}</option>`).join('')}
+            ${wonderList.map((w) => `<option value="${escapeHtml(w)}"${data?.wonder === w ? ' selected' : ''}>${escapeHtml(w)}</option>`).join('')}
           </select>
           <div class="player-total-box" title="Total calculado automaticamente pela soma das categorias">
             ${VP_ICONS.wreath}
@@ -744,7 +766,23 @@
       input.addEventListener('input', syncScoreFromCategories);
       input.addEventListener('change', syncScoreFromCategories);
     });
-    if (hasCategories) syncScoreFromCategories();
+
+    if (data) {
+      if (hasCategories && categoryInputs.length) {
+        const cats = data.categories || {};
+        categoryInputs.forEach((input) => {
+          const val = cats[input.dataset.category];
+          if (val !== undefined && val !== null && val !== '') {
+            input.value = String(number(val));
+          }
+        });
+        syncScoreFromCategories();
+      } else if (scoreInput && data.score !== undefined && data.score !== null) {
+        scoreInput.value = String(number(data.score));
+      }
+    } else if (hasCategories) {
+      syncScoreFromCategories();
+    }
 
     row.querySelector('.remove-player').addEventListener('click', () => {
       if ($('#player-entries').children.length > 2) row.remove();
@@ -942,8 +980,45 @@
     }
   }
 
+  function setSelectValueWithFallback(selectEl, value) {
+    if (!selectEl || !value) return;
+    if (![...selectEl.options].some((o) => o.value === value)) {
+      const opt = document.createElement('option');
+      opt.value = value;
+      opt.textContent = value;
+      selectEl.appendChild(opt);
+    }
+    selectEl.value = value;
+  }
+
+  function resetMatchFormHeader(match = null) {
+    const eyebrow = $('#match-page-eyebrow');
+    const title = $('#match-page-title');
+    const submitBtn = $('#submit-match-btn');
+    const gameSelect = $('#form-game');
+    if (match) {
+      if (eyebrow) eyebrow.textContent = 'EDITAR REGISTRO';
+      if (title) title.textContent = `Editar partida #${String(match.id).slice(-3)}`;
+      if (submitBtn) submitBtn.textContent = 'Salvar alterações';
+      if (gameSelect) {
+        gameSelect.disabled = true;
+        gameSelect.title = 'O jogo da partida não pode ser alterado durante a edição.';
+      }
+    } else {
+      if (eyebrow) eyebrow.textContent = 'NOVO REGISTRO';
+      if (title) title.textContent = 'Nova partida';
+      if (submitBtn) submitBtn.textContent = 'Salvar partida';
+      if (gameSelect) {
+        gameSelect.disabled = false;
+        gameSelect.removeAttribute('title');
+      }
+    }
+  }
+
   function openNewMatchPage() {
+    editingMatch = null;
     $('#match-form').reset();
+    resetMatchFormHeader(null);
     $('#form-game').value = state.activeGame;
     $('#form-date').value = new Date().toISOString().slice(0, 10);
     $('#form-message').textContent = '';
@@ -954,7 +1029,73 @@
     }
     $('#form-venue')?.classList.add('hidden');
     refreshFormSuggestions();
-    toggleFormGame();
+    toggleFormGame(false);
+    $('#new-match-page').classList.remove('hidden');
+    $('.shell').classList.add('hidden');
+    $('#open-form-fab')?.classList.add('hidden');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function openEditMatchPage(match) {
+    if (!match) return;
+    if (!canEditMatches()) {
+      BG.showToast('Entre na área do administrador para editar partidas.');
+      return;
+    }
+    editingMatch = { id: String(match.id), game: match.game };
+    $('#match-form').reset();
+    resetMatchFormHeader(match);
+    $('#form-message').textContent = '';
+    const newPlayerMsg = $('#new-player-message');
+    if (newPlayerMsg) {
+      newPlayerMsg.textContent = '';
+      newPlayerMsg.classList.remove('is-success', 'is-error');
+    }
+
+    $('#form-game').value = match.game;
+    $('#form-date').value = match.date || '';
+    refreshFormSuggestions();
+    toggleFormGame(true);
+
+    if (match.game === 'Azul') {
+      setSelectValueWithFallback($('#form-variant'), match.variant || 'Padrão');
+    } else if (match.game === 'Grand Austria Hotel') {
+      setSelectValueWithFallback($('#form-austria-mode'), match.variant || 'Base');
+    } else {
+      setSelectValueWithFallback($('#form-side'), match.variant || 'A');
+    }
+
+    const venueSelect = $('#form-venue-select');
+    const customVenue = $('#form-venue');
+    const venueVal = String(match.venue || '').trim();
+    if (venueSelect && customVenue) {
+      const hasOption = venueVal && [...venueSelect.options].some((o) => o.value === venueVal);
+      if (hasOption) {
+        venueSelect.value = venueVal;
+        customVenue.classList.add('hidden');
+        customVenue.value = venueVal;
+      } else if (venueVal) {
+        venueSelect.value = '__custom__';
+        customVenue.classList.remove('hidden');
+        customVenue.value = venueVal;
+      } else {
+        venueSelect.value = '';
+        customVenue.classList.add('hidden');
+        customVenue.value = '';
+      }
+    }
+    $('#form-city').value = match.city || '';
+    $('#form-latitude').value = Number.isFinite(match.latitude) ? String(match.latitude) : '';
+    $('#form-longitude').value = Number.isFinite(match.longitude) ? String(match.longitude) : '';
+
+    const orderedPlayers = (match.players || []).slice().sort((a, b) => (a.rank || 99) - (b.rank || 99) || b.score - a.score);
+    if (orderedPlayers.length) {
+      orderedPlayers.forEach((p) => addPlayerRow(p));
+    } else {
+      addPlayerRow();
+      addPlayerRow();
+    }
+
     $('#new-match-page').classList.remove('hidden');
     $('.shell').classList.add('hidden');
     $('#open-form-fab')?.classList.add('hidden');
@@ -962,6 +1103,8 @@
   }
 
   function closeNewMatchPage() {
+    editingMatch = null;
+    resetMatchFormHeader(null);
     $('#new-match-page').classList.add('hidden');
     $('.shell').classList.remove('hidden');
     BG.updateAdminUI?.(state.signedInUser);
@@ -996,8 +1139,8 @@
     $('#open-form-fab')?.addEventListener('click', openNewMatchPage);
     $('#close-form')?.addEventListener('click', closeNewMatchPage);
     $('#cancel-form')?.addEventListener('click', closeNewMatchPage);
-    $('#form-game')?.addEventListener('change', toggleFormGame);
-    $('#add-player')?.addEventListener('click', addPlayerRow);
+    $('#form-game')?.addEventListener('change', () => toggleFormGame(false));
+    $('#add-player')?.addEventListener('click', () => addPlayerRow());
     $('#form-venue-select')?.addEventListener('change', handleVenueSelectChange);
     $('#form-venue')?.addEventListener('input', (e) => applyKnownLocation(e.target.value, false));
     $('#form-venue')?.addEventListener('change', (e) => applyKnownLocation(e.target.value, false));
@@ -1127,11 +1270,12 @@
       }
     });
 
-    // Save new match
+    // Save new or edited match
     $('#match-form')?.addEventListener('submit', async (event) => {
       event.preventDefault();
       $('#form-message').textContent = '';
-      const game = $('#form-game').value;
+      const isEditing = Boolean(editingMatch);
+      const game = isEditing ? editingMatch.game : $('#form-game').value;
       const hasCategoryScorepad = game === '7 Wonders' || game === 'Grand Austria Hotel';
       const rows = [...$('#player-entries').querySelectorAll('.player-row')];
       if (rows.length < 2) {
@@ -1200,7 +1344,7 @@
         ? $('#form-venue').value.trim()
         : (venueSelectVal || $('#form-venue').value).trim();
       const match = {
-        id: `${Date.now()}`,
+        id: isEditing ? editingMatch.id : `${Date.now()}`,
         game,
         date: $('#form-date').value,
         variant: game === 'Azul'
@@ -1215,28 +1359,91 @@
         players
       };
 
-      if (supabaseClient) {
-        if (!state.adminUser || !state.databaseOnline) {
-          $('#form-message').textContent = 'Entre na área do administrador para salvar partidas.';
-          return;
+      const submitBtn = $('#submit-match-btn');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = isEditing ? 'Salvando alterações…' : 'Salvando…';
+      }
+
+      try {
+        if (supabaseClient) {
+          if (!state.adminUser || !state.databaseOnline) {
+            $('#form-message').textContent = 'Entre na área do administrador para salvar partidas.';
+            return;
+          }
+          if (isEditing) {
+            const { data: updatedRows, error } = await supabaseClient
+              .from('matches')
+              .update({
+                match_date: match.date,
+                variant: match.variant,
+                venue: match.venue,
+                city: match.city,
+                latitude: match.latitude,
+                longitude: match.longitude,
+                players: match.players
+              })
+              .eq('game', editingMatch.game)
+              .eq('id', editingMatch.id)
+              .select('id');
+            if (error) {
+              const isPerm = error.code === '42501' || /permission denied|row-level security/i.test(error.message || '');
+              $('#form-message').textContent = isPerm
+                ? 'Sem permissão de UPDATE no Supabase. Aplique a migração SQL de edição de partidas (20261210150000_admin_update_matches.sql).'
+                : `Não consegui atualizar: ${error.message}`;
+              return;
+            }
+            if (!updatedRows || !updatedRows.length) {
+              $('#form-message').textContent = 'Nenhuma linha atualizada no Supabase. Verifique se a política de UPDATE do admin foi aplicada.';
+              return;
+            }
+            const idx = state.seedMatches.findIndex((m) => m.game === editingMatch.game && String(m.id) === editingMatch.id);
+            if (idx >= 0) state.seedMatches[idx] = match;
+            else state.seedMatches.push(match);
+            state.allMatches = BG.normalizeMatches([...state.seedMatches, ...state.localMatches]);
+            BG.buildFilterOptions();
+            BG.render();
+            closeNewMatchPage();
+            BG.showToast('Partida atualizada para todos os jogadores.');
+          } else {
+            const { date, ...dbMatch } = match;
+            const { error } = await supabaseClient.from('matches').insert({ ...dbMatch, match_date: date });
+            if (error) {
+              $('#form-message').textContent = `Não consegui salvar: ${error.message}`;
+              return;
+            }
+            state.seedMatches.push(match);
+            state.allMatches = BG.normalizeMatches([...state.seedMatches, ...state.localMatches]);
+            BG.buildFilterOptions();
+            BG.render();
+            closeNewMatchPage();
+            BG.showToast('Partida salva para todos os jogadores.');
+          }
+        } else {
+          if (isEditing) {
+            const localIdx = state.localMatches.findIndex((m) => m.game === editingMatch.game && String(m.id) === editingMatch.id);
+            if (localIdx >= 0) {
+              state.localMatches[localIdx] = match;
+            } else {
+              const seedIdx = state.seedMatches.findIndex((m) => m.game === editingMatch.game && String(m.id) === editingMatch.id);
+              if (seedIdx >= 0) state.seedMatches[seedIdx] = match;
+              state.localMatches.push(match);
+            }
+            BG.persistLocal();
+            closeNewMatchPage();
+            BG.showToast('Partida atualizada neste navegador.');
+          } else {
+            state.localMatches.push(match);
+            BG.persistLocal();
+            closeNewMatchPage();
+            BG.showToast('Partida adicionada neste navegador. Exporte o histórico para compartilhar.');
+          }
         }
-        const { date, ...dbMatch } = match;
-        const { error } = await supabaseClient.from('matches').insert({ ...dbMatch, match_date: date });
-        if (error) {
-          $('#form-message').textContent = `Não consegui salvar: ${error.message}`;
-          return;
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = editingMatch ? 'Salvar alterações' : 'Salvar partida';
         }
-        state.seedMatches.push(match);
-        state.allMatches = BG.normalizeMatches([...state.seedMatches, ...state.localMatches]);
-        BG.buildFilterOptions();
-        BG.render();
-        closeNewMatchPage();
-        BG.showToast('Partida salva para todos os jogadores.');
-      } else {
-        state.localMatches.push(match);
-        BG.persistLocal();
-        closeNewMatchPage();
-        BG.showToast('Partida adicionada neste navegador. Exporte o histórico para compartilhar.');
       }
     });
 

@@ -8,7 +8,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Mesa de Jogos">
-  <meta name="app-version" content="20261210c">
+  <meta name="app-version" content="20261210d">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
@@ -21,16 +21,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="styles.css?v=20261210c">
-  <link rel="stylesheet" href="splash.css?v=20261210c">
-  <script src="splash.js?v=20261210c"></script>
+  <link rel="stylesheet" href="styles.css?v=20261210d">
+  <link rel="stylesheet" href="splash.css?v=20261210d">
+  <script src="splash.js?v=20261210d"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="supabase-config.js" defer></script>
-  <script src="app.js?v=20261210c" defer></script>
-  <script src="charts.js?v=20261210c" defer></script>
-  <script src="views.js?v=20261210c" defer></script>
+  <script src="app.js?v=20261210d" defer></script>
+  <script src="charts.js?v=20261210d" defer></script>
+  <script src="views.js?v=20261210d" defer></script>
 </head>
 <body data-theme="azul" data-mode="dark">
   <div class="ambient-pattern" aria-hidden="true"></div>
@@ -869,7 +869,7 @@
         <span>Voltar</span>
       </button>
       <div>
-        <p class="eyebrow">NOVO REGISTRO</p>
+        <p class="eyebrow" id="match-page-eyebrow">NOVO REGISTRO</p>
         <h2 id="match-page-title">Nova partida</h2>
       </div>
     </div>
@@ -918,7 +918,7 @@
       <div class="dialog-actions page-actions">
         <p id="form-message" role="status"></p>
         <button type="button" class="quiet-button" id="cancel-form">Cancelar</button>
-        <button type="submit" class="add-button">Salvar partida</button>
+        <button type="submit" class="add-button" id="submit-match-btn">Salvar partida</button>
       </div>
     </form>
   </section>

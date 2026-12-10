@@ -1474,12 +1474,13 @@
     $('#open-form-fab')?.classList.toggle('hidden', hideAdd || isNewMatchOpen);
     BG.views.syncAdminDialog?.();
     if (BG.gameMatches().length === 0) renderGameEmptyState(true);
+    else if (state.allMatches.length && state.currentMatches) BG.views.renderHistory?.(state.currentMatches);
 
     if (state.adminUser) {
       cleanAuthParamsFromUrl();
       if (showFeedback && announcedAdminSessionId !== state.adminUser.id) {
         announcedAdminSessionId = state.adminUser.id;
-        BG.showToast('Modo administrador ativado! Toque em + Nova partida.');
+        BG.showToast('Modo administrador ativado! Agora você pode registrar e editar partidas.');
       }
     } else if (!state.signedInUser) {
       announcedAdminSessionId = null;
