@@ -8,7 +8,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Mesa de Jogos">
-  <meta name="app-version" content="20261209g">
+  <meta name="app-version" content="20261210a">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
@@ -21,16 +21,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="styles.css?v=20261209g">
-  <link rel="stylesheet" href="splash.css?v=20261209g">
-  <script src="splash.js?v=20261209g"></script>
+  <link rel="stylesheet" href="styles.css?v=20261210a">
+  <link rel="stylesheet" href="splash.css?v=20261210a">
+  <script src="splash.js?v=20261210a"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="supabase-config.js" defer></script>
-  <script src="app.js?v=20261209g" defer></script>
-  <script src="charts.js?v=20261209g" defer></script>
-  <script src="views.js?v=20261209g" defer></script>
+  <script src="app.js?v=20261210a" defer></script>
+  <script src="charts.js?v=20261210a" defer></script>
+  <script src="views.js?v=20261210a" defer></script>
 </head>
 <body data-theme="azul" data-mode="dark">
   <div class="ambient-pattern" aria-hidden="true"></div>
@@ -300,26 +300,23 @@
                 <span class="at-cube cube-wine" title="Vinho"></span>
                 <span class="at-cube cube-coffee" title="Café"></span>
               </div>
-              <span class="at-label">CAFÉ</span>
+              <span class="at-label">COZINHA</span>
             </div>
 
-            <!-- Hotel Room Key (Red / Blue / Yellow Rooms) -->
+            <!-- Hotel Occupied Room Door (1/2/3/4 VP by floor) -->
             <div class="austria-token at-rooms">
-              <svg viewBox="0 0 48 48" width="28" height="28">
-                <circle cx="16" cy="24" r="8" fill="rgba(245,214,142,0.14)" stroke="#f5d68e" stroke-width="2.4"/>
-                <circle cx="16" cy="24" r="3" fill="#f5d68e"/>
-                <path d="M24 24H41M34 24V31M39 24V29" stroke="#f5d68e" stroke-width="2.6" stroke-linecap="round"/>
+              <svg viewBox="0 0 32 38" width="24" height="28">
+                <rect x="4.5" y="2.5" width="23" height="33" rx="2" fill="#5e5764" stroke="#f5d68e" stroke-width="1.5"/>
+                <rect x="11" y="4" width="10" height="30" fill="#6f6776"/>
+                <path d="M13 13.5c0-1.6 1.3-2.9 3-2.9s3 1.3 3 2.9v12.8a1.2 1.2 0 0 1-1.2 1.2h-3.6a1.2 1.2 0 0 1-1.2-1.2Z" fill="#47414d" stroke="#f5d68e" stroke-width="0.9"/>
+                <circle cx="16" cy="13.5" r="2.5" fill="#2b2630" stroke="#f5d68e" stroke-width="0.9"/>
               </svg>
               <span class="at-label">QUARTOS</span>
             </div>
 
-            <!-- Emperor Track Imperial Crown -->
+            <!-- Emperor Track Bronze Bust -->
             <div class="austria-token at-emperor">
-              <svg viewBox="0 0 48 48" width="28" height="28">
-                <path d="M8 33L11 16L19 23L24 12L29 23L37 16L40 33Z" fill="rgba(229,169,60,0.2)" stroke="#f5d68e" stroke-width="2.2" stroke-linejoin="round"/>
-                <rect x="9" y="34" width="30" height="4" rx="2" fill="#e5a93c"/>
-                <circle cx="24" cy="10" r="2" fill="#f5d68e"/>
-              </svg>
+              <img src="./assets/imperador.png" alt="" class="at-emperor-img" loading="lazy" decoding="async">
               <span class="at-label">IMPERADOR</span>
             </div>
 
@@ -963,11 +960,11 @@
                 <span>Café</span>
               </span>
               <span class="gt-austria-badge" style="--i:4" title="Quartos (Ação 3)">
-                <svg viewBox="0 0 28 28"><circle cx="10" cy="14" r="4.5" fill="rgba(245,214,142,0.2)" stroke="#f5d68e" stroke-width="1.7"/><path d="M14.5 14H24M19.5 14v4M22.5 14v3" stroke="#f5d68e" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <svg viewBox="0 0 32 38"><rect x="4.5" y="2.5" width="23" height="33" rx="2" fill="#5e5764" stroke="#f5d68e" stroke-width="1.7"/><rect x="11" y="4" width="10" height="30" fill="#6f6776"/><path d="M13 13.5c0-1.6 1.3-2.9 3-2.9s3 1.3 3 2.9v12.8a1.2 1.2 0 0 1-1.2 1.2h-3.6a1.2 1.2 0 0 1-1.2-1.2Z" fill="#47414d" stroke="#f5d68e" stroke-width="1"/><circle cx="16" cy="13.5" r="2.5" fill="#2b2630" stroke="#f5d68e" stroke-width="1"/></svg>
                 <span>Quartos</span>
               </span>
               <span class="gt-austria-badge" style="--i:5" title="Imperador (Ação 4)">
-                <svg viewBox="0 0 28 28"><path d="M5 20L7 10l4.5 4.2L14 8l2.5 6.2L21 10l2 10Z" fill="#e5a93c" stroke="#5b390c" stroke-width="1.3" stroke-linejoin="round"/><rect x="6" y="21" width="16" height="2.4" rx="1.2" fill="#f7db94"/></svg>
+                <img src="./assets/imperador.png" alt="" decoding="async">
                 <span>Imperador</span>
               </span>
             </div>

@@ -481,49 +481,154 @@
     { key: 'guilds',   label: 'Guildas',  accent: '#6d2b85', icon: VP_ICONS.guilds }
   ];
 
-  // Official Grand Austria Hotel scoring icons & categories (Lookout Games / Yucata)
+  // Official Grand Austria Hotel scoring icons & categories (matching assets/Grand_Austria_Hotel_-_Scoresheets.png & assets/imperador.png)
   const AUSTRIA_VP_ICONS = {
+    total: `
+      <svg class="vp-ico vp-ico-sigma" viewBox="0 0 26 28" aria-hidden="true">
+        <rect x="3" y="3" width="20" height="22" rx="3.2" fill="#f3c838" stroke="#9e6b12" stroke-width="1.6"/>
+        <rect x="5.5" y="5.5" width="15" height="17" rx="1.6" fill="none" stroke="#fff3b8" stroke-width="0.9" opacity="0.8"/>
+        <circle cx="13" cy="2.6" r="1.8" fill="#f5d158" stroke="#9e6b12" stroke-width="0.8"/>
+        <path d="M17.2 9.2H9.2l4.4 4.8-4.4 4.8h8" fill="none" stroke="#422606" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`,
+    emperor: `<img class="vp-ico vp-ico-emperor" src="./assets/imperador.png" alt="" aria-hidden="true">`,
+    politics: `
+      <svg class="vp-ico vp-ico-politics" viewBox="0 0 64 36" aria-hidden="true">
+        <path d="M9 12.5h46l4 18a2.5 2.5 0 0 1-2.4 3H7.4A2.5 2.5 0 0 1 5 30.5Z" fill="#f6f3ee" stroke="#8f8880" stroke-width="1.3" stroke-linejoin="round"/>
+        <ellipse cx="32" cy="11.8" rx="7.6" ry="3.4" fill="#a8a5a0" stroke="#66625c" stroke-width="1.1"/>
+        <path d="M24.4 7.5v4.3c0 1.9 3.4 3.4 7.6 3.4s7.6-1.5 7.6-3.4V7.5Z" fill="#bab7b2" stroke="#66625c" stroke-width="1.1"/>
+        <ellipse cx="32" cy="7.5" rx="7.6" ry="3.2" fill="#d8d6d2" stroke="#66625c" stroke-width="1.1"/>
+        <g>
+          <rect x="12" y="19" width="11" height="11" rx="2.2" fill="#f0c43d" stroke="#9e6e15" stroke-width="1"/>
+          <text x="17.5" y="27.2" text-anchor="middle" font-size="7.2" font-weight="800" fill="#5b3907">15</text>
+          <rect x="26.5" y="19" width="11" height="11" rx="2.2" fill="#f0c43d" stroke="#9e6e15" stroke-width="1"/>
+          <text x="32" y="27.2" text-anchor="middle" font-size="7.2" font-weight="800" fill="#5b3907">10</text>
+          <rect x="41" y="19" width="11" height="11" rx="2.2" fill="#f0c43d" stroke="#9e6e15" stroke-width="1"/>
+          <text x="46.5" y="27.2" text-anchor="middle" font-size="7.5" font-weight="800" fill="#5b3907">5</text>
+        </g>
+      </svg>`,
     track: `
-      <svg class="vp-ico" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M4 17L6 8.5l4.2 3.8L12 6l1.8 6.3L18 8.5 20 17Z" fill="#e5a93c" stroke="#4f320a" stroke-width="1.3" stroke-linejoin="round"/>
-        <rect x="5" y="18" width="14" height="2.4" rx="1.2" fill="#f5cf7b"/>
+      <svg class="vp-ico vp-ico-track" viewBox="0 0 68 34" aria-hidden="true">
+        <rect x="2" y="12" width="13" height="18" rx="1.5" fill="#f5cc20" opacity="0.32"/>
+        <rect x="15" y="12" width="12.5" height="18" fill="#f5cc20" opacity="0.88" stroke="#b98614" stroke-width="1"/>
+        <rect x="27.5" y="11" width="13" height="19" rx="1.2" fill="#ffe148" stroke="#b98614" stroke-width="1.25"/>
+        <rect x="40.5" y="12" width="12.5" height="18" fill="#f5cc20" opacity="0.88" stroke="#b98614" stroke-width="1"/>
+        <rect x="53" y="12" width="13" height="18" rx="1.5" fill="#f5cc20" opacity="0.32"/>
+        <path d="M27.2 11c1.3-2.6 3.5-3.4 4.8-1.4.7-2.6 1.5-4.1 2-4.1s1.3 1.5 2 4.1c1.3-2 3.5-1.2 4.8 1.4Z" fill="#f7cf3a" stroke="#9c6a0c" stroke-width="1.1" stroke-linejoin="round"/>
+        <circle cx="34" cy="7.5" r="1.2" fill="#fff6c2"/>
       </svg>`,
     staff: `
-      <svg class="vp-ico" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="8" r="3.6" fill="#d8b4f8" stroke="#3c1b54" stroke-width="1.3"/>
-        <path d="M5.5 20c.8-4 3.4-6 6.5-6s5.7 2 6.5 6Z" fill="#9b6bc2" stroke="#3c1b54" stroke-width="1.3" stroke-linejoin="round"/>
+      <svg class="vp-ico vp-ico-staff" viewBox="0 0 36 40" aria-hidden="true">
+        <g transform="rotate(-7 18 20)">
+          <rect x="6" y="7" width="24" height="29" rx="2.6" fill="#a87346" stroke="#533217" stroke-width="1.4"/>
+          <rect x="8.8" y="10.2" width="18.4" height="23" rx="1.2" fill="#f7edd5" stroke="#855a36" stroke-width="0.9"/>
+          <rect x="13.2" y="4.8" width="9.6" height="4.8" rx="1.4" fill="#6f665e" stroke="#37312c" stroke-width="1.1"/>
+          <circle cx="18" cy="6.4" r="1.1" fill="#d9d1c7"/>
+          <path d="M11.6 15.2h12.8M11.6 19.2h12.8M11.6 23.2h10.4M11.6 27.2h12.2M11.6 30.2h8.2" stroke="#9a7d5e" stroke-width="1.25" stroke-linecap="round"/>
+        </g>
       </svg>`,
     rooms: `
-      <svg class="vp-ico" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="8.5" cy="12" r="4.2" fill="rgba(214,69,65,0.28)" stroke="#e86f6b" stroke-width="1.8"/>
-        <path d="M12.7 12H21M17.2 12v3.6M20 12v2.6" stroke="#e86f6b" stroke-width="1.9" stroke-linecap="round"/>
+      <svg class="vp-ico vp-ico-rooms" viewBox="0 0 32 38" aria-hidden="true">
+        <rect x="4.5" y="2.5" width="23" height="33" rx="2" fill="#5e5764" stroke="#2c2730" stroke-width="1.5"/>
+        <path d="M10.5 2.5v33M21.5 2.5v33" stroke="#453f4a" stroke-width="1.1"/>
+        <rect x="11.5" y="4" width="9" height="30" fill="#6c6472"/>
+        <path d="M13 13.5c0-1.6 1.3-2.9 3-2.9s3 1.3 3 2.9v12.8a1.2 1.2 0 0 1-1.2 1.2h-3.6a1.2 1.2 0 0 1-1.2-1.2Z" fill="#47414d" stroke="#c8c2ce" stroke-width="0.85"/>
+        <circle cx="16" cy="13.5" r="2.6" fill="#2e2933" stroke="#9d95a4" stroke-width="0.9"/>
+        <circle cx="15.2" cy="12.7" r="0.8" fill="rgba(255,255,255,0.45)"/>
+        <path d="M14.2 19.6h3.6M14.5 22h3M15.1 24.4h1.8" stroke="#d9d4df" stroke-width="1" stroke-linecap="round"/>
       </svg>`,
-    krones: `
-      <svg class="vp-ico vp-ico-coin" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="9.5" fill="#e5a93c" stroke="#5c3b09" stroke-width="1.5"/>
-        <text x="12" y="15.5" text-anchor="middle" font-size="10.5" font-weight="800" fill="#3a2305">K</text>
-      </svg>`,
-    kitchen: `
-      <svg class="vp-ico" viewBox="0 0 24 24" aria-hidden="true">
-        <rect x="3.5" y="4.5" width="7.5" height="7.5" rx="1.8" fill="#c88a45" stroke="#3a200a" stroke-width="1"/>
-        <rect x="13" y="4.5" width="7.5" height="7.5" rx="1.8" fill="#f6efe2" stroke="#5b4a3a" stroke-width="1"/>
-        <rect x="3.5" y="13.5" width="7.5" height="7.5" rx="1.8" fill="#9e1e2b" stroke="#3d090f" stroke-width="1"/>
-        <rect x="13" y="13.5" width="7.5" height="7.5" rx="1.8" fill="#3a2216" stroke="#d9b78a" stroke-width="1"/>
+    leftovers: `
+      <svg class="vp-ico vp-ico-leftovers" viewBox="0 0 88 34" aria-hidden="true">
+        <g>
+          <path d="M3 10.5c5-2.6 10.5 2 15.5-.6l5.5 1.8v11.6c-5 2.6-10.5-2-15.5.6L3 22.1Z" fill="#78cb35" stroke="#2f6b12" stroke-width="1.3" stroke-linejoin="round"/>
+          <path d="M6.2 12.8c3.6-1.3 7.6 1.1 11.4-.3l3.2 1v7.2c-3.6 1.3-7.6-1.1-11.4.3l-3.2-1Z" fill="#9ee459" opacity="0.65"/>
+          <circle cx="13.5" cy="16.8" r="2.6" fill="#4f991d" stroke="#d8f9a4" stroke-width="0.8"/>
+        </g>
+        <path d="M31.5 9.5 26.8 25" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+        <g>
+          <polygon points="35.5,11 43,7 50.5,11 50.5,23 43,27 35.5,23" fill="#2b2320" stroke="#181210" stroke-width="1.2" stroke-linejoin="round"/>
+          <polygon points="35.5,11 40.5,8.3 40.5,25.7 35.5,23" fill="#2e231e"/>
+          <polygon points="40.5,8.3 43,7 43,27 40.5,25.7" fill="#c9312e"/>
+          <polygon points="43,7 47,9.1 47,24.9 43,27" fill="#f7f1e5"/>
+          <polygon points="47,9.1 50.5,11 50.5,23 47,24.9" fill="#b87735"/>
+          <polygon points="35.5,11 43,7 50.5,11 50.5,23 43,27 35.5,23" fill="none" stroke="#1a1210" stroke-width="1.2" stroke-linejoin="round"/>
+        </g>
+        <circle cx="56.5" cy="14" r="1.45" fill="currentColor" opacity="0.9"/>
+        <circle cx="56.5" cy="20.5" r="1.45" fill="currentColor" opacity="0.9"/>
+        <g>
+          <rect x="63" y="6.5" width="20" height="21" rx="2.8" fill="#f5cc38" stroke="#9e6b12" stroke-width="1.4"/>
+          <rect x="65.5" y="9" width="15" height="16" rx="1.4" fill="none" stroke="#fff3b5" stroke-width="0.85" opacity="0.8"/>
+          <text x="73" y="21.5" text-anchor="middle" font-size="12.5" font-weight="800" fill="#4c2c06">1</text>
+        </g>
       </svg>`,
     cafe: `
-      <svg class="vp-ico" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="9.5" fill="#b8322a" stroke="#450d0b" stroke-width="1.4"/>
-        <path d="M7.5 12h9" stroke="#fff4e6" stroke-width="2.4" stroke-linecap="round"/>
+      <svg class="vp-ico vp-ico-cafe" viewBox="0 0 84 36" aria-hidden="true">
+        <path d="M4 18h7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        <g>
+          <rect x="14.5" y="7" width="20" height="22" rx="2.8" fill="#f5cc38" stroke="#9e6b12" stroke-width="1.4"/>
+          <rect x="17" y="9.5" width="15" height="17" rx="1.4" fill="none" stroke="#fff3b5" stroke-width="0.85" opacity="0.8"/>
+          <text x="24.5" y="22.5" text-anchor="middle" font-size="13" font-weight="800" fill="#4c2c06">5</text>
+        </g>
+        <path d="M40 15l5.2 5.2M45.2 15 40 20.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+        <g>
+          <path d="M51 11.5v15.8c0 2.6 6.7 4.7 15 4.7s15-2.1 15-4.7V11.5Z" fill="#efe3e5" stroke="#9b8387" stroke-width="1.2" stroke-linejoin="round"/>
+          <path d="M55 14v16.4M59.5 14.8v16.8M64 15.2v16.8M68.5 15.2v16.8M73 14.8v16.6M77 14v16.2" stroke="#cdb6ba" stroke-width="1.2" stroke-linecap="round"/>
+          <ellipse cx="66" cy="11.5" rx="15" ry="4.4" fill="#fbf5f6" stroke="#9b8387" stroke-width="1.2"/>
+        </g>
       </svg>`
   };
 
   const AUSTRIA_SCORE_CATEGORIES = [
-    { key: 'track',   label: 'Trilha (PV)',   accent: '#e5a93c', icon: AUSTRIA_VP_ICONS.track },
-    { key: 'staff',   label: 'Funcionários',  accent: '#9b6bc2', icon: AUSTRIA_VP_ICONS.staff },
-    { key: 'rooms',   label: 'Quartos',       accent: '#d64541', icon: AUSTRIA_VP_ICONS.rooms },
-    { key: 'krones',  label: 'Coroas (5:1)',  accent: '#d4a024', icon: AUSTRIA_VP_ICONS.krones },
-    { key: 'kitchen', label: 'Cozinha (2:1)', accent: '#c88a45', icon: AUSTRIA_VP_ICONS.kitchen },
-    { key: 'cafe',    label: 'Café (-5)',     accent: '#b8322a', icon: AUSTRIA_VP_ICONS.cafe }
+    {
+      key: 'emperor',
+      label: 'Imperador',
+      accent: '#c9a24b',
+      icon: AUSTRIA_VP_ICONS.emperor,
+      optional: true,
+      hint: 'Imperador — Pontos da Trilha do Imperador (rodadas 3, 5 e 7). Deixe 0 se já foram somados na Trilha de PV.'
+    },
+    {
+      key: 'politics',
+      label: 'Política',
+      accent: '#7b9bb8',
+      icon: AUSTRIA_VP_ICONS.politics,
+      optional: true,
+      hint: 'Política — Cartas de Política (15 / 10 / 5 PV). Deixe 0 se já foram somados na Trilha de PV.'
+    },
+    {
+      key: 'track',
+      label: 'Trilha (PV)',
+      accent: '#e5a93c',
+      icon: AUSTRIA_VP_ICONS.track,
+      hint: 'Trilha de PV — Posição final na trilha de pontos de vitória do tabuleiro.'
+    },
+    {
+      key: 'staff',
+      label: 'Funcionários',
+      accent: '#b8834b',
+      icon: AUSTRIA_VP_ICONS.staff,
+      hint: 'Funcionários — Pontos de fim de jogo das cartas de Funcionários.'
+    },
+    {
+      key: 'rooms',
+      label: 'Quartos',
+      accent: '#8f8596',
+      icon: AUSTRIA_VP_ICONS.rooms,
+      hint: 'Quartos ocupados — 1 / 2 / 3 / 4 PV por quarto ocupado no 1º / 2º / 3º / 4º andar.'
+    },
+    {
+      key: 'leftovers',
+      label: 'Coroas/Coz.',
+      accent: '#49a868',
+      icon: AUSTRIA_VP_ICONS.leftovers,
+      hint: 'Coroas e Cozinha — 1 PV por cada Coroa restante e cada prato/bebida restante na Cozinha (1:1).'
+    },
+    {
+      key: 'cafe',
+      label: 'Café (-5)',
+      accent: '#c94038',
+      icon: AUSTRIA_VP_ICONS.cafe,
+      hint: 'Café (-5) — Perca 5 PV por cada hóspede restante no Café (digite negativo, ex.: -5, -10).'
+    }
   ];
 
   function buildPlayerOptionsHtml(selected = '') {
@@ -599,16 +704,16 @@
       row.innerHTML = `
         <div class="player-row-top">
           <select class="player-name" aria-label="Jogador" required>${playerOptions}</select>
-          <div class="player-total-box" title="Total calculado automaticamente pela soma das categorias (aceita penalidades negativas no Café)">
-            ${AUSTRIA_VP_ICONS.track}
+          <div class="player-total-box" title="Total calculado automaticamente pela soma das 7 categorias (aceita valores negativos no Café)">
+            ${AUSTRIA_VP_ICONS.total}
             <input class="player-score" type="number" readonly tabindex="-1" value="0" aria-label="Pontuação total calculada">
             <span class="player-total-unit">pts</span>
           </div>
           <button type="button" class="remove-player" aria-label="Remover jogador">${ICONS.trash}</button>
         </div>
         <div class="category-inputs">
-          ${AUSTRIA_SCORE_CATEGORIES.map(({ key, label, accent, icon }) => `
-            <label class="category-chip" style="--cat-accent:${accent}">
+          ${AUSTRIA_SCORE_CATEGORIES.map(({ key, label, accent, icon, optional, hint }) => `
+            <label class="category-chip${optional ? ' is-breakdown-soft' : ''}" style="--cat-accent:${accent}" title="${escapeHtml(hint || label)}">
               <span class="category-chip-head">${icon}<span>${label}</span></span>
               <input type="number" step="1" data-category="${key}" placeholder="0" aria-label="${label}">
             </label>

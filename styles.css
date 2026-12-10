@@ -1409,6 +1409,14 @@ body[data-theme="grand-austria"] .austria-stage { opacity: 1; transform: scale(v
   color: #f7db94;
 }
 
+.at-emperor-img {
+  height: 32px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
+}
+
 .at-cubes {
   display: grid;
   grid-template-columns: repeat(2, 12px);
@@ -3567,7 +3575,7 @@ footer {
 
 .player-total-box .player-score {
   min-height: 0;
-  width: 32px;
+  width: 44px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -3652,8 +3660,11 @@ footer {
 }
 
 .vp-ico {
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
   display: block;
+  object-fit: contain;
 }
 
 .vp-ico-card {
@@ -3674,6 +3685,68 @@ footer {
 .vp-ico-wreath {
   width: 22px;
   height: 19px;
+}
+
+.vp-ico-sigma {
+  width: 20px;
+  height: 22px;
+}
+
+/* Grand Austria Hotel scoresheet-faithful category cards */
+.player-row.is-austria .category-chip {
+  gap: 8px;
+  padding: 10px 8px 8px;
+}
+
+.player-row.is-austria .category-chip.is-breakdown-soft {
+  background: color-mix(in srgb, var(--bg-elevated) 90%, var(--ink-strong) 4%);
+}
+
+.player-row.is-austria .category-chip-head {
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  min-height: 52px;
+  text-align: center;
+  overflow: visible;
+}
+
+.player-row.is-austria .category-chip-head span {
+  max-width: 100%;
+  font-size: 0.65rem;
+  letter-spacing: 0.04em;
+}
+
+.player-row.is-austria .category-chip .vp-ico {
+  width: auto;
+  height: 32px;
+  max-width: 100%;
+}
+
+.player-row.is-austria .category-chip .vp-ico-emperor {
+  height: 34px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
+
+.player-row.is-austria .category-chip .vp-ico-staff,
+.player-row.is-austria .category-chip .vp-ico-rooms {
+  height: 34px;
+}
+
+.player-row.is-austria .category-chip .vp-ico-politics {
+  max-width: 68px;
+}
+
+.player-row.is-austria .category-chip .vp-ico-track {
+  max-width: 72px;
+}
+
+.player-row.is-austria .category-chip .vp-ico-leftovers {
+  max-width: 86px;
+}
+
+.player-row.is-austria .category-chip .vp-ico-cafe {
+  max-width: 82px;
 }
 
 .category-inputs input {
@@ -4081,7 +4154,7 @@ footer {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .player-row.is-austria .category-inputs {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .dialog-actions #form-message,
   .dialog-actions #admin-message {
@@ -4095,7 +4168,7 @@ footer {
     grid-template-columns: repeat(7, minmax(0, 1fr));
   }
   .player-row.is-austria .category-inputs {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(7, minmax(0, 1fr));
   }
 }
 
@@ -4413,9 +4486,11 @@ footer {
   transform: translateY(10px) scale(0.88);
 }
 
-.gt-austria-badge svg {
+.gt-austria-badge svg,
+.gt-austria-badge img {
   width: 18px;
   height: 18px;
+  object-fit: contain;
   flex-shrink: 0;
 }
 

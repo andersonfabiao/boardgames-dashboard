@@ -63,14 +63,15 @@
     ['science',  'Ciência',  '#2a9d6f']
   ];
 
-  // Grand Austria Hotel official scoring breakdown (Lookout Games / Yucata)
+  // Grand Austria Hotel official scoring breakdown (matching Grand_Austria_Hotel_-_Scoresheets.png)
   const AUSTRIA_CATEGORY_META = [
-    ['track',   'Trilha',       '#e5a93c'],
-    ['staff',   'Funcionários', '#9b6bc2'],
-    ['rooms',   'Quartos',      '#d64541'],
-    ['krones',  'Coroas',       '#d4a024'],
-    ['kitchen', 'Cozinha',      '#c88a45'],
-    ['cafe',    'Café (-5)',    '#b8322a']
+    ['emperor',   'Imperador',       '#c9a24b'],
+    ['politics',  'Política',        '#7b9bb8'],
+    ['track',     'Trilha (PV)',     '#e5a93c'],
+    ['staff',     'Funcionários',    '#b8834b'],
+    ['rooms',     'Quartos',         '#8f8596'],
+    ['leftovers', 'Coroas/Cozinha',  '#49a868'],
+    ['cafe',      'Café (-5)',       '#c94038']
   ];
 
   // Inline Lucide-style SVG icon map (zero text-glyph icons)
@@ -1334,7 +1335,7 @@
     const canAddDirectly = !supabaseClient || Boolean(state.adminUser && state.databaseOnline);
     const ctaLabel = canAddDirectly ? 'Registrar primeira partida' : 'Entrar como admin para registrar';
     const featurePills = state.activeGame === 'Grand Austria Hotel'
-      ? ['Placar oficial (6 categorias)', 'DNA do Hotel & Radar', 'Ranking, confrontos & mapa']
+      ? ['Placar oficial (7 categorias)', 'DNA do Hotel & Radar', 'Ranking, confrontos & mapa']
       : ['Indicadores automáticos', 'Evolução & recordes', 'Ranking, confrontos & mapa'];
 
     emptyEl.innerHTML = `
