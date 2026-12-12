@@ -4333,7 +4333,7 @@ footer {
 
 .game-transition.is-leaving {
   opacity: 0;
-  visibility: visible;
+  visibility: hidden;
   pointer-events: none;
   transition:
     opacity 0.44s cubic-bezier(0.4, 0, 0.2, 1),
@@ -4432,6 +4432,10 @@ footer {
   display: block;
 }
 
+.game-transition:not(.is-visible):not(.is-leaving) .gt-austria-curtains {
+  opacity: 0;
+}
+
 .game-transition-scene-austria {
   display: none;
   position: relative;
@@ -4516,13 +4520,15 @@ footer {
 }
 .gt-austria-curtain-right::after { left: 0; }
 
-.game-transition.is-visible[data-target="grand-austria"] .gt-austria-curtain-left {
+.game-transition.is-visible[data-target="grand-austria"] .gt-austria-curtain-left,
+.game-transition.is-leaving[data-target="grand-austria"] .gt-austria-curtain-left {
   animation:
     austriaCurtainOpenLeft 2.2s cubic-bezier(0.28, 0.04, 0.22, 1) 0.14s forwards,
     austriaCurtainRipple 2.4s linear 0s infinite;
 }
 
-.game-transition.is-visible[data-target="grand-austria"] .gt-austria-curtain-right {
+.game-transition.is-visible[data-target="grand-austria"] .gt-austria-curtain-right,
+.game-transition.is-leaving[data-target="grand-austria"] .gt-austria-curtain-right {
   animation:
     austriaCurtainOpenRight 2.2s cubic-bezier(0.28, 0.04, 0.22, 1) 0.14s forwards,
     austriaCurtainRippleRight 2.4s linear 0s infinite;
@@ -4566,7 +4572,8 @@ footer {
   transform: translateY(14px) scale(0.92);
 }
 
-.game-transition.is-visible[data-target="grand-austria"] .gt-austria-arch {
+.game-transition.is-visible[data-target="grand-austria"] .gt-austria-arch,
+.game-transition.is-leaving[data-target="grand-austria"] .gt-austria-arch {
   animation: austriaArchReveal 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.38s forwards;
 }
 
@@ -4578,7 +4585,8 @@ footer {
   transform: scale(1.04);
 }
 
-.game-transition.is-visible[data-target="grand-austria"] .gt-austria-cover {
+.game-transition.is-visible[data-target="grand-austria"] .gt-austria-cover,
+.game-transition.is-leaving[data-target="grand-austria"] .gt-austria-cover {
   animation: austriaCoverKenBurns 2.8s ease-out 0.38s forwards;
 }
 
@@ -4590,7 +4598,8 @@ footer {
   pointer-events: none;
 }
 
-.game-transition.is-visible[data-target="grand-austria"] .gt-austria-sheen {
+.game-transition.is-visible[data-target="grand-austria"] .gt-austria-sheen,
+.game-transition.is-leaving[data-target="grand-austria"] .gt-austria-sheen {
   animation: austriaSheenSweep 1.2s cubic-bezier(0.22, 1, 0.36, 1) 1.05s forwards;
 }
 
@@ -4604,7 +4613,8 @@ footer {
   transform: translateY(8px);
 }
 
-.game-transition.is-visible[data-target="grand-austria"] .gt-austria-title {
+.game-transition.is-visible[data-target="grand-austria"] .gt-austria-title,
+.game-transition.is-leaving[data-target="grand-austria"] .gt-austria-title {
   animation: austriaTitleIn 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.72s forwards;
 }
 

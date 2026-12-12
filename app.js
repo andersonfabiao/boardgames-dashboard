@@ -1640,7 +1640,7 @@
         }
         transitionCtrl.active = false;
         transitionCtrl.activeGamePending = null;
-      }, 450);
+      }, 520);
 
       scheduleTransitionTimer(() => {
         document.body.classList.remove('is-game-entering');
